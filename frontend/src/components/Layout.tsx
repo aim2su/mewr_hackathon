@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { NavLink, Outlet } from "react-router-dom"
-import { FiBookOpen, FiDroplet, FiHome, FiLogOut, FiMessageSquare, FiPlusCircle, FiRefreshCw, FiUsers } from "react-icons/fi"
+import { FiBookOpen, FiDroplet, FiHome, FiLogOut, FiMap, FiMessageSquare, FiPlusCircle, FiRefreshCw, FiUsers } from "react-icons/fi"
 import { api } from "../services/api"
 import { LANGS, useI18n } from "../i18n"
 
@@ -9,6 +9,7 @@ const nav = [
   { to: "/accounts", key: "nav.accounts", icon: FiUsers },
   { to: "/appeals", key: "nav.appeals", icon: FiMessageSquare },
   { to: "/appeals/new", key: "nav.new", icon: FiPlusCircle },
+  { to: "/map", key: "nav.map", icon: FiMap },
   { to: "/reference", key: "nav.reference", icon: FiBookOpen }
 ]
 

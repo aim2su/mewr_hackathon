@@ -125,3 +125,22 @@ export const CopyBtn = ({ text }: { text: string }) => {
     </Btn>
   )
 }
+
+export const StatusStepper = ({ status }: { status: AppealStatus }) => {
+  const { t } = useI18n()
+  const steps: AppealStatus[] = ["new", "in_progress", "resolved", "closed"]
+  const current = steps.indexOf(status)
+  return (
+    <ol className="flex flex-wrap items-center gap-y-2">
+      {steps.map((s, i) => (
+        <li key={s} className="flex items-center">
+          <span className={`flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-bold ${i < current ? "bg-emerald-50 text-emerald-700" : i === current ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-400"}`}>
+            <span className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] ${i < current ? "bg-emerald-500 text-white" : i === current ? "bg-white/25 text-white" : "bg-slate-300 text-white"}`}>{i < current ? "✓" : i + 1}</span>
+            {t(`status.${s}`)}
+          </span>
+          {i < steps.length - 1 && <span className={`mx-1.5 h-0.5 w-4 sm:w-6 ${i < current ? "bg-emerald-400" : "bg-slate-200"}`} />}
+        </li>
+      ))}
+    </ol>
+  )
+}

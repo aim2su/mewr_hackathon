@@ -4,7 +4,7 @@ import { FiArrowLeft, FiCheckCircle, FiInfo, FiSend, FiPrinter } from "react-ico
 import { api } from "../services/api"
 import { useAsync, usePageTitle } from "../lib/hooks"
 import { channelText, dueText, methodText, useI18n } from "../i18n"
-import { Btn, Card, CategoryBadge, CopyBtn, ErrorBox, Field, Loader, PageHeader, PaymentBadge, Spinner, StatusBadge, inputCls } from "../components/ui"
+import { Btn, Card, CategoryBadge, CopyBtn, ErrorBox, Field, Loader, PageHeader, PaymentBadge, Spinner, StatusBadge, StatusStepper, inputCls } from "../components/ui"
 import { dateTimeRu, daysUntil, money, shortDate } from "../lib/format"
 import { DEPARTMENTS } from "../services/seed"
 
@@ -67,8 +67,21 @@ export const AppealDetail = () => {
           </div>
         </dl>
       </Card>
+      <div className="mb-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><StatusStepper status={appeal.status} /></div>
       <Card title={t("ap.textTitle")} className="mb-6">
         <blockquote className="border-l-4 border-brand-300 pl-4 text-sm leading-relaxed text-slate-700">{appeal.text}</blockquote>
+          {appeal.attachments && appeal.attachments.length > 0 && (
+            <div className="mt-4">
+              <p className="mb-2 text-sm font-bold text-slate-700">{t("att.gallery")}</p>
+              <div className="flex flex-wrap gap-2">
+                {appeal.attachments.map((a) => (
+                  <a key={a.id} href={a.dataUrl} target="_blank" rel="noreferrer" className="block h-20 w-20 overflow-hidden rounded-xl border border-slate-200">
+                    <img src={a.dataUrl} alt={a.name} className="h-full w-full object-cover" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
       </Card>
       {payment && (
         <Card title={t("ap.paymentTitle")} className="mb-6">

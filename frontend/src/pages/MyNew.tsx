@@ -8,7 +8,8 @@ import { useI18n } from "../i18n"
 import { Btn, Card, ErrorBox, Field, Spinner, inputCls } from "../components/ui"
 import { addBusinessDays, shortDate } from "../lib/format"
 import { CATEGORIES, categoryById, detectCategory } from "../services/seed"
-import type { CategoryId } from "../services/types"
+import type { Attachment, CategoryId } from "../services/types"
+import { PhotoUpload } from "../components/PhotoUpload"
 
 const METHODS = [
   { value: "Приложение банка", key: "pm.app" },
@@ -32,6 +33,7 @@ export const MyNew = () => {
   const [method, setMethod] = useState(METHODS[0].value)
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
+  const [attachments, setAttachments] = useState<Attachment[]>([])
   const cat = categoryById(category)
   const deadline = addBusinessDays(new Date(), cat.days)
   const onText = (value: string) => {
@@ -51,7 +53,8 @@ export const MyNew = () => {
         text,
         paymentAmount: category === "payment" ? parsed : undefined,
         paymentDate: category === "payment" ? payDate : undefined,
-        paymentMethod: category === "payment" ? method : undefined
+        paymentMethod: category === "payment" ? method : undefined,
+        attachments
       })
       navigate(`/my/appeals/${created.number}`)
     } catch (err) {
@@ -89,6 +92,9 @@ export const MyNew = () => {
             <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">{t("new.paymentNote")}</p>
           </Card>
         )}
+        <Card title={t("att.title")}>
+          <PhotoUpload value={attachments} onChange={setAttachments} />
+        </Card>
         {formError && <ErrorBox message={formError} />}
         <div className="flex flex-wrap items-center gap-3">
           <Btn type="submit" disabled={saving}>{saving ? <Spinner className="h-4 w-4" /> : <FiSend className="h-4 w-4" />}{t("my.submit")}</Btn>

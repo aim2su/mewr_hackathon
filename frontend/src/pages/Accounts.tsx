@@ -1,10 +1,10 @@
 import { useState } from "react"
-import { Link, useSearchParams } from "react-router-dom"
-import { FiSearch } from "react-icons/fi"
+import { Link, useNavigate, useSearchParams } from "react-router-dom"
+import { FiPlusCircle, FiSearch } from "react-icons/fi"
 import { api, calculate } from "../services/api"
 import { useAsync, usePageTitle } from "../lib/hooks"
 import { useI18n } from "../i18n"
-import { Card, Empty, ErrorBox, Loader, PageHeader, inputCls } from "../components/ui"
+import { Btn, Card, Empty, ErrorBox, Loader, PageHeader, inputCls } from "../components/ui"
 import { money, num } from "../lib/format"
 import { TARIFF } from "../services/seed"
 
@@ -13,6 +13,7 @@ export const Accounts = () => {
   usePageTitle(t("accounts.title"))
   const [params, setParams] = useSearchParams()
   const [query, setQuery] = useState(params.get("q") ?? "")
+  const navigate = useNavigate()
   const { data, loading, error } = useAsync(() => api.accounts.list(query), [query])
   const change = (value: string) => {
     setQuery(value)
@@ -20,7 +21,7 @@ export const Accounts = () => {
   }
   return (
     <div>
-      <PageHeader title={t("accounts.title")} subtitle={t("accounts.subtitle", { period: t("period.nov2026.cap"), tariff: money(TARIFF.value), service: t("service.water") })} />
+      <PageHeader title={t("accounts.title")} subtitle={t("accounts.subtitle", { period: t("period.nov2026.cap"), tariff: money(TARIFF.value), service: t("service.water") })} actions={<Btn onClick={() => navigate("/accounts/new")}><FiPlusCircle className="h-4 w-4" />{t("accounts.addBtn")}</Btn>} />
       <Card className="mb-6">
         <div className="relative">
           <FiSearch className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />

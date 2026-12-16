@@ -14,6 +14,8 @@ import { Appeals } from "./pages/Appeals"
 import { AppealDetail } from "./pages/AppealDetail"
 import { NewAppeal } from "./pages/NewAppeal"
 import { Reference } from "./pages/Reference"
+import { MapPage } from "./pages/MapPage"
+import { AccountsNew } from "./pages/AccountsNew"
 import { PrintAppeal } from "./pages/PrintAppeal"
 import { PrintAccount } from "./pages/PrintAccount"
 import { MyHome } from "./pages/MyHome"
@@ -45,11 +47,13 @@ export const App = () => (
       <Route element={<RequireStaff><Layout /></RequireStaff>}>
         <Route path="/" element={<Dashboard />} />
         <Route path="/accounts" element={<Accounts />} />
+        <Route path="/accounts/new" element={<AccountsNew />} />
         <Route path="/accounts/:id" element={<AccountDetail />} />
         <Route path="/appeals" element={<Appeals />} />
         <Route path="/appeals/new" element={<NewAppeal />} />
         <Route path="/appeals/:number" element={<AppealDetail />} />
         <Route path="/reference" element={<Reference />} />
+        <Route path="/map" element={<MapPage />} />
       </Route>
       <Route element={<RequireResident><ResidentLayout /></RequireResident>}>
         <Route path="/my" element={<MyHome />} />

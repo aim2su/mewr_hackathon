@@ -130,6 +130,17 @@ export const api = {
         a.address.toLowerCase().includes(q)
       )
     },
+    create: async (input: { number: string; resident: string; address: string; persons: number; meter: string; volume: number; previousBalance: number }) => {
+      await delay(500)
+      const db = loadDb()
+      const digits = normalizeNumber(input.number)
+      if (digits.length < 4) throw new Error("Номер счёта слишком короткий")
+      if (db.accounts.some((a) => a.number === digits)) throw new Error("Лицевой счёт с таким номером уже существует")
+      const account: Account = { id: `acc-${digits}`, number: digits, resident: input.resident.trim(), address: input.address.trim(), persons: input.persons, meter: input.meter.trim(), volume: input.volume, previousBalance: input.previousBalance, payments: [] }
+      db.accounts.push(account)
+      saveDb(db)
+      return account
+    },
     get: async (id: string) => {
       await delay()
       return requireAccount(loadDb(), id)
@@ -204,6 +215,7 @@ export const api = {
         dueDate: addBusinessDays(now, category.days).toISOString(),
         channel: input.channel,
         text: input.text.trim(),
+        attachments: input.attachments ?? [],
         paymentId,
         events: [{ id: uid("ev"), date: now.toISOString(), title: "Обращение зарегистрировано", text: `Канал обращения: ${input.channel.toLowerCase()}. Ответственное подразделение: ${departmentById(category.departmentId).name}. Срок ответа — ${category.days} раб. дн.`, author: "Оператор абонентской службы" }]
       }

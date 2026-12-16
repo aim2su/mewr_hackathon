@@ -8,7 +8,8 @@ import { useI18n } from "../i18n"
 import { Btn, Card, ErrorBox, Field, Loader, PageHeader, Spinner, inputCls } from "../components/ui"
 import { addBusinessDays, shortDate } from "../lib/format"
 import { CATEGORIES, categoryById, detectCategory } from "../services/seed"
-import type { Account, CategoryId } from "../services/types"
+import type { Account, Attachment, CategoryId } from "../services/types"
+import { PhotoUpload } from "../components/PhotoUpload"
 
 const CHANNELS = [
   { value: "Телефон", key: "channel.phone" },
@@ -42,6 +43,7 @@ export const NewAppeal = () => {
   const [method, setMethod] = useState(METHODS[0].value)
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
+  const [attachments, setAttachments] = useState<Attachment[]>([])
   const found = useAsync(() => api.accounts.list(accountQuery), [accountQuery])
   useEffect(() => {
     if (preId) api.accounts.get(preId).then(setAccount).catch(() => undefined)
@@ -68,7 +70,8 @@ export const NewAppeal = () => {
         channel,
         paymentAmount: category === "payment" ? parsed : undefined,
         paymentDate: category === "payment" ? payDate : undefined,
-        paymentMethod: category === "payment" ? method : undefined
+        paymentMethod: category === "payment" ? method : undefined,
+        attachments
       })
       navigate(`/appeals/${created.number}`)
     } catch (err) {
@@ -148,6 +151,9 @@ export const NewAppeal = () => {
             <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">{t("new.paymentNote")}</p>
           </Card>
         )}
+        <Card title={t("att.title")}>
+          <PhotoUpload value={attachments} onChange={setAttachments} />
+        </Card>
         {formError && <ErrorBox message={formError} />}
         <div className="flex flex-wrap items-center gap-3">
           <Btn type="submit" disabled={saving}>{saving ? <Spinner className="h-4 w-4" /> : <FiSend className="h-4 w-4" />}{t("acc.newAppeal")}</Btn>

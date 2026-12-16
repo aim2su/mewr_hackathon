@@ -3,7 +3,7 @@ import { FiArrowLeft, FiClock, FiPrinter } from "react-icons/fi"
 import { api } from "../services/api"
 import { useAsync, usePageTitle } from "../lib/hooks"
 import { channelText, dueText, useI18n } from "../i18n"
-import { Card, CategoryBadge, CopyBtn, ErrorBox, Loader, PaymentBadge, StatusBadge } from "../components/ui"
+import { Card, CategoryBadge, CopyBtn, ErrorBox, Loader, PaymentBadge, StatusBadge, StatusStepper } from "../components/ui"
 import { dateTimeRu, daysUntil, money, shortDate } from "../lib/format"
 
 export const MyAppealDetail = () => {
@@ -38,8 +38,21 @@ export const MyAppealDetail = () => {
           <div className="flex flex-wrap justify-between gap-2"><dt className="text-slate-500">{t("appeals.col.due")}</dt><dd className={`font-semibold ${open && left < 0 ? "text-rose-600" : open && left === 0 ? "text-amber-600" : ""}`}>{shortDate(appeal.dueDate)}{open ? ` · ${dueText(t, appeal.dueDate)}` : ` · ${t("due.done")}`}</dd></div>
         </dl>
       </Card>
+      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><StatusStepper status={appeal.status} /></div>
       <Card title={t("ap.textTitle")}>
         <blockquote className="border-l-4 border-brand-300 pl-4 text-sm leading-relaxed text-slate-700">{appeal.text}</blockquote>
+          {appeal.attachments && appeal.attachments.length > 0 && (
+            <div className="mt-4">
+              <p className="mb-2 text-sm font-bold text-slate-700">{t("att.gallery")}</p>
+              <div className="flex flex-wrap gap-2">
+                {appeal.attachments.map((a) => (
+                  <a key={a.id} href={a.dataUrl} target="_blank" rel="noreferrer" className="block h-20 w-20 overflow-hidden rounded-xl border border-slate-200">
+                    <img src={a.dataUrl} alt={a.name} className="h-full w-full object-cover" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
       </Card>
       {payment && (
         <Card title={t("ap.paymentTitle")}>

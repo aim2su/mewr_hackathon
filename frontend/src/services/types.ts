@@ -49,6 +49,14 @@ export interface AppealEvent {
   author: string
 }
 
+export interface Attachment {
+  id: string
+  name: string
+  mime: string
+  size: number
+  dataUrl: string
+}
+
 export interface Appeal {
   id: string
   number: string
@@ -62,6 +70,7 @@ export interface Appeal {
   text: string
   paymentId?: string
   resolution?: string
+  attachments?: Attachment[]
   events: AppealEvent[]
 }
 
@@ -87,6 +96,7 @@ export interface NewAppealInput {
   paymentAmount?: number
   paymentDate?: string
   paymentMethod?: string
+  attachments?: Attachment[]
 }
 
 export interface Tariff {
