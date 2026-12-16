@@ -1,7 +1,7 @@
 export const ru: Record<string, string> = {
-  "app.name": "Водоканал",
+  "app.name": "ГУП Душанбе Водоканал",
   "app.subtitle": "Абонентский сервис · Душанбе",
-  "app.titleSuffix": "Водоканал — абонентский сервис",
+  "app.titleSuffix": "ГУП Душанбе Водоканал — абонентский сервис",
   "lang.label": "Язык интерфейса",
   "lang.dataNote": "Тексты жителей, ответы и история обработки — данные учебного сервера, пока на русском.",
   "nav.dashboard": "Панель",
@@ -204,7 +204,7 @@ export const ru: Record<string, string> = {
   "ref.days": "{n} раб. дн.",
   "ref.note": "Все данные учебные и вымышлены. Сроки ответов считаются в рабочих днях от даты регистрации обращения."
 ,
-  "org.name": "ГУ «Водоканал» г. Душанбе",
+  "org.name": "ГУП Душанбе Водоканал",
   "org.tagline": "Абонентская служба · учебный прототип",
   "print.answerBtn": "Печать ответа",
   "print.calcBtn": "Печать расчёта",
@@ -237,6 +237,7 @@ export const ru: Record<string, string> = {
   "login.err.number": "Введите номер счёта",
   "login.err.pin": "Введите PIN",
   "common.logout": "Выйти",
+  "privacy.link": "Политика конфиденциальности",
   "channel.cabinet": "Личный кабинет",
   "my.title": "Личный кабинет",
   "my.greeting": "Здравствуйте, {name}",

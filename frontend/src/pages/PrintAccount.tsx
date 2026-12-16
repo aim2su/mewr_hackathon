@@ -31,7 +31,7 @@ export const PrintAccount = () => {
       <article className="mx-auto max-w-[820px] bg-white px-10 py-10 shadow-lg print:max-w-none print:px-0 print:py-0 print:shadow-none">
         <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-brand-600 pb-5">
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-600 text-white"><FiDroplet className="h-6 w-6" /></span>
+            <img src="/logo.png" alt={t("org.name")} className="h-11 w-11 rounded-xl object-contain" />
             <div>
               <p className="text-lg font-extrabold text-slate-900">{t("org.name")}</p>
               <p className="text-xs text-slate-500">{t("org.tagline")}</p>

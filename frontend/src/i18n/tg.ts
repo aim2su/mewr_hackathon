@@ -1,7 +1,7 @@
 export const tg: Record<string, string> = {
-  "app.name": "Водоканал",
+  "app.name": "КВД Обу Корези Душанбе",
   "app.subtitle": "Хизматрасонии абонентӣ · Душанбе",
-  "app.titleSuffix": "Водоканал — хизматрасонии абонентӣ",
+  "app.titleSuffix": "КВД Обу Корези Душанбе — хизматрасонии абонентӣ",
   "lang.label": "Забони интерфейс",
   "lang.dataNote": "Матнҳои сокинон, ҷавобҳо ва таърихи коркард — маълумоти сервери таълимӣ, ҳоло бо русӣ.",
   "nav.dashboard": "Панел",
@@ -204,7 +204,7 @@ export const tg: Record<string, string> = {
   "ref.days": "{n} рӯзи корӣ",
   "ref.note": "Ҳамаи маълумот таълимӣ ва хаёлӣ мебошанд. Муҳлатҳои ҷавоб бо рӯзҳои корӣ аз санаи бақайдгирии муроҷиат ҳисоб мешаванд."
 ,
-  "org.name": "КВД «Водоканал»-и ш. Душанбе",
+  "org.name": "КВД Обу Корези Душанбе",
   "org.tagline": "Хизмати абонентӣ · прототипи таълимӣ",
   "print.answerBtn": "Чопи ҷавоб",
   "print.calcBtn": "Чопи ҳисоб",
@@ -237,6 +237,7 @@ export const tg: Record<string, string> = {
   "login.err.number": "Рақами ҳисобро ворид кунед",
   "login.err.pin": "PIN-ро ворид кунед",
   "common.logout": "Баромадан",
+  "privacy.link": "Сиёсати махфият",
   "channel.cabinet": "Кабинети шахсӣ",
   "my.title": "Кабинети шахсӣ",
   "my.greeting": "Салом, {name}",

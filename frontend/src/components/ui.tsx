@@ -144,3 +144,7 @@ export const StatusStepper = ({ status }: { status: AppealStatus }) => {
     </ol>
   )
 }
+
+export const Input = ({ value, onChange, placeholder = "", type = "text", className = "" }: { value: string; onChange: (v: string) => void; placeholder?: string; type?: string; className?: string }) => (
+  <input type={type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={`w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-200 ${className}`} />
+)

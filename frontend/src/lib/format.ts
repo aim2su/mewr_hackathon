@@ -1,10 +1,10 @@
 import type { AppealStatus, CategoryId, PaymentStatus } from "../services/types"
 
 export const money = (value: number) =>
-  `${new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)} с.`
+  `${new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value).replace("TJS", "смн.").trim()} с.`
 
 export const num = (value: number) =>
-  new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 }).format(value)
+  new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 }).format(value).replace("TJS", "смн.").trim()
 
 export const dateRu = (iso: string) =>
   new Date(iso).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" })
@@ -52,5 +52,9 @@ export const categoryBadge: Record<CategoryId, string> = {
   charges: "bg-brand-100 text-brand-700",
   payment: "bg-violet-100 text-violet-700",
   quality: "bg-cyan-100 text-cyan-700",
-  other: "bg-slate-200 text-slate-600"
+  other: "bg-slate-200 text-slate-600",
+  meter: "bg-indigo-100 text-indigo-700",
+  emergency: "bg-rose-100 text-rose-700",
+  legal: "bg-amber-100 text-amber-700",
+  connection: "bg-teal-100 text-teal-700"
 }
