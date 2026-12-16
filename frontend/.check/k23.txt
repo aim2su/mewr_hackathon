@@ -1,0 +1,1 @@
+K23: OK (auth+resident API+guards)
