@@ -1,0 +1,697 @@
+ccnew.resident": "Ному насаби сокин",
+  "accnew.persons": "Шумораи сокинон",
+  "accnew.meter": "Ҳисобкунак (модел ва рақам)",
+  "accnew.volume": "Ҳаҷм барои давра, м³",
+  "accnew.balance": "Бақияи пешина, с.",
+  "accnew.submit": "Эҷоди ҳисоби шахсӣ",
+  "accnew.err.number": "Рақами ҳисобро нишон диҳед (на кам аз 4 рақам)",
+  "accnew.err.resident": "Ному насаби сокинро нишон диҳед",
+  "accnew.err.address": "Суроғаро нишон диҳед",
+  "accounts.addBtn": "Иловаи сокин",
+  "att.title": "Акссҳо",
+  "att.hint": "JPEG, PNG, WEBP, HEIC · то 3 акс · аз телефон (камера ё галерея) · худкор фишурда мешаванд",
+  "att.add": "Иловаи акс",
+  "att.err.count": "Ҳадди аксар 3 акс",
+  "att.err.big": "Коркарди файл имконнопазир: хеле калон ё формати дастгирӣнашаванда",
+  "att.gallery": "Акксҳои замима"
+}
+--- FILE: src\index.css ---
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  --color-brand-50: #eff8ff;
+  --color-brand-100: #dbeffe;
+  --color-brand-200: #bfe3fe;
+  --color-brand-300: #93d2fd;
+  --color-brand-400: #60b7fa;
+  --color-brand-500: #3b9af6;
+  --color-brand-600: #257ceb;
+  --color-brand-700: #1d65d8;
+  --color-brand-800: #1e52af;
+  --color-brand-900: #1e478a;
+  --color-brand-950: #172c54;
+}
+
+@layer base {
+  body {
+    @apply bg-slate-100 text-slate-800 antialiased;
+  }
+  ::selection {
+    @apply bg-brand-200 text-brand-900;
+  }
+}
+
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+}
+--- FILE: src\lib\format.ts ---
+import type { AppealStatus, CategoryId, PaymentStatus } from "../services/types"
+
+export const money = (value: number) =>
+  `${new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value).replace("TJS", "смн.").trim()} с.`
+
+export const num = (value: number) =>
+  new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 }).format(value).replace("TJS", "смн.").trim()
+
+export const dateRu = (iso: string) =>
+  new Date(iso).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" })
+
+export const shortDate = (iso: string) => new Date(iso).toLocaleDateString("ru-RU")
+
+export const dateTimeRu = (iso: string) =>
+  new Date(iso).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })
+
+export const round2 = (value: number) => Math.round(value * 100) / 100
+
+export const addBusinessDays = (from: Date, days: number) => {
+  const d = new Date(from)
+  let left = days
+  while (left > 0) {
+    d.setDate(d.getDate() + 1)
+    const day = d.getDay()
+    if (day !== 0 && day !== 6) left -= 1
+  }
+  return d
+}
+
+export const daysUntil = (iso: string) => {
+  const now = new Date()
+  const due = new Date(iso)
+  const startNow = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const startDue = new Date(due.getFullYear(), due.getMonth(), due.getDate())
+  return Math.round((startDue.getTime() - startNow.getTime()) / 86400000)
+}
+
+export const appealStatusMeta: Record<AppealStatus, { badge: string; dot: string }> = {
+  new: { badge: "bg-sky-100 text-sky-700", dot: "bg-sky-500" },
+  in_progress: { badge: "bg-amber-100 text-amber-700", dot: "bg-amber-500" },
+  resolved: { badge: "bg-emerald-100 text-emerald-700", dot: "bg-emerald-500" },
+  closed: { badge: "bg-slate-200 text-slate-600", dot: "bg-slate-400" }
+}
+
+export const paymentStatusMeta: Record<PaymentStatus, { badge: string }> = {
+  pending: { badge: "bg-amber-100 text-amber-700" },
+  confirmed: { badge: "bg-emerald-100 text-emerald-700" },
+  rejected: { badge: "bg-rose-100 text-rose-700" }
+}
+
+export const categoryBadge: Record<CategoryId, string> = {
+  charges: "bg-brand-100 text-brand-700",
+  payment: "bg-violet-100 text-violet-700",
+  quality: "bg-cyan-100 text-cyan-700",
+  other: "bg-slate-200 text-slate-600",
+  meter: "bg-indigo-100 text-indigo-700",
+  emergency: "bg-rose-100 text-rose-700",
+  legal: "bg-amber-100 text-amber-700",
+  connection: "bg-teal-100 text-teal-700"
+}
+--- FILE: src\lib\geo.ts ---
+import type { Account } from "../services/types"
+
+const CENTER = { lat: 38.5598, lng: 68.787 }
+
+const STREET_ANCHORS: Record<string, { lat: number; lng: number }> = {
+  "айни": { lat: 38.554, lng: 68.775 },
+  "рудаки": { lat: 38.5635, lng: 68.779 },
+  "турсунзаде": { lat: 38.567, lng: 68.762 },
+  "лохути": { lat: 38.5485, lng: 68.788 },
+  "лоҳутӣ": { lat: 38.5485, lng: 68.788 },
+  "карабоев": { lat: 38.572, lng: 68.799 },
+  "шотемур": { lat: 38.556, lng: 68.806 },
+  "бохтар": { lat: 38.536, lng: 68.766 },
+  "фирдавси": { lat: 38.545, lng: 68.794 }
+}
+
+const hash = (s: string) => {
+  let h = 2166136261
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i)
+    h = Math.imul(h, 16777619)
+  }
+  return h >>> 0
+}
+
+export const accountGeo = (account: Account): { lat: number; lng: number } => {
+  const lower = account.address.toLowerCase()
+  const street = Object.keys(STREET_ANCHORS).find((k) => lower.includes(k))
+  const base = street ? STREET_ANCHORS[street] : CENTER
+  const h1 = hash(account.number + account.address)
+  const h2 = hash(account.address + account.number)
+  const dLat = ((h1 % 1000) / 1000 - 0.5) * 0.012
+  const dLng = ((h2 % 1000) / 1000 - 0.5) * 0.016
+  return { lat: base.lat + dLat, lng: base.lng + dLng }
+}
+
+export const MAP_CENTER: [number, number] = [CENTER.lat, CENTER.lng]
+--- FILE: src\lib\hooks.ts ---
+import { useCallback, useEffect, useState } from "react"
+import { useI18n } from "../i18n"
+
+export const useAsync = <T>(fn: () => Promise<T>, deps: unknown[]) => {
+  const { t } = useI18n()
+  const [data, setData] = useState<T | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [tick, setTick] = useState(0)
+  const reload = useCallback(() => setTick((t2) => t2 + 1), [])
+  useEffect(() => {
+    let alive = true
+    setLoading(true)
+    setError(null)
+    fn()
+      .then((result) => {
+        if (alive) {
+          setData(result)
+          setLoading(false)
+        }
+      })
+      .catch((e: unknown) => {
+        if (alive) {
+          setError(e instanceof Error ? e.message : t("common.unknownError"))
+          setLoading(false)
+        }
+      })
+    return () => {
+      alive = false
+    }
+  }, [...deps, tick])
+  return { data, loading, error, reload }
+}
+
+export const usePageTitle = (title: string) => {
+  const { t, lang } = useI18n()
+  useEffect(() => {
+    document.title = `${title} · ${t("app.titleSuffix")}`
+  }, [title, lang])
+}
+--- FILE: src\lib\seed.ts ---
+import type { Account, Appeal, AppealEvent, AppealStatus, Category, CategoryId, Db, Department, Tariff } from "./types"
+import { addBusinessDays } from "../lib/format"
+
+export const PERIOD = "\u041d\u043e\u044f\u0431\u0440\u044c 2026"
+
+export const TARIFF: Tariff = {
+  name: "\u0425\u043e\u043b\u043e\u0434\u043d\u043e\u0435 \u0432\u043e\u0434\u043e\u0441\u043d\u0430\u0431\u0436\u0435\u043d\u0438\u0435",
+  value: 3.5,
+  unit: "\u0441./\u043c\u00b3",
+  period: "\u041d\u043e\u044f\u0431\u0440\u044c 2026",
+  approvedBy: "\u0423\u0441\u043b\u043e\u0432\u043d\u044b\u0439 \u043f\u0440\u0438\u043a\u0430\u0437 \u0413\u0423 \u00ab\u0412\u043e\u0434\u043e\u043a\u0430\u043d\u0430\u043b\u00bb \u0433. \u0414\u0443\u0448\u0430\u043d\u0431\u0435 \u2116 27-\u0443 \u043e\u0442 01.01.2026 (\u0443\u0447\u0435\u0431\u043d\u044b\u0435 \u0434\u0430\u043d\u043d\u044b\u0435)"
+}
+
+export const DEPARTMENTS_SEED: Department[] = [
+  { id: "dep-abon", name: "\u0410\u0431\u043e\u043d\u0435\u043d\u0442\u0441\u043a\u0438\u0439 \u043e\u0442\u0434\u0435\u043b", shortName: "\u0410\u0431\u043e\u043d\u0435\u043d\u0442\u0441\u043a\u0438\u0439 \u043e\u0442\u0434\u0435\u043b", description: "\u041b\u0438\u0446\u0435\u0432\u044b\u0435 \u0441\u0447\u0435\u0442\u0430, \u043d\u0430\u0447\u0438\u0441\u043b\u0435\u043d\u0438\u044f, \u043f\u0435\u0440\u0435\u0440\u0430\u0441\u0447\u0451\u0442\u044b \u0438 \u0440\u0430\u0437\u044a\u044f\u0441\u043d\u0435\u043d\u0438\u044f \u043f\u043e \u043a\u0432\u0438\u0442\u0430\u043d\u0446\u0438\u044f\u043c.", phone: "\u0434\u043e\u0431. 201", hours: "\u041f\u043d\u2013\u041f\u0442 8:00\u201317:00" },
+  { id: "dep-pay", name: "\u041e\u0442\u0434\u0435\u043b \u0443\u0447\u0451\u0442\u0430 \u043f\u043b\u0430\u0442\u0435\u0436\u0435\u0439", shortName: "\u041e\u0442\u0434\u0435\u043b \u043f\u043b\u0430\u0442\u0435\u0436\u0435\u0439", description: "\u0421\u0432\u0435\u0440\u043a\u0430 \u043f\u043e\u0441\u0442\u0443\u043f\u043b\u0435\u043d\u0438\u0439 \u0441 \u0431\u0430\u043d\u043a\u0430\u043c\u0438 \u0438 \u043f\u043b\u0430\u0442\u0451\u0436\u043d\u044b\u043c\u0438 \u0430\u0433\u0435\u043d\u0442\u0430\u043c\u0438, \u0440\u043e\u0437\u044b\u0441\u043a \u0438 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u0435 \u043f\u043b\u0430\u0442\u0435\u0436\u0435\u0439.", phone: "\u0434\u043e\u0431. 205", hours: "\u041f\u043d\u2013\u041f\u0442 8:00\u201317:00" },
+  { id: "dep-tech", name: "\u0422\u0435\u0445\u043d\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u043e\u0442\u0434\u0435\u043b", shortName: "\u0422\u0435\u0445\u043d\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u043e\u0442\u0434\u0435\u043b", description: "\u042d\u043a\u0441\u043f\u043b\u0443\u0430\u0442\u0430\u0446\u0438\u044f \u0441\u0435\u0442\u0435\u0439: \u043d\u0430\u043f\u043e\u0440, \u043f\u043e\u0440\u044b\u0432\u044b, \u043a\u0430\u0447\u0435\u0441\u0442\u0432\u043e \u0432\u043e\u0434\u044b, \u0432\u044b\u0435\u0437\u0434\u044b \u0430\u0432\u0430\u0440\u0438\u0439\u043d\u044b\u0445 \u0431\u0440\u0438\u0433\u0430\u0434.", phone: "\u0434\u043e\u0431. 301", hours: "\u041a\u0440\u0443\u0433\u043b\u043e\u0441\u0443\u0442\u043e\u0447\u043d\u043e" },
+  { id: "dep-kipia", name: "\u0421\u043b\u0443\u0436\u0431\u0430 \u041a\u0418\u041f\u0438\u0410", shortName: "\u0421\u043b\u0443\u0436\u0431\u0430 \u041a\u0418\u041f\u0438\u0410", description: "\u041f\u043e\u0432\u0435\u0440\u043a\u0430 \u0438 \u0437\u0430\u043c\u0435\u043d\u0430 \u0441\u0447\u0451\u0442\u0447\u0438\u043a\u043e\u0432, \u043e\u043f\u043b\u043e\u043c\u0431\u0438\u0440\u043e\u0432\u043a\u0430, \u043a\u043e\u043d\u0442\u0440\u043e\u043b\u044c \u043f\u0440\u0438\u0431\u043e\u0440\u043e\u0432 \u0443\u0447\u0451\u0442\u0430.", phone: "\u0434\u043e\u0431. 310", hours: "\u041f\u043d\u2013\u041f\u0442 8:00\u201317:00" },
+  { id: "dep-emg", name: "\u0410\u0432\u0430\u0440\u0438\u0439\u043d\u043e-\u0434\u0438\u0441\u043f\u0435\u0442\u0447\u0435\u0440\u0441\u043a\u0430\u044f \u0441\u043b\u0443\u0436\u0431\u0430", shortName: "\u0410\u0432\u0430\u0440\u0438\u0439\u043d\u0430\u044f \u0441\u043b\u0443\u0436\u0431\u0430", description: "\u041a\u0440\u0443\u0433\u043b\u043e\u0441\u0443\u0442\u043e\u0447\u043d\u044b\u0435 \u0430\u0432\u0430\u0440\u0438\u0439\u043d\u044b\u0435 \u0432\u044b\u0435\u0437\u0434\u044b: \u043f\u0440\u043e\u0440\u044b\u0432\u044b, \u0437\u0430\u0442\u043e\u043f\u043b\u0435\u043d\u0438\u044f, \u0443\u0442\u0435\u0447\u043a\u0438.", phone: "\u0434\u043e\u0431. 112", hours: "\u041a\u0440\u0443\u0433\u043b\u043e\u0441\u0443\u0442\u043e\u0447\u043d\u043e" },
+  { id: "dep-legal", name: "\u042e\u0440\u0438\u0434\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u043e\u0442\u0434\u0435\u043b", shortName: "\u042e\u0440\u0438\u0434\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u043e\u0442\u0434\u0435\u043b", description: "\u0417\u0430\u0434\u043e\u043b\u0436\u0435\u043d\u043d\u043e\u0441\u0442\u0438, \u0433\u0440\u0430\u0444\u0438\u043a\u0438 \u0440\u0430\u0441\u0441\u0440\u043e\u0447\u043a\u0438, \u043f\u0440\u0435\u0442\u0435\u043d\u0437\u0438\u0438 \u0438 \u0441\u043f\u043e\u0440\u044b.", phone: "\u0434\u043e\u0431. 220", hours: "\u041f\u043d\u2013\u041f\u0442 9:00\u201318:00" }
+]
+
+export const CATEGORIES: Category[] = [
+  { id: "charges", name: "\u0420\u0430\u0437\u044a\u044f\u0441\u043d\u0435\u043d\u0438\u0435 \u043d\u0430\u0447\u0438\u0441\u043b\u0435\u043d\u0438\u0439", departmentId: "dep-abon", days: 5, description: "\u0412\u043e\u043f\u0440\u043e\u0441\u044b \u043f\u043e \u0441\u0443\u043c\u043c\u0435 \u0432 \u043a\u0432\u0438\u0442\u0430\u043d\u0446\u0438\u0438: \u043e\u0431\u044a\u0451\u043c, \u0442\u0430\u0440\u0438\u0444, \u043f\u0440\u0435\u0436\u043d\u0438\u0439 \u043e\u0441\u0442\u0430\u0442\u043e\u043a, \u0443\u0447\u0442\u0451\u043d\u043d\u044b\u0435 \u043f\u043b\u0430\u0442\u0435\u0436\u0438.", keywords: ["\u043d\u0430\u0447\u0438\u0441\u043b", "\u0441\u0443\u043c\u043c", "\u0442\u0430\u0440\u0438\u0444", "\u043a\u0432\u0438\u0442\u0430\u043d\u0446", "\u0434\u043e\u043b\u0433", "\u043e\u0441\u0442\u0430\u0442\u043e\u043a", "\u043e\u0431\u044a\u0451\u043c", "\u043e\u0431\u044c\u0435\u043c", "\u0440\u0430\u0441\u0441\u0447\u0451\u0442", "\u0440\u0430\u0441\u0447\u0435\u0442", "\u043f\u043e\u043a\u0430\u0437\u0430\u043d"] },
+  { id: "payment", name: "\u041f\u043b\u0430\u0442\u0451\u0436 \u043d\u0435 \u0443\u0447\u0442\u0451\u043d", departmentId: "dep-pay", days: 3, description: "\u0416\u0438\u0442\u0435\u043b\u044c \u043e\u043f\u043b\u0430\u0442\u0438\u043b, \u043d\u043e \u043f\u043b\u0430\u0442\u0451\u0436 \u043d\u0435 \u043e\u0442\u0440\u0430\u0436\u0451\u043d \u0432 \u0441\u0447\u0451\u0442\u0435. \u0421\u0432\u0435\u0440\u043a\u0430 \u0441 \u0431\u0430\u043d\u043a\u043e\u043c \u0438 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u0435.", keywords: ["\u043e\u043f\u043b\u0430\u0442", "\u043f\u043b\u0430\u0442\u0451\u0436", "\u043f\u043b\u0430\u0442\u0435\u0436", "\u0447\u0435\u043a", "\u043f\u0435\u0440\u0435\u0432\u043e\u0434", "\u043d\u0435 \u0443\u0447\u0442", "\u043d\u0435 \u0432\u0438\u0436\u0443", "\u043d\u0435 \u043e\u0442\u043e\u0431\u0440\u0430\u0436", "\u043d\u0435 \u043f\u043e\u044f\u0432\u0438\u043b"] },
+  { id: "emergency", name: "\u0410\u0432\u0430\u0440\u0438\u044f / \u043f\u0440\u043e\u0440\u044b\u0432", departmentId: "dep-emg", days: 1, description: "\u041f\u0440\u043e\u0440\u044b\u0432 \u0442\u0440\u0443\u0431\u044b, \u0437\u0430\u0442\u043e\u043f\u043b\u0435\u043d\u0438\u0435, \u0443\u0442\u0435\u0447\u043a\u0430, \u0430\u0432\u0430\u0440\u0438\u044f \u043d\u0430 \u0441\u0435\u0442\u0438. \u0421\u0440\u043e\u0447\u043d\u044b\u0439 \u0432\u044b\u0435\u0437\u0434 \u0431\u0440\u0438\u0433\u0430\u0434\u044b.", keywords: ["\u043f\u0440\u043e\u0440\u044b\u0432", "\u0430\u0432\u0430\u0440\u0438\u044f", "\u0437\u0430\u0442\u043e\u043f", "\u0442\u0435\u0447\u0451\u0442", "\u043f\u043e\u0440\u044b\u0432", "\u043b\u043e\u043f\u043d\u0443\u043b", "\u043b\u044c\u0451\u0442\u0441\u044f", "\u043b\u044c\u0435\u0442\u0441\u044f"] },
+  { id: "quality", name: "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e \u0443\u0441\u043b\u0443\u0433\u0438", departmentId: "dep-tech", days: 2, description: "\u0421\u043b\u0430\u0431\u044b\u0439 \u043d\u0430\u043f\u043e\u0440, \u043f\u0435\u0440\u0435\u0431\u043e\u0439, \u0446\u0432\u0435\u0442 \u0438\u043b\u0438 \u0437\u0430\u043f\u0430\u0445 \u0432\u043e\u0434\u044b. \u041f\u0440\u043e\u0432\u0435\u0440\u043a\u0430 \u0441\u0435\u0442\u0438 \u0438 \u0432\u044b\u0435\u0437\u0434 \u0431\u0440\u0438\u0433\u0430\u0434\u044b.", keywords: ["\u043d\u0430\u043f\u043e\u0440", "\u0434\u0430\u0432\u043b\u0435\u043d", "\u0437\u0430\u043f\u0430\u0445", "\u043c\u0443\u0442\u043d", "\u0440\u0436\u0430\u0432", "\u0446\u0432\u0435\u0442 \u0432\u043e\u0434\u044b", "\u043a\u0430\u0447\u0435\u0441\u0442\u0432", "\u043f\u0435\u0440\u0435\u0431\u043e"] },
+  { id: "meter", name: "\u041f\u043e\u0432\u0435\u0440\u043a\u0430 \u0441\u0447\u0451\u0442\u0447\u0438\u043a\u0430", departmentId: "dep-kipia", days: 5, description: "\u041f\u043e\u0432\u0435\u0440\u043a\u0430, \u0437\u0430\u043c\u0435\u043d\u0430, \u043e\u043f\u043b\u043e\u043c\u0431\u0438\u0440\u043e\u0432\u043a\u0430 \u0441\u0447\u0451\u0442\u0447\u0438\u043a\u0430, \u043d\u0435\u0438\u0441\u043f\u0440\u0430\u0432\u043d\u043e\u0441\u0442\u044c \u043f\u0440\u0438\u0431\u043e\u0440\u0430 \u0443\u0447\u0451\u0442\u0430.", keywords: ["\u043f\u043e\u0432\u0435\u0440\u043a", "\u0441\u0447\u0451\u0442\u0447\u0438\u043a", "\u0441\u0447\u0435\u0442\u0447\u0438\u043a", "\u043f\u043b\u043e\u043c\u0431", "\u043e\u043f\u043b\u043e\u043c\u0431", "\u043f\u0440\u0438\u0431\u043e\u0440", "\u0441\u043b\u043e\u043c\u0430\u043b", "\u043d\u0435 \u043a\u0440\u0443\u0442\u0438\u0442"] },
+  { id: "legal", name: "\u041e\u043f\u043b\u0430\u0442\u0430 \u0438 \u0434\u043e\u043b\u0433\u0438", departmentId: "dep-legal", days: 7, description: "\u0413\u0440\u0430\u0444\u0438\u043a \u0440\u0430\u0441\u0441\u0440\u043e\u0447\u043a\u0438, \u0441\u043f\u043e\u0440 \u043f\u043e \u0434\u043e\u043b\u0433\u0443, \u043f\u0440\u0435\u0442\u0435\u043d\u0437\u0438\u0438, \u043f\u043e\u0440\u044f\u0434\u043e\u043a \u043e\u043f\u043b\u0430\u0442\u044b.", keywords: ["\u0440\u0430\u0441\u0441\u0440\u043e\u0447\u043a", "\u0433\u0440\u0430\u0444\u0438\u043a \u043e\u043f\u043b\u0430\u0442\u044b", "\u0441\u043f\u043e\u0440", "\u043f\u0440\u0435\u0442\u0435\u043d\u0437\u0438", "\u0441\u0443\u0434", "\u043d\u0435 \u0441\u043e\u0433\u043b\u0430\u0441\u0435\u043d", "\u0437\u0430\u0434\u043e\u043b\u0436\u0435\u043d"] },
+  { id: "connection", name: "\u041f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0435", departmentId: "dep-abon", days: 7, description: "\u041f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0435 \u043d\u043e\u0432\u043e\u0433\u043e \u043e\u0431\u044a\u0435\u043a\u0442\u0430, \u0442\u0435\u0445\u0443\u0441\u043b\u043e\u0432\u0438\u044f, \u0432\u0440\u0435\u0437\u043a\u0430 \u0432 \u0441\u0435\u0442\u044c.", keywords: ["\u043f\u043e\u0434\u043a\u043b\u044e\u0447", "\u0442\u0435\u0445\u0443\u0441\u043b\u043e\u0432\u0438", "\u0432\u0440\u0435\u0437\u043a", "\u043d\u043e\u0432\u044b\u0439 \u0434\u043e\u043c", "\u043f\u043e\u0441\u0442\u0440\u043e\u0438\u043b"] },
+  { id: "other", name: "\u041f\u0440\u043e\u0447\u0438\u0435 \u0432\u043e\u043f\u0440\u043e\u0441\u044b", departmentId: "dep-abon", days: 7, description: "\u0421\u043f\u0440\u0430\u0432\u043a\u0438, \u043f\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u043f\u043e\u043a\u0430\u0437\u0430\u043d\u0438\u0439, \u0440\u0435\u0436\u0438\u043c \u0440\u0430\u0431\u043e\u0442\u044b \u0438 \u0432\u0441\u0451, \u0447\u0442\u043e \u043d\u0435 \u0432\u043e\u0448\u043b\u043e \u0432 \u0434\u0440\u0443\u0433\u0438\u0435 \u043a\u0430\u0442\u0435\u0433\u043e\u0440\u0438\u0438.", keywords: [] }
+]
+
+export const categoryById = (id: CategoryId) => CATEGORIES.find((c) => c.id === id) as Category
+
+export const detectCategory = (text: string): CategoryId => {
+  const lower = text.toLowerCase()
+  const priority: CategoryId[] = ["payment", "emergency", "meter", "quality", "legal", "connection", "charges"]
+  for (const id of priority) {
+    const category = CATEGORIES.find((c) => c.id === id)
+    if (category && category.keywords.some((k) => lower.includes(k))) return id
+  }
+  return "other"
+}
+
+const shift = (iso: string, hours: number) =>
+  new Date(new Date(iso).getTime() + hours * 3600000).toISOString()
+
+const seedAccounts = (): Account[] => [
+  { id: "acc-100001", number: "100001", resident: "\u0420\u0430\u0445\u0438\u043c\u043e\u0432\u0430 \u041c\u0430\u043b\u0438\u043a\u0430 \u0422\u0436\u0443\u0440\u0430\u0435\u0432\u043d\u0430", address: "\u0433. \u0414\u0443\u0448\u0430\u043d\u0431\u0435, \u0443\u043b. \u0410\u0439\u043d\u0438, \u0434. 27, \u043a\u0432. 45", persons: 3, meter: "\u0421\u0412-15 \u2116 045123", volume: 14, meterPrev: 1456, meterCurr: 1470, previousBalance: 0, payments: [
+    { id: "p-100001-1", date: "2026-12-05T12:00:00", amount: 49, method: "\u041f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u0431\u0430\u043d\u043a\u0430", status: "confirmed" }
+  ] },
+  { id: "acc-100002", number: "100002", resident: "\u041d\u0430\u0437\u0430\u0440\u043e\u0432 \u0414\u0430\u043b\u0435\u0440 \u0410\u043b\u0438\u0441\u043e\u0432\u0438\u0447", address: "\u0433. \u0414\u0443\u0448\u0430\u043d\u0431\u0435, \u043f\u0440\u043e\u0441\u043f. \u0420\u0443\u0434\u0430\u043a\u0438, \u0434. 84, \u043a\u0432. 12", persons: 2, meter: "\u0421\u0412-15 \u2116 031877", volume: 9, meterPrev: 830, meterCurr: 839, previousBalance: 12.5, payments: [] },
+  { id: "acc-100003", number: "100003", resident: "\u041a\u0430\u0440\u0438\u043c\u043e\u0432\u0430 \u041d\u0438\u0433\u0438\u043d\u0430 \u0411\u0430\u0445\u0442\u0438\u044f\u0440\u043e\u0432\u043d\u0430", address: "\u0433. \u0414\u0443\u0448\u0430\u043d\u0431\u0435, \u0443\u043b. \u041c\u0438\u0440\u0437\u043e \u0422\u0443\u0440\u0441\u0443\u043d\u0437\u0430\u0434\u0435, \u0434. 16, \u043a\u0432. 8", persons: 4, meter: "\u0421\u0412-20 \u2116 112044", volume: 18, meterPrev: 2100, meterCurr: 2118, previousBalance: 0, payments: [
+    { id: "p-100003-1", date: "2026-12-05T12:00:00", amount: 40, method: "\u041e\u0442\u0434\u0435\u043b\u0435\u043d\u0438\u0435 \u0431\u0430\u043d\u043a\u0430", status: "confirmed" },
+    { id: "p-100003-2", date: "2026-12-12T12:00:00", amount: 23, method: "\u041f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u0431\u0430\u043d\u043a\u0430", status: "pending", note: "\u0417\u0430\u044f\u0432\u043b\u0435\u043d \u0436\u0438\u0442\u0435\u043b\u0435\u043c, \u043e\u0436\u0438\u0434\u0430\u0435\u0442\u0441\u044f \u0441\u0432\u0435\u0440\u043a\u0430 \u0441 \u0431\u0430\u043d\u043a\u043e\u043c" }
+  ] },
+  { id: "acc-100004", number: "100004", resident: "\u0421\u0430\u0438\u0434\u043e\u0432 \u0424\u0438\u0440\u0434\u0430\u0432\u0441 \u041c\u0443\u0440\u043e\u0434\u043e\u0432\u0438\u0447", address: "\u0433. \u0414\u0443\u0448\u0430\u043d\u0431\u0435, \u0443\u043b. \u041b\u043e\u0445\u0443\u0442\u0438, \u0434. 5, \u043a\u0432. 3", persons: 1, meter: "\u0421\u0412-15 \u2116 098321", volume: 5, meterPrev: 112, meterCurr: 117, previousBalance: -8.4, payments: [] },
+  { id: "acc-100005", number: "100005", resident: "\u0422\u0436\u0443\u0440\u0430\u0435\u0432\u0430 \u0417\u0430\u0440\u0440\u0438\u043d\u0430 \u0410\u043b\u0438\u0441\u043e\u0432\u043d\u0430", address: "\u0433. \u0414\u0443\u0448\u0430\u043d\u0431\u0435, \u0443\u043b. \u041a\u0430\u0440\u0430\u0431\u043e\u0435\u0432, \u0434. 62, \u043a\u0432. 27", persons: 3, meter: "\u0421\u0412-15 \u2116 054090", volume: 12, meterPrev: 3050, meterCurr: 3062, previousBalance: 0, payments: [
+    { id: "p-100005-1", date: "2026-12-07T12:00:00", amount: 42, method: "\u041f\u043b\u0430\u0442\u0451\u0436\u043d\u044b\u0439 \u0442\u0435\u0440\u043c\u0438\u043d\u0430\u043b", status: "confirmed" }
+  ] },
+  { id: "acc-100006", number: "100006", resident: "\u041c\u0438\u0440\u0437\u043e\u0435\u0432 \u0411\u0435\u0445\u0440\u0443\u0437 \u0421\u0430\u043b\u0438\u043c\u043e\u0432\u0438\u0447", address: "\u0433. \u0414\u0443\u0448\u0430\u043d\u0431\u0435, \u0443\u043b. \u0410\u043b\u043e\u0432\u0435\u0434\u0434\u0438\u043d, \u0434. 110, \u043a\u0432. 1", persons: 5, meter: "\u0421\u0412-20 \u2116 201133", volume: 22, meterPrev: 980, meterCurr: 1002, previousBalance: 31, payments: [
+    { id: "p-100006-1", date: "2026-12-10T12:00:00", amount: 50, method: "\u041f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u0431\u0430\u043d\u043a\u0430", status: "confirmed" }
+  ] },
+  { id: "acc-100007", number: "100007", resident: "\u0410\u043b\u0438\u0440\u0438\u043f\u043e\u0432\u0430 \u0414\u0438\u043b\u043d\u043e\u0437\u0430 \u041a\u0430\u0440\u0438\u043c\u043e\u0432\u043d\u0430", address: "\u0433. \u0414\u0443\u0448\u0430\u043d\u0431\u0435, \u0443\u043b. \u0411\u043e\u0445\u0442\u0430\u0440, \u0434. 33, \u043a\u0432. 14", persons: 2, meter: "\u0421\u0412-15 \u2116 077612", volume: 8, meterPrev: 540, meterCurr: 548, previousBalance: 0, payments: [
+    { id: "p-100007-1", date: "2026-12-13T12:00:00", amount: 28, method: "\u041f\u043b\u0430\u0442\u0451\u0436\u043d\u044b\u0439 \u0442\u0435\u0440\u043c\u0438\u043d\u0430\u043b", status: "pending", note: "\u0417\u0430\u044f\u0432\u043b\u0435\u043d \u0436\u0438\u0442\u0435\u043b\u0435\u043c, \u043e\u0436\u0438\u0434\u0430\u0435\u0442\u0441\u044f \u0441\u0432\u0435\u0440\u043a\u0430 \u0441 \u0431\u0430\u043d\u043a\u043e\u043c" }
+  ] },
+  { id: "acc-100008", number: "100008", resident: "\u0420\u0430\u0437\u0430\u0431\u043e\u0432 \u0418\u0441\u043a\u0430\u043d\u0434\u0430\u0440 \u0424\u0430\u0438\u0437\u043e\u0432\u0438\u0447", address: "\u0433. \u0414\u0443\u0448\u0430\u043d\u0431\u0435, \u0443\u043b. \u0424\u0438\u0440\u0434\u0430\u0432\u0441\u0438, \u0434. 41, \u043a\u0432. 6", persons: 3, meter: "\u0421\u0412-15 \u2116 063245", volume: 11, meterPrev: 1200, meterCurr: 1211, previousBalance: 0, payments: [
+    { id: "p-100008-1", date: "2026-12-03T12:00:00", amount: 20, method: "\u041e\u0442\u0434\u0435\u043b\u0435\u043d\u0438\u0435 \u0431\u0430\u043d\u043a\u0430", status: "confirmed" },
+    { id: "p-100008-2", date: "2026-12-14T12:00:00", amount: 18.5, method: "\u041f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u0431\u0430\u043d\u043a\u0430", status: "confirmed" }
+  ] }
+]
+
+const makeAppeal = (n: number, accountId: string, category: CategoryId, createdAt: string, status: AppealStatus, channel: string, text: string, resolution?: string, paymentId?: string): Appeal => {
+  const cat = categoryById(category)
+  const dept = DEPARTMENTS_SEED.find((d) => d.id === cat.departmentId) as Department
+  const number = `2026-${String(n).padStart(4, "0")}`
+  const events: AppealEvent[] = [
+    { id: `${number}-e1`, date: createdAt, title: "\u041e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u0435 \u0437\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u043e\u0432\u0430\u043d\u043e", text: `\u041a\u0430\u043d\u0430\u043b \u043e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u044f: ${channel.toLowerCase()}. \u041e\u0442\u0432\u0435\u0442\u0441\u0442\u0432\u0435\u043d\u043d\u043e\u0435 \u043f\u043e\u0434\u0440\u0430\u0437\u0434\u0435\u043b\u0435\u043d\u0438\u0435: ${dept.name}. \u0421\u0440\u043e\u043a \u043e\u0442\u0432\u0435\u0442\u0430 \u2014 ${cat.days} \u0440\u0430\u0431. \u0434\u043d.`, author: "\u041e\u043f\u0435\u0440\u0430\u0442\u043e\u0440 \u0430\u0431\u043e\u043d\u0435\u043d\u0442\u0441\u043a\u043e\u0439 \u0441\u043b\u0443\u0436\u0431\u044b" }
+  ]
+  if (status !== "new") events.push({ id: `${number}-e2`, date: shift(createdAt, 5), title: "\u041f\u0435\u0440\u0435\u0434\u0430\u043d\u043e \u0432 \u0440\u0430\u0431\u043e\u0442\u0443", text: `\u041e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u0435 \u043d\u0430\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u043e \u0432 \u043f\u043e\u0434\u0440\u0430\u0437\u0434\u0435\u043b\u0435\u043d\u0438\u0435 \u00ab${dept.name}\u00bb \u0434\u043b\u044f \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0438.`, author: "\u041e\u043f\u0435\u0440\u0430\u0442\u043e\u0440 \u0430\u0431\u043e\u043d\u0435\u043d\u0442\u0441\u043a\u043e\u0439 \u0441\u043b\u0443\u0436\u0431\u044b" })
+  if (status === "resolved" || status === "closed") events.push({ id: `${number}-e3`, date: shift(createdAt, 26), title: "\u041f\u043e\u0434\u0433\u043e\u0442\u043e\u0432\u043b\u0435\u043d \u0438\u0442\u043e\u0433\u043e\u0432\u044b\u0439 \u043e\u0442\u0432\u0435\u0442", text: "\u041f\u043e\u0434\u0440\u0430\u0437\u0434\u0435\u043b\u0435\u043d\u0438\u0435 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u043b\u043e \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0443, \u043e\u0442\u0432\u0435\u0442 \u0436\u0438\u0442\u0435\u043b\u044e \u0441\u0444\u043e\u0440\u043c\u0443\u043b\u0438\u0440\u043e\u0432\u0430\u043d \u043f\u0440\u043e\u0441\u0442\u044b\u043c\u0438 \u0441\u043b\u043e\u0432\u0430\u043c\u0438.", author: dept.name })
+  if (status === "closed") events.push({ id: `${number}-e4`, date: shift(createdAt, 30), title: "\u041e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u0435 \u0437\u0430\u043a\u0440\u044b\u0442\u043e", text: "\u041e\u0442\u0432\u0435\u0442 \u043d\u0430\u043f\u0440\u0430\u0432\u043b\u0435\u043d \u0436\u0438\u0442\u0435\u043b\u044e. \u041e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u0435 \u0437\u0430\u043a\u0440\u044b\u0442\u043e.", author: "\u041e\u043f\u0435\u0440\u0430\u0442\u043e\u0440 \u0430\u0431\u043e\u043d\u0435\u043d\u0442\u0441\u043a\u043e\u0439 \u0441\u043b\u0443\u0436\u0431\u044b" })
+  return {
+    id: number,
+    number,
+    createdAt,
+    accountId,
+    category,
+    departmentId: cat.departmentId,
+    status,
+    dueDate: addBusinessDays(new Date(createdAt), cat.days).toISOString(),
+    channel,
+    text,
+    paymentId,
+    resolution,
+    events
+  }
+}
+
+const seedAppeals = (): Appeal[] => [
+  makeAppeal(1, "acc-100002", "charges", "2026-12-01T09:20:00", "closed", "\u0422\u0435\u043b\u0435\u0444\u043e\u043d", "\u0412 \u043a\u0432\u0438\u0442\u0430\u043d\u0446\u0438\u0438 \u0437\u0430 \u043d\u043e\u044f\u0431\u0440\u044c \u0432\u0438\u0436\u0443 \u0434\u043e\u043b\u0433 12,50 \u0441. \u042f \u0432\u0441\u0435\u0433\u0434\u0430 \u043f\u043b\u0430\u0442\u0438\u043b \u0432\u043e\u0432\u0440\u0435\u043c\u044f, \u043e\u0442\u043a\u0443\u0434\u0430 \u043e\u043d \u0432\u0437\u044f\u043b\u0441\u044f? \u0418 \u043a\u0430\u043a \u043f\u043e\u043b\u0443\u0447\u0438\u043b\u0430\u0441\u044c \u0438\u0442\u043e\u0433\u043e\u0432\u0430\u044f \u0441\u0443\u043c\u043c\u0430?", "\u041c\u044b \u043f\u0440\u043e\u0432\u0435\u0440\u0438\u043b\u0438 \u0432\u0430\u0448 \u043b\u0438\u0446\u0435\u0432\u043e\u0439 \u0441\u0447\u0451\u0442. 12,50 \u0441. \u2014 \u044d\u0442\u043e \u043e\u0441\u0442\u0430\u0442\u043e\u043a \u0434\u043e\u043b\u0433\u0430 \u0437\u0430 \u043e\u043a\u0442\u044f\u0431\u0440\u044c: \u0432 \u0442\u043e\u043c \u043c\u0435\u0441\u044f\u0446\u0435 \u043e\u043f\u043b\u0430\u0442\u0430 \u043f\u043e\u0441\u0442\u0443\u043f\u0438\u043b\u0430 \u043d\u0435 \u043f\u043e\u043b\u043d\u043e\u0441\u0442\u044c\u044e. \u041d\u0430\u0447\u0438\u0441\u043b\u0435\u043d\u0438\u0435 \u0437\u0430 \u043d\u043e\u044f\u0431\u0440\u044c \u2014 31,50 \u0441. (9 \u043c\u00b3 \u00d7 3,50 \u0441.). \u0418\u0442\u043e\u0433\u043e \u043a \u043e\u043f\u043b\u0430\u0442\u0435 44,00 \u0441. \u041f\u043e\u0441\u043b\u0435 \u043f\u043e\u0433\u0430\u0448\u0435\u043d\u0438\u044f \u0434\u043e\u043b\u0433\u0430 \u0432 \u043a\u0432\u0438\u0442\u0430\u043d\u0446\u0438\u0438 \u043e\u0441\u0442\u0430\u043d\u0435\u0442\u0441\u044f \u0442\u043e\u043b\u044c\u043a\u043e \u0442\u0435\u043a\u0443\u0449\u0435\u0435 \u043d\u0430\u0447\u0438\u0441\u043b\u0435\u043d\u0438\u0435."),
+  makeAppeal(2, "acc-100003", "payment", "2026-12-12T14:05:00", "in_progress", "\u0422\u0435\u043b\u0435\u0444\u043e\u043d", "12 \u0434\u0435\u043a\u0430\u0431\u0440\u044f \u043e\u043f\u043b\u0430\u0442\u0438\u043b\u0430 \u0447\u0435\u0440\u0435\u0437 \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u0431\u0430\u043d\u043a\u0430 23,00 \u0441., \u0434\u0435\u043d\u044c\u0433\u0438 \u0441\u043f\u0438\u0441\u0430\u043b\u0438\u0441\u044c, \u0447\u0435\u043a \u0435\u0441\u0442\u044c. \u041d\u043e \u0432 \u043a\u0432\u0438\u0442\u0430\u043d\u0446\u0438\u0438 \u043f\u043b\u0430\u0442\u0451\u0436 \u043d\u0435 \u043e\u0442\u043e\u0431\u0440\u0430\u0436\u0430\u0435\u0442\u0441\u044f, \u0438 \u0441\u0443\u043c\u043c\u0430 \u043a \u043e\u043f\u043b\u0430\u0442\u0435 \u043d\u0435 \u0443\u043c\u0435\u043d\u044c\u0448\u0438\u043b\u0430\u0441\u044c. \u041f\u0440\u043e\u0448\u0443 \u043f\u0440\u043e\u0432\u0435\u0440\u0438\u0442\u044c.", undefined, "p-100003-2"),
+  makeAppeal(3, "acc-100005", "quality", "2026-12-15T18:40:00", "new", "\u0422\u0435\u043b\u0435\u0444\u043e\u043d", "\u041a\u0430\u0436\u0434\u044b\u0439 \u0432\u0435\u0447\u0435\u0440 \u043f\u043e\u0441\u043b\u0435 18:00 \u043d\u0430\u043f\u043e\u0440 \u0445\u043e\u043b\u043e\u0434\u043d\u043e\u0439 \u0432\u043e\u0434\u044b \u043e\u0447\u0435\u043d\u044c \u0441\u043b\u0430\u0431\u044b\u0439, \u043d\u0430 \u043d\u0430\u0448\u0435\u043c \u043f\u044f\u0442\u043e\u043c \u044d\u0442\u0430\u0436\u0435 \u0432\u043e\u0434\u0430 \u0435\u043b\u0435 \u0442\u0435\u0447\u0451\u0442. \u0423\u0442\u0440\u043e\u043c \u043d\u0430\u043f\u043e\u0440 \u043d\u043e\u0440\u043c\u0430\u043b\u044c\u043d\u044b\u0439. \u041f\u0440\u043e\u0448\u0443 \u0440\u0430\u0437\u043e\u0431\u0440\u0430\u0442\u044c\u0441\u044f."),
+  makeAppeal(4, "acc-100006", "charges", "2026-12-03T11:10:00", "resolved", "\u0421\u0430\u0439\u0442", "\u041f\u0440\u0438\u0448\u043b\u0430 \u043a\u0432\u0438\u0442\u0430\u043d\u0446\u0438\u044f \u043d\u0430 77,00 \u0441., \u0432 \u043f\u0440\u043e\u0448\u043b\u043e\u043c \u043c\u0435\u0441\u044f\u0446\u0435 \u0431\u044b\u043b\u043e \u0437\u0430\u043c\u0435\u0442\u043d\u043e \u043c\u0435\u043d\u044c\u0448\u0435. \u041f\u0440\u043e\u0448\u0443 \u043e\u0431\u044a\u044f\u0441\u043d\u0438\u0442\u044c, \u0438\u0437 \u0447\u0435\u0433\u043e \u0441\u043b\u043e\u0436\u0438\u043b\u0430\u0441\u044c \u0441\u0443\u043c\u043c\u0430.", "\u0421\u0443\u043c\u043c\u0430 \u0441\u043a\u043b\u0430\u0434\u044b\u0432\u0430\u0435\u0442\u0441\u044f \u0442\u0430\u043a: 22 \u043c\u00b3 \u00d7 3,50 \u0441. = 77,00 \u0441. \u0437\u0430 \u043d\u043e\u044f\u0431\u0440\u044c, \u043f\u043b\u044e\u0441 \u043f\u0440\u0435\u0436\u043d\u0438\u0439 \u0434\u043e\u043b\u0433 31,00 \u0441., \u043c\u0438\u043d\u0443\u0441 \u0443\u0447\u0442\u0451\u043d\u043d\u044b\u0439 \u043f\u043b\u0430\u0442\u0451\u0436 50,00 \u0441. \u0418\u0442\u043e\u0433\u043e \u043a \u043e\u043f\u043b\u0430\u0442\u0435 58,00 \u0441. \u041e\u0431\u044a\u0451\u043c \u0432\u044b\u0440\u043e\u0441 \u0438\u0437-\u0437\u0430 \u0431\u043e\u043b\u044c\u0448\u0435\u0433\u043e \u0440\u0430\u0441\u0445\u043e\u0434\u0430 \u0432\u043e\u0434\u044b \u0432 \u043d\u043e\u044f\u0431\u0440\u0435 \u2014 \u043f\u043e\u043a\u0430\u0437\u0430\u043d\u0438\u044f \u0441\u0447\u0451\u0442\u0447\u0438\u043a\u0430 \u043f\u0435\u0440\u0435\u0434\u0430\u043d\u044b \u043a\u043e\u0440\u0440\u0435\u043a\u0442\u043d\u043e."),
+  makeAppeal(5, "acc-100001", "meter", "2026-12-02T10:00:00", "closed", "\u041b\u0438\u0447\u043d\u044b\u0439 \u043f\u0440\u0438\u0451\u043c", "\u041f\u0440\u043e\u0448\u0443 \u043f\u0440\u043e\u0432\u0435\u0440\u0438\u0442\u044c \u043f\u043e\u043a\u0430\u0437\u0430\u043d\u0438\u044f \u0441\u0447\u0451\u0442\u0447\u0438\u043a\u0430 \u0437\u0430 \u043d\u043e\u044f\u0431\u0440\u044c. \u041e\u0431\u044a\u0451\u043c 14 \u043c\u00b3 \u043a\u0430\u0436\u0435\u0442\u0441\u044f \u0437\u0430\u0432\u044b\u0448\u0435\u043d\u043d\u044b\u043c, \u043e\u0431\u044b\u0447\u043d\u043e \u0443 \u043d\u0430\u0441 \u043e\u043a\u043e\u043b\u043e 10. \u0421\u0447\u0451\u0442\u0447\u0438\u043a \u0421\u0412-15 \u2116 045123.", "\u041c\u044b \u0441\u0432\u0435\u0440\u0438\u043b\u0438 \u043f\u043e\u043a\u0430\u0437\u0430\u043d\u0438\u044f \u0441\u0447\u0451\u0442\u0447\u0438\u043a\u0430: \u043f\u043e\u043a\u0430\u0437\u0430\u043d\u0438\u044f 1456 \u2192 1470 \u043c\u00b3, \u0440\u0430\u0437\u043d\u0438\u0446\u0430 14 \u043c\u00b3 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0430. \u041d\u0430\u0447\u0438\u0441\u043b\u0435\u043d\u0438\u0435 49,00 \u0441. (14 \u043c\u00b3 \u00d7 3,50 \u0441.) \u0440\u0430\u0441\u0441\u0447\u0438\u0442\u0430\u043d\u043e \u0432\u0435\u0440\u043d\u043e. \u0412\u0430\u0448 \u043f\u043b\u0430\u0442\u0451\u0436 \u043e\u0442 5 \u0434\u0435\u043a\u0430\u0431\u0440\u044f \u0443\u0447\u0442\u0451\u043d \u043f\u043e\u043b\u043d\u043e\u0441\u0442\u044c\u044e, \u0437\u0430\u0434\u043e\u043b\u0436\u0435\u043d\u043d\u043e\u0441\u0442\u0438 \u043d\u0435\u0442."),
+  makeAppeal(6, "acc-100007", "payment", "2026-12-13T16:30:00", "in_progress", "\u0422\u0435\u043b\u0435\u0444\u043e\u043d", "13 \u0434\u0435\u043a\u0430\u0431\u0440\u044f \u043f\u0435\u0440\u0435\u0432\u0435\u043b\u0430 28,00 \u0441. \u0447\u0435\u0440\u0435\u0437 \u0442\u0435\u0440\u043c\u0438\u043d\u0430\u043b, \u0447\u0435\u043a \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u043b\u0441\u044f. \u0412 \u043b\u0438\u0447\u043d\u043e\u043c \u0441\u0447\u0451\u0442\u0435 \u043f\u043b\u0430\u0442\u0451\u0436 \u043d\u0435 \u043f\u043e\u044f\u0432\u0438\u043b\u0441\u044f. \u041f\u0440\u043e\u0448\u0443 \u043d\u0430\u0439\u0442\u0438 \u043f\u043b\u0430\u0442\u0451\u0436.", undefined, "p-100007-1"),
+  makeAppeal(7, "acc-100008", "charges", "2026-12-04T09:45:00", "closed", "\u0421\u0430\u0439\u0442", "\u041e\u043f\u043b\u0430\u0442\u0438\u043b \u043d\u043e\u044f\u0431\u0440\u044c \u0434\u0432\u0443\u043c\u044f \u0447\u0430\u0441\u0442\u044f\u043c\u0438: 20,00 \u0441. \u0438 18,50 \u0441. \u0425\u043e\u0447\u0443 \u0443\u0431\u0435\u0434\u0438\u0442\u044c\u0441\u044f, \u0447\u0442\u043e \u043e\u0431\u0430 \u043f\u043b\u0430\u0442\u0435\u0436\u0430 \u0443\u0447\u0442\u0435\u043d\u044b \u0438 \u0437\u0430\u0434\u043e\u043b\u0436\u0435\u043d\u043d\u043e\u0441\u0442\u0438 \u043d\u0435\u0442.", "\u041e\u0431\u0430 \u043f\u043b\u0430\u0442\u0435\u0436\u0430 \u0443\u0447\u0442\u0435\u043d\u044b: 20,00 \u0441. \u043e\u0442 3 \u0434\u0435\u043a\u0430\u0431\u0440\u044f \u0438 18,50 \u0441. \u043e\u0442 14 \u0434\u0435\u043a\u0430\u0431\u0440\u044f. \u041d\u0430\u0447\u0438\u0441\u043b\u0435\u043d\u0438\u0435 \u0437\u0430 \u043d\u043e\u044f\u0431\u0440\u044c \u2014 38,50 \u0441. (11 \u043c\u00b3 \u00d7 3,50 \u0441.). \u0418\u0442\u043e\u0433\u043e \u043a \u043e\u043f\u043b\u0430\u0442\u0435 \u2014 0,00 \u0441., \u0437\u0430\u0434\u043e\u043b\u0436\u0435\u043d\u043d\u043e\u0441\u0442\u0438 \u043d\u0435\u0442."),
+  makeAppeal(8, "acc-100004", "charges", "2026-12-07T13:25:00", "resolved", "\u041b\u0438\u0447\u043d\u044b\u0439 \u043f\u0440\u0438\u0451\u043c", "\u041d\u0435 \u043f\u043e\u043d\u044f\u043b \u0441\u0442\u0440\u043e\u043a\u0443 \u00ab\u043f\u0440\u0435\u0436\u043d\u0438\u0439 \u043e\u0441\u0442\u0430\u0442\u043e\u043a \u22128,40 \u0441.\u00bb \u0432 \u043a\u0432\u0438\u0442\u0430\u043d\u0446\u0438\u0438. \u042d\u0442\u043e \u043e\u0448\u0438\u0431\u043a\u0430 \u0438\u043b\u0438 \u043c\u043d\u0435 \u0434\u043e\u043b\u0436\u043d\u044b?", "\u0421\u0442\u0440\u043e\u043a\u0430 \u00ab\u043f\u0440\u0435\u0436\u043d\u0438\u0439 \u043e\u0441\u0442\u0430\u0442\u043e\u043a \u22128,40 \u0441.\u00bb \u2014 \u044d\u0442\u043e \u0432\u0430\u0448\u0430 \u043f\u0435\u0440\u0435\u043f\u043b\u0430\u0442\u0430 \u0441 \u043f\u0440\u043e\u0448\u043b\u043e\u0433\u043e \u043f\u0435\u0440\u0438\u043e\u0434\u0430. \u041d\u0430\u0447\u0438\u0441\u043b\u0435\u043d\u0438\u0435 \u0437\u0430 \u043d\u043e\u044f\u0431\u0440\u044c \u2014 17,50 \u0441. (5 \u043c\u00b3 \u00d7 3,50 \u0441.). \u0421 \u0443\u0447\u0451\u0442\u043e\u043c \u043f\u0435\u0440\u0435\u043f\u043b\u0430\u0442\u044b 8,40 \u0441. \u0438\u0442\u043e\u0433\u043e \u043a \u043e\u043f\u043b\u0430\u0442\u0435 \u2014 9,10 \u0441.")
+]
+
+export const createSeedDb = (): Db => ({
+  accounts: seedAccounts(),
+  appeals: seedAppeals(),
+  seq: 9,
+  departments: DEPARTMENTS_SEED,
+  chats: []
+})
+--- FILE: src\lib\types.ts ---
+export type {
+  Account,
+  Appeal,
+  AppealEvent,
+  AppealStatus,
+  Category,
+  CategoryId,
+  Db,
+  Department,
+  Tariff
+} from "../services/types"
+--- FILE: src\main.tsx ---
+import { StrictMode } from "react"
+import { createRoot } from "react-dom/client"
+import { App } from "./App"
+import { I18nProvider } from "./i18n"
+import "./index.css"
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <I18nProvider>
+      <App />
+    </I18nProvider>
+  </StrictMode>
+)
+--- FILE: src\pages\AccountDetail.tsx ---
+import { useState } from "react"
+import { Link, useNavigate, useParams } from "react-router-dom"
+import { FiArrowLeft, FiCheckCircle, FiInfo, FiPlusCircle, FiPrinter } from "react-icons/fi"
+import { api } from "../services/api"
+import { useAsync, usePageTitle } from "../lib/hooks"
+import { methodText, useI18n } from "../i18n"
+import { Btn, Card, CategoryBadge, CopyBtn, Empty, ErrorBox, Loader, PageHeader, PaymentBadge, Spinner, StatusBadge } from "../components/ui"
+import { money, num, shortDate } from "../lib/format"
+
+export const AccountDetail = () => {
+  const { t } = useI18n()
+  const { id = "" } = useParams()
+  const navigate = useNavigate()
+  const calc = useAsync(() => api.accounts.calculation(id), [id])
+  const appeals = useAsync(() => api.appeals.list({ accountId: id }), [id])
+  const [confirming, setConfirming] = useState<string | null>(null)
+  const [notice, setNotice] = useState<{ text: string; ok: boolean } | null>(null)
+  usePageTitle(calc.data ? t("acc.pageTitle", { number: calc.data.account.number }) : t("accounts.title"))
+  const confirm = async (paymentId: string) => {
+    setConfirming(paymentId)
+    setNotice(null)
+    try {
+      await api.accounts.confirmPayment(id, paymentId)
+      setNotice({ text: t("acc.confirmedNotice"), ok: true })
+      calc.reload()
+      appeals.reload()
+    } catch (e) {
+      setNotice({ text: e instanceof Error ? e.message : t("acc.confirmFail"), ok: false })
+    }
+    setConfirming(null)
+  }
+  if (calc.loading) return <Loader />
+  if (calc.error) return <ErrorBox message={calc.error} />
+  if (!calc.data) return null
+  const c = calc.data
+  const a = c.account
+  return (
+    <div>
+      <Link to="/accounts" className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-brand-700"><FiArrowLeft className="h-4 w-4" />{t("common.backAccounts")}</Link>
+      <PageHeader title={t("acc.title", { number: a.number })} subtitle={`${a.resident} \u00b7 ${a.address} \u00b7 ${t("acc.persons", { n: a.persons })} \u00b7 ${t("acc.meter", { meter: a.meter })}`} actions={<Btn onClick={() => navigate(`/appeals/new?account=${a.id}`)}><FiPlusCircle className="h-4 w-4" />{t("acc.newAppeal")}</Btn>} />
+      {notice && (
+        <div role="status" className={`mb-6 flex items-start gap-3 rounded-xl border px-4 py-3 text-sm ${notice.ok ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-rose-200 bg-rose-50 text-rose-700"}`}>
+          {notice.ok ? <FiCheckCircle className="mt-0.5 h-4 w-4 shrink-0" /> : <FiInfo className="mt-0.5 h-4 w-4 shrink-0" />}{notice.text}
+        </div>
+      )}
+      <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-5">
+        <Card title={t("acc.calcTitle", { period: t("period.nov2026") })} className="lg:col-span-3">
+          <dl className="space-y-3 text-sm">
+            <div className="flex items-center justify-between"><dt className="text-slate-500">{t("acc.row.volume")}</dt><dd className="font-semibold">{num(c.volume)} \u043c\u00b3</dd></div>
+            <div className="flex items-center justify-between"><dt className="text-slate-500">{t("acc.row.tariff")}</dt><dd className="font-semibold">{money(c.tariff)} {t("common.perM3")}</dd></div>
+            <div className="flex items-center justify-between"><dt className="text-slate-500">{t("acc.row.accrual")}</dt><dd className="font-semibold">{money(c.accrual)}</dd></div>
+            <div className="flex items-center justify-between"><dt className="text-slate-500">{t("acc.row.balance")} {c.previousBalance > 0 ? t("acc.row.debt") : c.previousBalance < 0 ? t("acc.row.overpayMark") : ""}</dt><dd className={`font-semibold ${c.previousBalance > 0 ? "text-rose-600" : c.previousBalance < 0 ? "text-emerald-600" : "text-slate-400"}`}>{money(c.previousBalance)}</dd></div>
+            <div className="flex items-center justify-between"><dt className="text-slate-500">{t("acc.row.paid")}</dt><dd className="font-semibold text-emerald-600">\u2212 {money(c.confirmedTotal)}</dd></div>
+            <div className="flex items-center justify-between border-t border-slate-200 pt-4 text-base"><dt className="font-bold text-slate-900">{c.due < 0 ? t("acc.row.overpay") : t("acc.row.total")}</dt><dd className={`text-xl font-extrabold ${c.due > 0 ? "text-brand-700" : "text-emerald-600"}`}>{money(Math.abs(c.due))}</dd></div>
+          </dl>
+          {c.pendingTotal > 0 && (
+            <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">{t("acc.pendingNote", { sum: money(c.pendingTotal), rest: money(Math.max(c.dueAfterPending, 0)) })}</p>
+          )}
+        </Card>
+        <Card title={t("acc.explainTitle")} className="lg:col-span-2" action={<div className="flex items-center gap-2"><CopyBtn text={c.explanation.join(" ")} /><Link to={`/print/account/${a.id}`} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"><FiPrinter className="h-4 w-4" />{t("print.calcBtn")}</Link></div>}>
+          <ol className="space-y-3 text-sm leading-relaxed text-slate-600">
+            {c.explanation.map((line, i) => (
+              <li key={i} className="flex gap-3"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">{i + 1}</span>{line}</li>
+            ))}
+          </ol>
+        </Card>
+      </div>
+      <Card title={t("acc.paymentsTitle")} className="mb-6" action={<Link to={`/appeals/new?account=${a.id}&category=payment`} className="text-sm font-semibold text-brand-700 hover:underline">{t("acc.reportPayment")}</Link>}>
+        {a.payments.length === 0 && <Empty title={t("acc.noPayments")} text={t("acc.noPaymentsText")} />}
+        {a.payments.length > 0 && (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px] text-left text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-400">
+                  <th className="pb-3 pr-4 font-semibold">{t("acc.col.date")}</th>
+                  <th className="pb-3 pr-4 font-semibold">{t("acc.col.amount")}</th>
+                  <th className="pb-3 pr-4 font-semibold">{t("acc.col.method")}</th>
+                  <th className="pb-3 pr-4 font-semibold">{t("acc.col.status")}</th>
+                  <th className="pb-3 pr-4 font-semibold">{t("acc.col.note")}</th>
+                  <th className="pb-3 font-semibold">{t("acc.col.action")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {a.payments.map((p) => (
+                  <tr key={p.id}>
+                    <td className="py-3 pr-4">{shortDate(p.date)}</td>
+                    <td className="py-3 pr-4 font-bold">{money(p.amount)}</td>
+                    <td className="py-3 pr-4">{methodText(t, p.method)}</td>
+                    <td className="py-3 pr-4"><PaymentBadge status={p.status} /></td>
+                    <td className="py-3 pr-4 text-xs text-slate-400">{p.note ?? "\u2014"}</td>
+                    <td className="py-3">
+                      {p.status === "pending" && (
+                        <Btn variant="success" className="px-3 py-1.5 text-xs" disabled={confirming !== null} onClick={() => confirm(p.id)}>
+                          {confirming === p.id ? <Spinner className="h-3.5 w-3.5" /> : <FiCheckCircle className="h-3.5 w-3.5" />}{t("acc.confirmBtn")}
+                        </Btn>
+                      )}
+                      {p.status === "confirmed" && <span className="text-xs text-slate-300">{"\u2014"}</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+      <Card title={t("acc.appealsTitle")}>
+        {appeals.loading && <Loader />}
+        {appeals.data && appeals.data.length === 0 && <Empty title={t("acc.noAppeals")} />}
+        {appeals.data && appeals.data.length > 0 && (
+          <ul className="divide-y divide-slate-100">
+            {appeals.data.map((item) => (
+              <li key={item.id}>
+                <Link to={`/appeals/${item.number}`} className="flex flex-wrap items-center gap-3 py-3 transition hover:bg-slate-50">
+                  <span className="font-bold text-brand-700">{"\u2116"} {item.number}</span>
+                  <CategoryBadge id={item.category} />
+                  <span className="min-w-0 flex-1 truncate text-sm text-slate-500">{item.text}</span>
+                  <span className="text-xs text-slate-400">{shortDate(item.createdAt)}</span>
+                  <StatusBadge status={item.status} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+    </div>
+  )
+}
+--- FILE: src\pages\Accounts.tsx ---
+import { useState } from "react"
+import { Link, useNavigate, useSearchParams } from "react-router-dom"
+import { FiPlusCircle, FiSearch } from "react-icons/fi"
+import { api, calculate } from "../services/api"
+import { useAsync, usePageTitle } from "../lib/hooks"
+import { useI18n } from "../i18n"
+import { Btn, Card, Empty, ErrorBox, Loader, PageHeader, inputCls } from "../components/ui"
+import { money, num } from "../lib/format"
+import { TARIFF } from "../services/seed"
+
+export const Accounts = () => {
+  const { t } = useI18n()
+  usePageTitle(t("accounts.title"))
+  const [params, setParams] = useSearchParams()
+  const [query, setQuery] = useState(params.get("q") ?? "")
+  const navigate = useNavigate()
+  const { data, loading, error } = useAsync(() => api.accounts.list(query), [query])
+  const change = (value: string) => {
+    setQuery(value)
+    setParams(value ? { q: value } : {}, { replace: true })
+  }
+  return (
+    <div>
+      <PageHeader title={t("accounts.title")} subtitle={t("accounts.subtitle", { period: t("period.nov2026.cap"), tariff: money(TARIFF.value), service: t("service.water") })} actions={<Btn onClick={() => navigate("/accounts/new")}><FiPlusCircle className="h-4 w-4" />{t("accounts.addBtn")}</Btn>} />
+      <Card className="mb-6">
+        <div className="relative">
+          <FiSearch className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input value={query} onChange={(e) => change(e.target.value)} className={`${inputCls} pl-10`} placeholder={t("accounts.searchPlaceholder")} aria-label={t("accounts.searchPlaceholder")} />
+        </div>
+      </Card>
+      {loading && <Loader />}
+      {error && <ErrorBox message={error} />}
+      {data && data.length === 0 && <Card><Empty title={t("accounts.emptyTitle")} text={t("accounts.emptyText")} /></Card>}
+      {data && data.length > 0 && (
+        <Card title={t("accounts.found", { n: data.length })}>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[860px] text-left text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-400">
+                  <th className="pb-3 pr-4 font-semibold">{t("accounts.col.number")}</th>
+                  <th className="pb-3 pr-4 font-semibold">{t("accounts.col.resident")}</th>
+                  <th className="pb-3 pr-4 font-semibold">{t("accounts.col.volume")}</th>
+                  <th className="pb-3 pr-4 font-semibold">{t("accounts.col.accrual")}</th>
+                  <th className="pb-3 pr-4 font-semibold">{t("accounts.col.balance")}</th>
+                  <th className="pb-3 pr-4 font-semibold">{t("accounts.col.paid")}</th>
+                  <th className="pb-3 font-semibold">{t("accounts.col.due")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {data.map((account) => {
+                  const calc = calculate(account)
+                  return (
+                    <tr key={account.id} className="transition hover:bg-slate-50">
+                      <td className="py-3 pr-4"><Link to={`/accounts/${account.id}`} className="font-bold text-brand-700 hover:underline">{account.number}</Link></td>
+                      <td className="py-3 pr-4"><p className="font-semibold text-slate-800">{account.resident}</p><p className="text-xs text-slate-400">{account.address}</p></td>
+                      <td className="py-3 pr-4">{num(calc.volume)}</td>
+                      <td className="py-3 pr-4">{money(calc.accrual)}</td>
+                      <td className={`py-3 pr-4 ${calc.previousBalance > 0 ? "text-rose-600" : calc.previousBalance < 0 ? "text-emerald-600" : "text-slate-400"}`}>{money(calc.previousBalance)}</td>
+                      <td className="py-3 pr-4">
+                        <p>{money(calc.confirmedTotal)}</p>
+                        {calc.pendingTotal > 0 && <p className="text-xs font-semibold text-amber-600">{t("accounts.pendingPlus", { sum: money(calc.pendingTotal) })}</p>}
+                      </td>
+                      <td className={`py-3 font-bold ${calc.due > 0 ? "text-slate-900" : "text-emerald-600"}`}>{money(Math.max(calc.due, 0))}</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
+    </div>
+  )
+}
+--- FILE: src\pages\AccountsNew.tsx ---
+import { useState } from "react"
+import type { FormEvent } from "react"
+import { useNavigate } from "react-router-dom"
+import { FiArrowLeft, FiSend } from "react-icons/fi"
+import { useI18n } from "../i18n"
+import { api } from "../services/api"
+import { usePageTitle } from "../lib/hooks"
+import { Btn, Card, ErrorBox, Field, Spinner, inputCls } from "../components/ui"
+
+export const AccountsNew = () => {
+  const { t } = useI18n()
+  usePageTitle(t("accnew.title"))
+  const navigate = useNavigate()
+  const [number, setNumber] = useState("")
+  const [resident, setResident] = useState("")
+  const [address, setAddress] = useState("г. Душанбе, ")
+  const [persons, setPersons] = useState("3")
+  const [meter, setMeter] = useState("")
+  const [volume, setVolume] = useState("0")
+  const [previousBalance, setPreviousBalance] = useState("0")
+  const [saving, setSaving] = useState(false)
+  const [formError, setFormError] = useState<string | null>(null)
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    setFormError(null)
+    const digits = number.replace(/\D/g, "")
+    if (digits.length < 4) { setFormError(t("accnew.err.number")); return }
+    if (resident.trim().length < 3) { setFormError(t("accnew.err.resident")); return }
+    if (address.trim().length < 5) { setFormError(t("accnew.err.address")); return }
+    setSaving(true)
+    try {
+      const vol = parseFloat(volume.replace(",", ".")) || 0
+      const bal = parseFloat(previousBalance.replace(",", ".")) || 0
+      await api.accounts.create({
+        number: digits,
+        resident,
+        address,
+        persons: parseInt(persons, 10) || 1,
+        meter: meter.trim() || "СВ-15 № 000000",
+        volume: vol,
+        meterPrev: 0,
+        meterCurr: vol,
+        previousBalance: bal
+      })
+      navigate("/accounts")
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : t("new.err.create"))
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div>
+      <button type="button" onClick={() => navigate(-1)} className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-brand-700">
+        <FiArrowLeft className="h-4 w-4" />{t("common.backAccounts")}
+      </button>
+      <h1 className="text-2xl font-extrabold text-slate-900">{t("accnew.title")}</h1>
+      <p className="mt-1 text-sm text-slate-500">{t("accnew.subtitle")}</p>
+      <form onSubmit={submit} className="mt-6 max-w-3xl space-y-6">
+        <Card title={t("accnew.title")}>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field label={t("login.number")}><input value={number} onChange={(e) => setNumber(e.target.value)} className={inputCls} inputMode="numeric" placeholder="100009" /></Field>
+            <Field label={t("accnew.resident")}><input value={resident} onChange={(e) => setResident(e.target.value)} className={inputCls} placeholder="Каримова Нигина Бахтиёровна" /></Field>
+            <Field label={t("print.address")}><input value={address} onChange={(e) => setAddress(e.target.value)} className={inputCls} placeholder="г. Душанбе, ул. Айни, д. 5, кв. 9" /></Field>
+            <Field label={t("accnew.persons")}><input value={persons} onChange={(e) => setPersons(e.target.value)} className={inputCls} inputMode="numeric" /></Field>
+            <Field label={t("accnew.meter")}><input value={meter} onChange={(e) => setMeter(e.target.value)} className={inputCls} placeholder="СВ-15 № 077001" /></Field>
+            <Field label={t("accnew.volume")}><input value={volume} onChange={(e) => setVolume(e.target.value)} className={inputCls} inputMode="decimal" /></Field>
+            <Field label={t("accnew.balance")}><input value={previousBalance} onChange={(e) => setPreviousBalance(e.target.value)} className={inputCls} inputMode="decimal" /></Field>
+          </div>
+        </Card>
+        {formError && <ErrorBox message={formError} />}
+        <div className="flex flex-wrap gap-3">
+          <Btn type="submit" disabled={saving}>{saving ? <Spinner className="h-4 w-4" /> : <FiSend className="h-4 w-4" />}{t("accnew.submit")}</Btn>
+          <Btn variant="secondary" onClick={() => navigate(-1)}>{t("common.cancel")}</Btn>
+        </div>
+      </form>
+    </div>
+  )
+}
+--- FILE: src\pages\Admin.tsx ---
+import { useState } from "react"
+import type { FormEvent } from "react"
+import { FiClock, FiPhone, FiPlusCircle, FiTrash2 } from "react-icons/fi"
+import { api } from "../services/api"
+import { useAsync, usePageTitle } from "../lib/hooks"
+import { useI18n } from "../i18n"
+import { Btn, Card, ErrorBox, Field, Loader, PageHeader, inputCls } from "../components/ui"
+
+export const Admin = () => {
+  const { t } = useI18n()
+  usePageTitle(t("nav.admin"))
+  const { data, loading, error, reload } = useAsync(() => api.reference.departments(), [])
+  const [name, setName] = useState("")
+  const [shortName, setShortName] = useState("")
+  const [phone, setPhone] = useState("")
+  const [hours, setHours] = useState("")
+  const [description, setDescription] = useState("")
+  const [busy, setBusy] = useState(false)
+  const [formError, setFormError] = useState<string | null>(null)
+
+  const add = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    setFormError(null)
+    if (name.trim().length < 3) { setFormError(t("admin.deptName")); return }
+    setBusy(true)
+    try {
+      await api.departments.add({ name, shortName, description, phone, hours })
+      setName(""); setShortName(""); setPhone(""); setHours(""); setDescription("")
+      reload()
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "error")
+    }
+    setBusy(false)
+  }
+
+  const remove = async (id: string) => {
+    if (!window.confirm(t("admin.confirmRemove"))) return
+    setBusy(true)
+    await api.departments.remove(id)
+    reload()
+    setBusy(false)
+  }
+
+  return (
+    <div>
+      <PageHeader title={t("admin.title")} subtitle={t("admin.subtitle")} />
+      {loading && <Loader />}
+      {error && <ErrorBox message={error} />}
+      {data && (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <Card title={t("admin.departments")}>
+            <ul className="divide-y divide-slate-100">
+              {data.map((d) => (
+                <li key={d.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
+                  <div className="min-w-0">
+                    <p className="font-bold text-slate-800">{d.name}</p>
+                    <p className="text-xs text-slate-400">{d.description}</p>
+                    <p className="mt-1 flex flex-wrap gap-3 text-xs text-slate-500">
+                      <span className="inline-flex items-center gap-1"><FiPhone className="h-3 w-3" />{d.phone}</span>
+                      <span className="inline-flex items-center gap-1"><FiClock className="h-3 w-3" />{d.hours}</span>
+                    </p>
+                  </div>
+                  <Btn variant="danger" className="px-3 py-1.5 text-xs" disabled={busy} onClick={() => remove(d.id)}><FiTrash2 className="h-3.5 w-3.5" />{t("admin.remove")}</Btn>
+                </li>
+              ))}
+            </ul>
+          </Card>
+          <Card title={t("admin.addDept")}>
+            <form onSubmit={add} className="space-y-3">
+              <Field label={t("admin.deptName")}><input value={name} 

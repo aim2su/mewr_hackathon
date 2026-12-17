@@ -1,10 +1,10 @@
 import type { AppealStatus, CategoryId, PaymentStatus } from "../services/types"
 
 export const money = (value: number) =>
-  `${new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value).replace("TJS", "смн.").trim()} с.`
+  `${new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value).replace("TJS", "смн").trim()} смн`
 
 export const num = (value: number) =>
-  new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 }).format(value).replace("TJS", "смн.").trim()
+  new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 }).format(value).replace("TJS", "смн").trim()
 
 export const dateRu = (iso: string) =>
   new Date(iso).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" })

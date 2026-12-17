@@ -32,10 +32,10 @@ export const MyAppealDetail = () => {
       </header>
       <Card>
         <dl className="space-y-2 text-sm">
-          <div className="flex flex-wrap justify-between gap-2"><dt className="text-slate-500">{t("my.createdAt")}</dt><dd className="font-semibold">{dateTimeRu(appeal.createdAt)} · {channelText(t, appeal.channel)}</dd></div>
+          <div className="flex flex-wrap justify-between gap-2"><dt className="text-slate-500">{t("my.createdAt")}</dt><dd className="font-semibold">{dateTimeRu(appeal.createdAt)} {"\u00b7"} {channelText(t, appeal.channel)}</dd></div>
           <div className="flex flex-wrap justify-between gap-2"><dt className="text-slate-500">{t("appeals.col.category")}</dt><dd><CategoryBadge id={appeal.category} /></dd></div>
           <div className="flex flex-wrap justify-between gap-2"><dt className="text-slate-500">{t("appeals.col.dept")}</dt><dd className="font-semibold">{t(`dept.${appeal.departmentId}`)}</dd></div>
-          <div className="flex flex-wrap justify-between gap-2"><dt className="text-slate-500">{t("appeals.col.due")}</dt><dd className={`font-semibold ${open && left < 0 ? "text-rose-600" : open && left === 0 ? "text-amber-600" : ""}`}>{shortDate(appeal.dueDate)}{open ? ` · ${dueText(t, appeal.dueDate)}` : ` · ${t("due.done")}`}</dd></div>
+          <div className="flex flex-wrap justify-between gap-2"><dt className="text-slate-500">{t("appeals.col.due")}</dt><dd className={`font-semibold ${open && left < 0 ? "text-rose-600" : open && left === 0 ? "text-amber-600" : ""}`}>{shortDate(appeal.dueDate)}{open ? ` \u00b7 ${dueText(t, appeal.dueDate)}` : ` \u00b7 ${t("due.done")}`}</dd></div>
         </dl>
       </Card>
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><StatusStepper status={appeal.status} /></div>

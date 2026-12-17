@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { FiPlusCircle, FiSearch } from "react-icons/fi"
-import { api, departmentById } from "../services/api"
+import { api } from "../services/api"
 import { useAsync, usePageTitle } from "../lib/hooks"
 import { useI18n, dueText } from "../i18n"
 import { Btn, Card, CategoryBadge, Empty, ErrorBox, Loader, PageHeader, StatusBadge, inputCls } from "../components/ui"
@@ -14,8 +14,7 @@ export const Appeals = () => {
   usePageTitle(t("nav.appeals"))
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const session = api.auth.session()
-  const deptFilter = undefined
+  const deptFilter: string | undefined = undefined
   const canCreate = !deptFilter
 
   const [status, setStatus] = useState<AppealStatus | "all">("all")

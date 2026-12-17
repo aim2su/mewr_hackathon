@@ -35,23 +35,44 @@ const TG = {
   p2b: "Маълумотҳое, ки мо ҷамъ ва коркард мекунем:",
   b2: ["рақами ҳисоби шахсии шумо;", "рамзи дастрасӣ ба Хизмат;", "суроғаи почтаи электронӣ."],
   h3: "3. Истифода, паҳнкунӣ ва интиқоли маълумотҳои шумо",
+  p3: "Ташкилот метавонад ҷамъоварӣ, сабт, ба низом даровардан, нигоҳдорӣ, тағйир, муттаҳидсозӣ, гурӯҳбандӣ, бешахсият, нест, ба иҷрокунандагони хизматҳо, ки барои истифодабарандаи замимаи мобилӣ заруранд, интиқол диҳад ва маълумотҳои шуморо бо дигар маълумот барои таъмин, идора ва рушди замима истифода барад.",
   h4: "4. Нигоҳдории маълумот",
   p4: "Маълумот ё вобаста ба муҳлате, ки тараф — иҷрокунандаи хизматҳо, барои истифодабарандаи Хизмат заруранд, муайян кардааст, нигоҳ дошта мешаванд, ё ба муҳлате, ки ба ихтиёри таҳиякунанда муайян шудааст.",
-  p3: "Ташкилот метавонад ҷамъоварӣ, сабт, ба низом даровардан, нигоҳдорӣ, тағйир, муттаҳидсозӣ, гурӯҳбандӣ, бешахсият, нест, ба иҷрокунандагони хизматҳо, ки барои истифодабарандаи замимаи мобилӣ заруранд, интиқол диҳад ва маълумотҳои шуморо бо дигар маълумот барои таъмин, идора ва рушди замима истифода барад.",
   h5: "5. Вазифаҳои дигари тарафҳо",
   p5: "Шумо барои пуррагӣ ва эътимоднокии маълумотҳои пешниҳодшаванда масъул мебошед. Пешниҳоди қисми маълумот дар раванди бақайдгирӣ шуморо аз зарурати пешниҳоди қисми боқимондаи маълумот дар оянда озод намекунад.",
   footer: "ДУШАНБЕ ВОДОКАНАЛ"
 }
 
+const EN = {
+  title: "Privacy policy of the personal cabinet for individuals",
+  intro: "This Privacy Policy sets out how DUSHANBEVODOKANAL collects and processes the data of individuals who use the Personal Cabinet for individuals (the Service). Using the Service means the user unconditionally agrees to this Policy and the processing terms stated herein. If the user does not agree with these terms, they must refrain from using the Service.",
+  h1: "1. Purposes of processing your data",
+  p1: "From time to time we may use your personal information for the following purposes:",
+  b1: ["to send important notices and messages;", "to contact the user, including sending notices, requests and information related to the use of services and service delivery, and to process user requests and applications;", "to send you administrative messages."],
+  p1b: "We may also use personal information for internal purposes such as auditing, data analysis and various studies to improve the services we provide and to offer you recommendations about our services.",
+  h2: "2. Types of data collected by DUSHANBEVODOKANAL",
+  p2: "Personal information means data that can be used to identify a specific person or to contact them. You may be asked to provide your personal information at any time you contact us.",
+  p2b: "Data we collect and process:",
+  b2: ["your account number;", "your Service access password;", "your email address."],
+  h3: "3. Use, distribution and transfer of your data",
+  p3: "The organization may collect, record, organize, store, modify, combine, group, anonymize, delete and transfer your data to service providers required by the mobile application user, and may change and use your data together with other information to ensure, manage and develop the application.",
+  h4: "4. Data retention",
+  p4: "Data is stored either for the period defined by the party providing the services required by the Service user, or for a period determined at the developer's discretion.",
+  h5: "5. Other obligations of the parties",
+  p5: "You are responsible for the completeness and accuracy of the data you provide. Providing part of the data during registration does not release you from the need to provide the remaining data later.",
+  footer: "DUSHANBE VODOKANAL"
+}
+
 export const Privacy = () => {
   const { lang } = useI18n()
-  const t = lang === "tg" ? TG : RU
+  const t = lang === "tg" ? TG : lang === "en" ? EN : RU
+  const backLabel = lang === "tg" ? "Баргаштан ба вуруд" : lang === "en" ? "Back to sign-in" : "Вернуться ко входу"
   useEffect(() => { window.scrollTo(0, 0) }, [])
   return (
     <div className="min-h-screen bg-slate-100 px-4 py-8">
       <div className="mx-auto w-full max-w-3xl">
         <div className="mb-6 flex items-center justify-between">
-          <Link to="/login" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:underline"><FiArrowLeft className="h-4 w-4" />{lang === "tg" ? "Баргаштан ба вуруд" : "Вернуться ко входу"}</Link>
+          <Link to="/login" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:underline"><FiArrowLeft className="h-4 w-4" />{backLabel}</Link>
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white"><FiDroplet className="h-4 w-4" /></span>
         </div>
         <article className="rounded-2xl bg-white p-6 shadow-sm sm:p-8">

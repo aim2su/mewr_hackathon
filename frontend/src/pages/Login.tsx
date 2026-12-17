@@ -41,8 +41,8 @@ export const Login = () => {
     e.preventDefault()
     setError(null)
     const clean = loginVal.trim()
-    if (!clean) { setError("\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043b\u043e\u0433\u0438\u043d \u0438\u043b\u0438 \u043b\u0438\u0446\u0435\u0432\u043e\u0439 \u0441\u0447\u0451\u0442"); return }
-    if (!passVal.trim()) { setError("\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043f\u0430\u0440\u043e\u043b\u044c \u0438\u043b\u0438 PIN"); return }
+    if (!clean) { setError(t("login.err.loginRequired")); return }
+    if (!passVal.trim()) { setError(t("login.err.passwordRequired")); return }
     setBusy("login")
     try {
       if (STAFF_LOGINS.has(clean.toLowerCase())) {
@@ -114,12 +114,10 @@ export const Login = () => {
         <div className="rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
           <div className="text-center">
             <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">
-              {mode === "login" ? t("login.title") : "\u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044f \u043f\u043e\u0442\u0440\u0435\u0431\u0438\u0442\u0435\u043b\u044f"}
+              {mode === "login" ? t("login.title") : t("login.registerTitle")}
             </h1>
             <p className="mt-1 text-xs text-slate-400 sm:text-sm">
-              {mode === "login"
-                ? "\u0415\u0434\u0438\u043d\u044b\u0439 \u0432\u0445\u043e\u0434 \u0434\u043b\u044f \u043f\u043e\u0442\u0440\u0435\u0431\u0438\u0442\u0435\u043b\u0435\u0439 \u0438 \u0441\u043e\u0442\u0440\u0443\u0434\u043d\u0438\u043a\u043e\u0432"
-                : "\u0421\u043e\u0437\u0434\u0430\u0439\u0442\u0435 \u043b\u0438\u0447\u043d\u044b\u0439 \u043a\u0430\u0431\u0438\u043d\u0435\u0442 \u0430\u0431\u043e\u043d\u0435\u043d\u0442\u0430"}
+              {mode === "login" ? t("login.loginSubtitle") : t("login.registerSubtitle")}
             </p>
           </div>
 
@@ -127,7 +125,7 @@ export const Login = () => {
 
           {mode === "login" ? (
             <form onSubmit={handleLogin} className="mt-5 space-y-3.5">
-              <Field label={"\u041b\u043e\u0433\u0438\u043d \u0438\u043b\u0438 \u043b\u0438\u0446\u0435\u0432\u043e\u0439 \u0441\u0447\u0451\u0442"}>
+              <Field label={t("login.loginOrAccount")}>
                 <input
                   value={loginVal}
                   onChange={(e) => setLoginVal(e.target.value)}
@@ -136,7 +134,7 @@ export const Login = () => {
                   autoComplete="username"
                 />
               </Field>
-              <Field label={"\u041f\u0430\u0440\u043e\u043b\u044c \u0438\u043b\u0438 PIN"}>
+              <Field label={t("login.passwordOrPin")}>
                 <input
                   value={passVal}
                   onChange={(e) => setPassVal(e.target.value)}
@@ -150,7 +148,7 @@ export const Login = () => {
               <div className="grid grid-cols-2 gap-2.5 pt-1">
                 <Btn type="submit" className="w-full" disabled={busy !== null}>
                   {busy === "login" ? <Spinner className="h-4 w-4" /> : <FiLogIn className="h-4 w-4" />}
-                  {"\u0412\u043e\u0439\u0442\u0438"}
+                  {t("login.signIn")}
                 </Btn>
                 <Btn
                   type="button"
@@ -160,21 +158,21 @@ export const Login = () => {
                   onClick={() => { setMode("register"); setError(null) }}
                 >
                   <FiUserPlus className="h-4 w-4" />
-                  {"\u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044f"}
+                  {t("login.signUp")}
                 </Btn>
               </div>
             </form>
           ) : (
             <form onSubmit={handleRegister} className="mt-5 space-y-3.5">
-              <Field label={"\u0424\u0418\u041e \u043f\u043e\u0442\u0440\u0435\u0431\u0438\u0442\u0435\u043b\u044f"}>
+              <Field label={t("login.fullName")}>
                 <input
                   value={regName}
                   onChange={(e) => setRegName(e.target.value)}
                   className={inputCls}
-                  placeholder="\u0410\u043b\u0438\u0435\u0432 \u0420\u0443\u0441\u0442\u0430\u043c"
+                  placeholder={t("login.namePlaceholder")}
                 />
               </Field>
-              <Field label={"\u041b\u043e\u0433\u0438\u043d"}>
+              <Field label={t("login.loginField")}>
                 <input
                   value={regLogin}
                   onChange={(e) => setRegLogin(e.target.value)}
@@ -183,13 +181,13 @@ export const Login = () => {
                   autoComplete="username"
                 />
               </Field>
-              <Field label={"\u041f\u0430\u0440\u043e\u043b\u044c"}>
+              <Field label={t("login.passwordField")}>
                 <input
                   value={regPass}
                   onChange={(e) => setRegPass(e.target.value)}
                   className={inputCls}
                   type="password"
-                  placeholder="\u043c\u0438\u043d\u0438\u043c\u0443\u043c 4 \u0441\u0438\u043c\u0432\u043e\u043b\u0430"
+                  placeholder={t("login.passMinPlaceholder")}
                   autoComplete="new-password"
                 />
               </Field>
@@ -197,7 +195,7 @@ export const Login = () => {
               <div className="grid grid-cols-2 gap-2.5 pt-1">
                 <Btn type="submit" className="w-full" disabled={busy !== null}>
                   {busy === "register" ? <Spinner className="h-4 w-4" /> : <FiUserPlus className="h-4 w-4" />}
-                  {"\u0421\u043e\u0437\u0434\u0430\u0442\u044c"}
+                  {t("login.create")}
                 </Btn>
                 <Btn
                   type="button"
@@ -207,7 +205,7 @@ export const Login = () => {
                   onClick={() => { setMode("login"); setError(null) }}
                 >
                   <FiArrowLeft className="h-4 w-4" />
-                  {"\u041a \u0432\u0445\u043e\u0434\u0443"}
+                  {t("login.toLogin")}
                 </Btn>
               </div>
             </form>
@@ -221,7 +219,7 @@ export const Login = () => {
               className="flex w-full items-center justify-center gap-2 rounded-xl border border-brand-200 bg-brand-50/70 px-4 py-2.5 text-sm font-bold text-brand-700 transition hover:bg-brand-100/80 disabled:opacity-60"
             >
               <FiKey className="h-4 w-4" />
-              {"\u0412\u043e\u0439\u0442\u0438 \u0432 \u0434\u0435\u043c\u043e-\u0440\u0435\u0436\u0438\u043c"}
+              {t("login.demoMode")}
             </button>
           </div>
         </div>
@@ -237,19 +235,17 @@ export const Login = () => {
                     type="button"
                     onClick={() => { setDemoStep("type"); setError(null) }}
                     className="rounded-xl border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50"
-                    aria-label="Back"
+                    aria-label={t("common.back")}
                   >
                     <FiArrowLeft className="h-4 w-4" />
                   </button>
                 )}
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-wider text-brand-600">
-                    {demoStep === "type" ? "\u0414\u0435\u043c\u043e-\u0440\u0435\u0436\u0438\u043c" : "\u0414\u0435\u043c\u043e-\u0440\u0435\u0436\u0438\u043c \u00b7 \u041b\u0438\u0446\u0435\u0432\u043e\u0439 \u0441\u0447\u0451\u0442"}
+                    {demoStep === "type" ? t("login.demoEyebrow") : t("login.demoEyebrowAccount")}
                   </p>
                   <h2 className="text-base font-extrabold text-slate-900 sm:text-lg">
-                    {demoStep === "type"
-                      ? "\u041a\u0435\u043c \u0432\u044b \u0445\u043e\u0442\u0438\u0442\u0435 \u0432\u043e\u0439\u0442\u0438?"
-                      : "\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043b\u0438\u0446\u0435\u0432\u043e\u0439 \u0441\u0447\u0451\u0442 \u043f\u043e\u0442\u0440\u0435\u0431\u0438\u0442\u0435\u043b\u044f"}
+                    {demoStep === "type" ? t("login.demoWho") : t("login.demoChooseAccount")}
                   </h2>
                 </div>
               </div>
@@ -257,7 +253,7 @@ export const Login = () => {
                 type="button"
                 onClick={() => setDemoOpen(false)}
                 className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-                aria-label="Close"
+                aria-label={t("common.close")}
               >
                 <FiX className="h-5 w-5" />
               </button>
@@ -275,11 +271,11 @@ export const Login = () => {
                   </span>
                   <div className="mt-4">
                     <p className="flex items-center justify-between text-base font-extrabold text-slate-900">
-                      {"\u041f\u043e\u0442\u0440\u0435\u0431\u0438\u0442\u0435\u043b\u044c"}
+                      {t("login.demoConsumer")}
                       <FiChevronRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-cyan-600" />
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                      {"\u041b\u0438\u0447\u043d\u044b\u0439 \u043a\u0430\u0431\u0438\u043d\u0435\u0442 \u0430\u0431\u043e\u043d\u0435\u043d\u0442\u0430: \u043d\u0430\u0447\u0438\u0441\u043b\u0435\u043d\u0438\u044f, \u043e\u043f\u043b\u0430\u0442\u0430, \u043f\u043e\u0434\u0430\u0447\u0430 \u043e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u0439"}
+                      {t("login.demoConsumerDesc")}
                     </p>
                   </div>
                 </button>
@@ -295,11 +291,11 @@ export const Login = () => {
                   </span>
                   <div className="mt-4">
                     <p className="flex items-center justify-between text-base font-extrabold text-slate-900">
-                      {"\u0421\u043e\u0442\u0440\u0443\u0434\u043d\u0438\u043a"}
+                      {t("login.demoStaff")}
                       {busy === "operator" ? <Spinner className="h-4 w-4 text-brand-600" /> : <FiArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-brand-600" />}
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                      {"\u0410\u0431\u043e\u043d\u0435\u043d\u0442\u0441\u043a\u0430\u044f \u0441\u043b\u0443\u0436\u0431\u0430: \u0440\u0430\u0441\u0447\u0451\u0442 \u043f\u043e \u041b\u0421, \u043f\u043b\u0430\u0442\u0435\u0436\u0438 \u0438 \u043f\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u0432 \u043e\u0442\u0434\u0435\u043b\u044b"}
+                      {t("login.demoStaffDesc")}
                     </p>
                   </div>
                 </button>
@@ -313,8 +309,8 @@ export const Login = () => {
                   className="flex w-full items-center justify-between rounded-2xl border border-slate-200 p-4 text-left transition hover:border-cyan-500 hover:bg-cyan-50/40 disabled:opacity-60"
                 >
                   <div>
-                    <p className="text-sm font-extrabold text-slate-900">{"\u041b\u0438\u0446\u0435\u0432\u043e\u0439 \u0441\u0447\u0451\u0442 100003"}</p>
-                    <p className="text-xs text-slate-500">{"\u0410\u043a\u0442\u0438\u0432\u043d\u044b\u0439 \u0430\u0431\u043e\u043d\u0435\u043d\u0442 \u0441 \u043f\u0440\u0438\u0431\u043e\u0440\u043e\u043c \u0443\u0447\u0451\u0442\u0430 \u0438 \u043e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u044f\u043c\u0438"}</p>
+                    <p className="text-sm font-extrabold text-slate-900">{t("login.demoAccount100003")}</p>
+                    <p className="text-xs text-slate-500">{t("login.demoAccount100003Desc")}</p>
                   </div>
                   {busy === "demo-100003" ? <Spinner className="h-4 w-4 text-cyan-600" /> : <FiArrowRight className="h-4 w-4 text-cyan-600" />}
                 </button>
@@ -326,8 +322,8 @@ export const Login = () => {
                   className="flex w-full items-center justify-between rounded-2xl border border-slate-200 p-4 text-left transition hover:border-cyan-500 hover:bg-cyan-50/40 disabled:opacity-60"
                 >
                   <div>
-                    <p className="text-sm font-extrabold text-slate-900">{"\u041b\u0438\u0446\u0435\u0432\u043e\u0439 \u0441\u0447\u0451\u0442 100005"}</p>
-                    <p className="text-xs text-slate-500">{"\u0412\u0442\u043e\u0440\u043e\u0439 \u0434\u0435\u043c\u043e-\u043f\u0440\u043e\u0444\u0438\u043b\u044c \u0430\u0431\u043e\u043d\u0435\u043d\u0442\u0430 \u0434\u043b\u0444 \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0438 \u0440\u0430\u0441\u0447\u0451\u0442\u043e\u0432"}</p>
+                    <p className="text-sm font-extrabold text-slate-900">{t("login.demoAccount100005")}</p>
+                    <p className="text-xs text-slate-500">{t("login.demoAccount100005Desc")}</p>
                   </div>
                   {busy === "demo-100005" ? <Spinner className="h-4 w-4 text-cyan-600" /> : <FiArrowRight className="h-4 w-4 text-cyan-600" />}
                 </button>

@@ -2,16 +2,18 @@ import { createContext, useContext, useEffect, useState } from "react"
 import type { ReactNode } from "react"
 import { ru } from "./ru"
 import { tg } from "./tg"
+import { en } from "./en"
 import { daysUntil } from "../lib/format"
 
-export type Lang = "ru" | "tg"
+export type Lang = "ru" | "tg" | "en"
 
 export const LANGS: { id: Lang; label: string; short: string }[] = [
   { id: "ru", label: "Русский", short: "RU" },
-  { id: "tg", label: "Тоҷикӣ", short: "ТҶ" }
+  { id: "tg", label: "Тоҷикӣ", short: "ТҶ" },
+  { id: "en", label: "English", short: "EN" }
 ]
 
-const DICTS: Record<Lang, Record<string, string>> = { ru, tg }
+const DICTS: Record<Lang, Record<string, string>> = { ru, tg, en }
 const STORAGE_KEY = "vodokanal-lang"
 
 export type TFunc = (key: string, params?: Record<string, string | number>) => string
@@ -27,7 +29,7 @@ const Ctx = createContext<I18n>({ lang: "ru", setLang: () => undefined, t: (k) =
 export const I18nProvider = ({ children }: { children: ReactNode }) => {
   const [lang, setLangState] = useState<Lang>(() => {
     const saved = localStorage.getItem(STORAGE_KEY)
-    if (saved === "ru" || saved === "tg") return saved
+    if (saved === "ru" || saved === "tg" || saved === "en") return saved
     return "ru"
   })
   useEffect(() => {

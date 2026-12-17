@@ -1,7 +1,7 @@
 import type { Db } from "./types"
 import { buildSeed } from "./seed"
 
-const STORAGE_KEY = "vodokanal-abonent-db-v2"
+const STORAGE_KEY = "vodokanal-abonent-db-v3"
 
 export const saveDb = (db: Db) => {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(db))

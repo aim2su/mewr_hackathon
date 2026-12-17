@@ -66,7 +66,7 @@ export const Dashboard = () => {
             {recent.data.slice(0, 6).map((a) => (
               <li key={a.id}>
                 <Link to={`/appeals/${a.number}`} className="flex flex-wrap items-center gap-3 py-3 transition hover:bg-slate-50">
-                  <span className="font-bold text-brand-700">№ {a.number}</span>
+                  <span className="font-bold text-brand-700">{"\u2116"} {a.number}</span>
                   <CategoryBadge id={a.category} />
                   <span className="min-w-0 flex-1 truncate text-sm text-slate-500">{a.text}</span>
                   <span className="text-xs text-slate-400">{shortDate(a.createdAt)}</span>

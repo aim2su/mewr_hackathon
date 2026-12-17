@@ -12,16 +12,16 @@ import type { Account, Attachment, CategoryId } from "../services/types"
 import { PhotoUpload } from "../components/PhotoUpload"
 
 const CHANNELS = [
-  { value: "Телефон", key: "channel.phone" },
-  { value: "Личный приём", key: "channel.visit" },
-  { value: "Сайт", key: "channel.site" },
-  { value: "Письмо", key: "channel.letter" }
+  { value: "\u0422\u0435\u043b\u0435\u0444\u043e\u043d", key: "channel.phone" },
+  { value: "\u041b\u0438\u0447\u043d\u044b\u0439 \u043f\u0440\u0438\u0451\u043c", key: "channel.visit" },
+  { value: "\u0421\u0430\u0439\u0442", key: "channel.site" },
+  { value: "\u041f\u0438\u0441\u044c\u043c\u043e", key: "channel.letter" }
 ]
 const METHODS = [
-  { value: "Приложение банка", key: "pm.app" },
-  { value: "Отделение банка", key: "pm.bank" },
-  { value: "Платёжный терминал", key: "pm.terminal" },
-  { value: "Банковский перевод", key: "pm.transfer" }
+  { value: "\u041f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u0431\u0430\u043d\u043a\u0430", key: "pm.app" },
+  { value: "\u041e\u0442\u0434\u0435\u043b\u0435\u043d\u0438\u0435 \u0431\u0430\u043d\u043a\u0430", key: "pm.bank" },
+  { value: "\u041f\u043b\u0430\u0442\u0451\u0436\u043d\u044b\u0439 \u0442\u0435\u0440\u043c\u0438\u043d\u0430\u043b", key: "pm.terminal" },
+  { value: "\u0411\u0430\u043d\u043a\u043e\u0432\u0441\u043a\u0438\u0439 \u043f\u0435\u0440\u0435\u0432\u043e\u0434", key: "pm.transfer" }
 ]
 
 export const NewAppeal = () => {

@@ -13,7 +13,7 @@ export const AccountsNew = () => {
   const navigate = useNavigate()
   const [number, setNumber] = useState("")
   const [resident, setResident] = useState("")
-  const [address, setAddress] = useState("г. Душанбе, ")
+  const [address, setAddress] = useState(t("accnew.addressPrefix"))
   const [persons, setPersons] = useState("3")
   const [meter, setMeter] = useState("")
   const [volume, setVolume] = useState("0")
@@ -61,10 +61,10 @@ export const AccountsNew = () => {
         <Card title={t("accnew.title")}>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label={t("login.number")}><input value={number} onChange={(e) => setNumber(e.target.value)} className={inputCls} inputMode="numeric" placeholder="100009" /></Field>
-            <Field label={t("accnew.resident")}><input value={resident} onChange={(e) => setResident(e.target.value)} className={inputCls} placeholder="Каримова Нигина Бахтиёровна" /></Field>
-            <Field label={t("print.address")}><input value={address} onChange={(e) => setAddress(e.target.value)} className={inputCls} placeholder="г. Душанбе, ул. Айни, д. 5, кв. 9" /></Field>
+            <Field label={t("accnew.resident")}><input value={resident} onChange={(e) => setResident(e.target.value)} className={inputCls} placeholder={t("accnew.residentPlaceholder")} /></Field>
+            <Field label={t("print.address")}><input value={address} onChange={(e) => setAddress(e.target.value)} className={inputCls} placeholder={t("accnew.addressPlaceholder")} /></Field>
             <Field label={t("accnew.persons")}><input value={persons} onChange={(e) => setPersons(e.target.value)} className={inputCls} inputMode="numeric" /></Field>
-            <Field label={t("accnew.meter")}><input value={meter} onChange={(e) => setMeter(e.target.value)} className={inputCls} placeholder="СВ-15 № 077001" /></Field>
+            <Field label={t("accnew.meter")}><input value={meter} onChange={(e) => setMeter(e.target.value)} className={inputCls} placeholder={t("accnew.meterPlaceholder")} /></Field>
             <Field label={t("accnew.volume")}><input value={volume} onChange={(e) => setVolume(e.target.value)} className={inputCls} inputMode="decimal" /></Field>
             <Field label={t("accnew.balance")}><input value={previousBalance} onChange={(e) => setPreviousBalance(e.target.value)} className={inputCls} inputMode="decimal" /></Field>
           </div>
