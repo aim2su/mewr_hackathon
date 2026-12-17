@@ -94,8 +94,7 @@ const makeAppeal = (n: number, accountId: string, category: CategoryId, createdA
     text,
     paymentId,
     resolution,
-    events
-  }
+    events, criticality: "medium" }
 }
 
 const seedAppeals = (): Appeal[] => [

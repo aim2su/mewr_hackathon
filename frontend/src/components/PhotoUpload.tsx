@@ -54,7 +54,7 @@ export const PhotoUpload = ({ value, onChange }: { value: Attachment[]; onChange
     for (const file of Array.from(files).slice(0, room)) {
       try {
         const dataUrl = await compress(file)
-        added.push({ id: uid(), name: file.name, mime: file.type || "image/heic", size: dataUrl.length, dataUrl })
+        added.push({ id: uid(), name: file.name, dataUrl })
       } catch {
         setError(t("att.err.big"))
       }

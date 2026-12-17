@@ -70,7 +70,7 @@ const seedAccounts = (): Account[] => [
   ] }
 ]
 
-const makeAppeal = (n: number, accountId: string, category: CategoryId, createdAt: string, status: AppealStatus, channel: string, text: string, resolution?: string, paymentId?: string, criticality: Criticality = "medium"): Appeal => {
+const makeAppeal = (n: number, accountId: string, category: CategoryId, createdAt: string, status: AppealStatus, channel: string, text: string, resolution?: string, paymentId?: string, criticality: "high" | "medium" | "low" = "medium"): Appeal => {
   const cat = categoryById(category)
   const dept = DEPARTMENTS_SEED.find((d) => d.id === cat.departmentId) as Department
   const number = `2026-${String(n).padStart(4, "0")}`
@@ -80,7 +80,7 @@ const makeAppeal = (n: number, accountId: string, category: CategoryId, createdA
   if (status !== "new") events.push({ id: `${number}-e2`, date: shift(createdAt, 5), title: "Передано в работу", text: `Обращение направлено в подразделение «${dept.name}» для проверки.`, author: "Оператор абонентской службы" })
   if (status === "resolved" || status === "closed") events.push({ id: `${number}-e3`, date: shift(createdAt, 26), title: "Подготовлен итоговый ответ", text: "Подразделение завершило проверку, ответ жителю сформулирован простыми словами.", author: dept.name })
   if (status === "closed") events.push({ id: `${number}-e4`, date: shift(createdAt, 30), title: "Обращение закрыто", text: "Ответ направлен жителю. Обращение закрыто.", author: "Оператор абонентской службы" })
-  return { id: number, number, createdAt, accountId, category, departmentId: cat.departmentId, status, dueDate: addBusinessDays(new Date(createdAt), cat.days).toISOString(), channel, text, paymentId, resolution, events }
+  return { id: number, number, createdAt, accountId, category, departmentId: cat.departmentId, status, dueDate: addBusinessDays(new Date(createdAt), cat.days).toISOString(), channel, text, paymentId, resolution, events, criticality }
 }
 
 const seedAppeals = (): Appeal[] => [
