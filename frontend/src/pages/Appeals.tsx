@@ -15,7 +15,7 @@ export const Appeals = () => {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const session = api.auth.session()
-  const deptFilter = session && session.role.startsWith("dept-") ? session.departmentId : undefined
+  const deptFilter = undefined
   const canCreate = !deptFilter
 
   const [status, setStatus] = useState<AppealStatus | "all">("all")

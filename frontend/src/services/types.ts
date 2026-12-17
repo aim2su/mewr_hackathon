@@ -1,7 +1,7 @@
 export type PaymentStatus = "pending" | "confirmed" | "rejected"
 export type AppealStatus = "new" | "in_progress" | "resolved" | "closed"
 export type CategoryId = "charges" | "payment" | "quality" | "other" | "meter" | "emergency" | "legal" | "connection"
-export type Role = "superadmin" | "operator" | "resident" | "dept-abon" | "dept-pay" | "dept-tech" | "dept-kipia" | "dept-emg" | "dept-legal"
+export type Role = "superadmin" | "operator" | "resident"
 export interface Payment { id: string; date: string; amount: number; method: string; status: PaymentStatus; note?: string }
 export interface Account { id: string; number: string; resident: string; address: string; persons: number; meter: string; volume: number; meterPrev?: number; meterCurr?: number; previousBalance: number; payments: Payment[] }
 export interface Department { id: string; name: string; shortName: string; description: string; phone: string; hours: string }

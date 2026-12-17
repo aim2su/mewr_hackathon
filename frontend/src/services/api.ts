@@ -1,5 +1,5 @@
 import type { Account, Appeal, AppealStatus, Calculation, CategoryId, ChatMessage, Db, Department, NewAppealInput, Payment, ResidentUser, Role, Session, Stats } from "./types"
-import { CATEGORIES, PERIOD, ROLE_DEPT, TARIFF, categoryById } from "./seed"
+import { CATEGORIES, PERIOD, TARIFF, categoryById } from "./seed"
 import { loadDb, resetDb, saveDb } from "./store"
 import { addBusinessDays, dateRu, money, num, round2 } from "../lib/format"
 const delay = (ms = 320) => new Promise<void>((r) => setTimeout(r, ms))
@@ -8,13 +8,7 @@ const norm = (v: string) => v.replace(/\D/g, "")
 const SESSION_KEY = "vodokanal-session"
 const STAFF_CREDS: Array<{ login: string; password: string; role: Role }> = [
   { login: "admin", password: "123", role: "superadmin" },
-  { login: "operator", password: "123", role: "operator" },
-  { login: "abon", password: "123", role: "dept-abon" },
-  { login: "pay", password: "123", role: "dept-pay" },
-  { login: "tech", password: "123", role: "dept-tech" },
-  { login: "kipia", password: "123", role: "dept-kipia" },
-  { login: "emg", password: "123", role: "dept-emg" },
-  { login: "legal", password: "123", role: "dept-legal" }
+  { login: "operator", password: "123", role: "operator" }
 ]
 const readSession = (): Session | null => { try { const raw = localStorage.getItem(SESSION_KEY); if (raw) return JSON.parse(raw) as Session } catch { return null } return null }
 const writeSession = (s: Session) => { localStorage.setItem(SESSION_KEY, JSON.stringify(s)) }
@@ -86,8 +80,8 @@ export const api = {
   stats: async (): Promise<Stats> => { await delay(); const db = loadDb(); const open = db.appeals.filter((a) => a.status === "new" || a.status === "in_progress").length; const now = new Date(); const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(); const overdue = db.appeals.filter((a) => (a.status === "new" || a.status === "in_progress") && new Date(a.dueDate).getTime() < today).length; const pending = db.accounts.flatMap((a) => a.payments).filter((p) => p.status === "pending"); const dueTotal = round2(db.accounts.reduce((s, a) => s + Math.max(calculate(a).due, 0), 0)); return { accounts: db.accounts.length, appeals: db.appeals.length, open, overdue, pendingPayments: pending.length, pendingAmount: round2(pending.reduce((s, p) => s + p.amount, 0)), dueTotal } },
   auth: {
     session: () => readSession(),
-    loginRole: async (role: Role) => { await delay(300); const deptId = ROLE_DEPT[role]; const name = role === "superadmin" ? "Superadmin" : role === "operator" ? "Operator" : departmentById(deptId ?? "").name; const s: Session = { role, login: role, departmentId: deptId, name }; writeSession(s); return s },
-    loginStaff: async (login: string, password: string) => { await delay(350); const clean = login.trim().toLowerCase(); if (!clean || !password.trim()) throw new Error("Login and password required"); const m = STAFF_CREDS.find((c) => c.login === clean && c.password === password.trim()); if (!m) throw new Error("Invalid staff credentials (demo password: 123)"); const deptId = ROLE_DEPT[m.role]; const name = m.role === "superadmin" ? "Superadmin" : m.role === "operator" ? "Operator" : departmentById(deptId ?? "").name; const s: Session = { role: m.role, login: m.login, departmentId: deptId, name }; writeSession(s); return s },
+    loginRole: async (role: Role) => { await delay(300); const name = role === "superadmin" ? "Superadmin" : "Operator"; const s: Session = { role, login: role, name }; writeSession(s); return s },
+    loginStaff: async (login: string, password: string) => { await delay(350); const clean = login.trim().toLowerCase(); if (!clean || !password.trim()) throw new Error("Login and password required"); const m = STAFF_CREDS.find((c) => c.login === clean && c.password === password.trim()); if (!m) throw new Error("Invalid staff credentials (demo password: 123)"); const name = m.role === "superadmin" ? "Superadmin" : "Operator"; const s: Session = { role: m.role, login: m.login, name }; writeSession(s); return s },
     registerResidentAccount: async (input: { name: string; login: string; password: string }) => { await delay(400); const cleanName = input.name.trim(); const cleanLogin = input.login.trim().toLowerCase(); if (cleanName.length < 2) throw new Error("Name required"); if (cleanLogin.length < 3) throw new Error("Login min 3 chars"); if (input.password.trim().length < 4) throw new Error("Password min 4 chars"); const db = loadDb(); const list = getResidents(db); if (list.some((r) => r.login === cleanLogin)) throw new Error("Login exists"); const user: ResidentUser = { id: uid("res"), name: cleanName, login: cleanLogin, password: input.password.trim() }; list.push(user); saveDb(db); const s: Session = { role: "resident", login: user.login, name: user.name }; writeSession(s); return s },
     loginResidentAccount: async (loginOrAccount: string, secret: string) => { await delay(400); const raw = loginOrAccount.trim(); if (!raw || !secret.trim()) throw new Error("Login/account and password/PIN required"); const db = loadDb(); const list = getResidents(db); const u = list.find((r) => r.login === raw.toLowerCase() && r.password === secret.trim()); if (u) { const acc = u.accountId ? db.accounts.find((a) => a.id === u.accountId) : undefined; const s: Session = { role: "resident", login: u.login, name: u.name, accountId: acc?.id, accountNumber: acc?.number }; writeSession(s); return s } const d = norm(raw); const acc = d ? db.accounts.find((a) => a.number === d) : undefined; if (!acc) throw new Error("Account not found"); if (secret.trim() !== "1234") throw new Error("Invalid PIN (demo PIN: 1234)"); const s: Session = { role: "resident", login: acc.number, accountId: acc.id, accountNumber: acc.number, name: acc.resident }; writeSession(s); return s },
     loginResident: async (number: string, pin: string) => api.auth.loginResidentAccount(number, pin),
