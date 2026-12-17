@@ -2,6 +2,7 @@ import type { Account, Appeal, AppealStatus, Calculation, CategoryId, ChatMessag
 import { CATEGORIES, PERIOD, TARIFF, categoryById } from "./seed"
 import { loadDb, resetDb, saveDb } from "./store"
 import { addBusinessDays, dateRu, money, num, round2 } from "../lib/format"
+
 const delay = (ms = 320) => new Promise<void>((r) => setTimeout(r, ms))
 const uid = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 const norm = (v: string) => v.replace(/\D/g, "")
@@ -15,6 +16,7 @@ const writeSession = (s: Session) => { localStorage.setItem(SESSION_KEY, JSON.st
 const getResidents = (db: Db): ResidentUser[] => { if (!db.residents) db.residents = []; return db.residents }
 const reqRes = (): Session => { const s = readSession(); if (!s || s.role !== "resident") throw new Error("Auth required"); return s }
 export const departmentById = (id: string): Department => { const db = loadDb(); return db.departments.find((d) => d.id === id) ?? { id, name: id, shortName: id, description: "", phone: "", hours: "" } }
+
 export const calculate = (account: Account, periodLabel?: string): Calculation => {
   const volume = (account.meterCurr != null && account.meterPrev != null) ? round2(account.meterCurr - account.meterPrev) : account.volume
   const accrual = round2(volume * TARIFF.value)
@@ -25,18 +27,35 @@ export const calculate = (account: Account, periodLabel?: string): Calculation =
   const period = periodLabel ?? TARIFF.period.toLowerCase()
   const explanation: string[] = []
   if (account.meterPrev != null && account.meterCurr != null) {
-    explanation.push(`\u041f\u043e\u043a\u0430\u0437\u0430\u043d\u0438\u044f \u0441\u0447\u0451\u0442\u0447\u0438\u043a\u0430: ${num(account.meterPrev)} \u2192 ${num(account.meterCurr)} \u043c\u00b3 (\u043e\u0431\u044a\u0451\u043c ${num(volume)} \u043c\u04b3)`)
-  } else { explanation.push(`\u0420\u0430\u0441\u0447\u0451\u0442\u043d\u044b\u0439 \u043e\u0431\u044a\u0451\u043c: ${num(volume)} \u043c\u00b3`) }
-  explanation.push(`\u041d\u0430\u0447\u0438\u0441\u043b\u0435\u043d\u043e \u0437\u0430 ${period}: ${num(volume)} \u043c\u00b3 \u00d7 ${money(TARIFF.value)} = ${money(accrual)}`)
-  explanation.push(`\u041f\u0440\u0435\u0436\u043d\u0438\u0439 \u043e\u0441\u0442\u0430\u0442\u043e\u043a: ${money(account.previousBalance)}, \u0443\u0447\u0442\u0435\u043d\u043e \u043f\u043b\u0430\u0442\u0435\u0436\u0435\u0439: ${money(confirmedTotal)}, \u043a \u043e\u043f\u043b\u0430\u0442\u0435: ${money(due)}`)
-  if (pendingTotal > 0) explanation.push(`\u041d\u0435\u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043d\u043d\u044b\u0435 \u043f\u043b\u0430\u0442\u0435\u0436\u0438: ${money(pendingTotal)}; \u043e\u0440\u0438\u0435\u043d\u0442\u0438\u0440\u043e\u0432\u043e\u0447\u043d\u044b\u0439 \u043e\u0441\u0442\u0430\u0442\u043e\u043a \u043f\u043e\u0441\u043b\u0435 \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0438: ${money(Math.max(dueAfterPending, 0))}`)
+    explanation.push(`Показания счётчика: ${num(account.meterPrev)} → ${num(account.meterCurr)} м³ (объём ${num(volume)} м³)`)
+  } else { explanation.push(`Расчётный объём: ${num(volume)} м³`) }
+  explanation.push(`Начислено за ${period}: ${num(volume)} м³ × ${money(TARIFF.value)} = ${money(accrual)}`)
+  explanation.push(`Прежний остаток: ${money(account.previousBalance)}, учтено платежей: ${money(confirmedTotal)}, к оплате: ${money(due)}`)
+  if (pendingTotal > 0) explanation.push(`Неподтверждённые платежи: ${money(pendingTotal)}; ориентировочный остаток после проверки: ${money(Math.max(dueAfterPending, 0))}`)
   return { account, period: periodLabel ?? TARIFF.period, tariff: TARIFF.value, volume, accrual, previousBalance: account.previousBalance, confirmedTotal, pendingTotal, due, dueAfterPending, explanation }
 }
+
 const reqAcc = (db: Db, id: string) => { const a = db.accounts.find((x) => x.id === id || x.number === norm(id)); if (!a) throw new Error("Account not found"); return a }
 const reqApp = (db: Db, id: string) => { const a = db.appeals.find((x) => x.id === id || x.number === id.trim()); if (!a) throw new Error("Appeal not found"); return a }
 const pushEv = (a: Appeal, title: string, text: string, author: string) => { a.events.push({ id: uid("ev"), date: new Date().toISOString(), title, text, author }) }
-const payRes = (account: Account, payment: Payment): string => { const c = calculate(account); return `\u041f\u043b\u0430\u0442\u0451\u0436 \u043e\u0442 ${dateRu(payment.date)} \u043d\u0430 \u0441\u0443\u043c\u043c\u0443 ${money(payment.amount)} (${payment.method}) \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043d \u0438 \u0437\u0430\u0447\u0451\u0442\u0435\u043d \u043f\u043e \u043b\u0438\u0446\u0435\u0432\u043e\u043c\u0443 \u0441\u0447\u0451\u0442\u0443 \u2116 ${account.number}. \u041d\u0430\u0447\u0438\u0441\u043b\u0435\u043d\u0438\u0435 \u0437\u0430 ${PERIOD.toLowerCase()}: ${money(c.accrual)}. \u0418\u0442\u043e\u0433\u043e \u043a \u043e\u043f\u043b\u0430\u0442\u0435: ${money(Math.max(c.due, 0))}.` }
-const sugRes = (db: Db, appeal: Appeal): string => { const acc = reqAcc(db, appeal.accountId); const c = calculate(acc); const dept = departmentById(appeal.departmentId); if (appeal.category === "payment") { const p = acc.payments.find((x) => x.id === appeal.paymentId); if (p && p.status === "confirmed") return payRes(acc, p); if (p) return `\u041f\u043b\u0430\u0442\u0451\u0436 ${money(p.amount)} \u043e\u0442 ${dateRu(p.date)} \u043f\u0440\u043e\u0432\u0435\u0440\u044f\u0435\u0442\u0441\u044f. \u041f\u043e\u0441\u043b\u0435 \u0437\u0430\u0447\u0451\u0442\u0430 \u043e\u0440\u0438\u0435\u043d\u0442\u0438\u0440\u043e\u0432\u043e\u0447\u043d\u0430\u044f \u0441\u0443\u043c\u043c\u0430 \u043a \u043e\u043f\u043b\u0430\u0442\u0435: ${money(Math.max(c.dueAfterPending, 0))} (\u0441\u0440\u043e\u043a \u0440\u0430\u0441\u0441\u043c\u043e\u0442\u0440\u0435\u043d\u0438\u044f \u0434\u043e ${categoryById("payment").days} \u0440\u0430\u0431. \u0434\u043d\u0435\u0439).` } return `\u041e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u0435 \u043f\u043e \u0430\u0434\u0440\u0435\u0441\u0443 ${acc.address} \u043f\u0435\u0440\u0435\u0434\u0430\u043d\u043e \u0432 \u043f\u043e\u0434\u0440\u0430\u0437\u0434\u0435\u043b\u0435\u043d\u0438\u0435 \u00ab${dept.name}\u00bb. \u0421\u043f\u0435\u0446\u0438\u0430\u043b\u0438\u0441\u0442\u044b \u043f\u0440\u043e\u0432\u0435\u0440\u044f\u0442 \u0441\u0438\u0442\u0443\u0430\u0446\u0438\u044e \u0438 \u043d\u0430\u043f\u0440\u0430\u0432\u044f\u0442 \u0438\u0442\u043e\u0433\u043e\u0432\u044b\u0439 \u043e\u0442\u0432\u0435\u0442 \u0432 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u043d\u044b\u0439 \u0441\u0440\u043e\u043a.` }
+
+const payRes = (account: Account, payment: Payment): string => {
+  const c = calculate(account)
+  return `Платёж от ${dateRu(payment.date)} на сумму ${money(payment.amount)} (${payment.method}) подтверждён и зачтён по лицевому счёту № ${account.number}. Начисление за ${PERIOD.toLowerCase()}: ${money(c.accrual)}. Итого к оплате: ${money(Math.max(c.due, 0))}.`
+}
+
+const sugRes = (db: Db, appeal: Appeal): string => {
+  const acc = reqAcc(db, appeal.accountId)
+  const c = calculate(acc)
+  const dept = departmentById(appeal.departmentId)
+  if (appeal.category === "payment") {
+    const p = acc.payments.find((x) => x.id === appeal.paymentId)
+    if (p && p.status === "confirmed") return payRes(acc, p)
+    if (p) return `Платёж ${money(p.amount)} от ${dateRu(p.date)} проверяется. После зачёта ориентировочная сумма к оплате: ${money(Math.max(c.dueAfterPending, 0))} (срок рассмотрения до ${categoryById("payment").days} раб. дней).`
+  }
+  return `Обращение по адресу ${acc.address} передано в подразделение «${dept.name}». Специалисты проверят ситуацию и направят итоговый ответ в установленный срок.`
+}
+
 const confirmPay = (db: Db, accountId: string, paymentId: string) => {
   const account = reqAcc(db, accountId)
   const payment = account.payments.find((p) => p.id === paymentId)
@@ -50,6 +69,7 @@ const confirmPay = (db: Db, accountId: string, paymentId: string) => {
   }
   saveDb(db); return account
 }
+
 export const api = {
   reference: { tariff: async () => { await delay(120); return TARIFF }, departments: async () => { await delay(120); return loadDb().departments }, categories: async () => { await delay(120); return CATEGORIES } },
   departments: {
@@ -66,9 +86,10 @@ export const api = {
   appeals: {
     list: async (filters?: { status?: AppealStatus | "all"; category?: CategoryId | "all"; query?: string; accountId?: string; departmentId?: string }) => { await delay(); const db = loadDb(); let items = [...db.appeals]; if (filters?.accountId) { const acc = db.accounts.find((a) => a.id === filters.accountId || a.number === norm(filters.accountId ?? "")); items = items.filter((a) => a.accountId === (acc ? acc.id : filters.accountId)) } if (filters?.departmentId) items = items.filter((a) => a.departmentId === filters.departmentId); if (filters?.status && filters.status !== "all") items = items.filter((a) => a.status === filters.status); if (filters?.category && filters.category !== "all") items = items.filter((a) => a.category === filters.category); const q = filters?.query?.trim().toLowerCase() ?? ""; if (q) items = items.filter((a) => { const acc = db.accounts.find((x) => x.id === a.accountId); return a.number.includes(q) || a.text.toLowerCase().includes(q) || (acc ? acc.resident.toLowerCase().includes(q) || acc.number.includes(q) : false) }); return items.sort((a, b) => b.createdAt.localeCompare(a.createdAt)) },
     get: async (number: string) => { await delay(); const db = loadDb(); const appeal = reqApp(db, number); const account = reqAcc(db, appeal.accountId); return { appeal, account, calculation: calculate(account), department: departmentById(appeal.departmentId), category: categoryById(appeal.category) } },
-    create: async (input: NewAppealInput) => { await delay(500); const db = loadDb(); const account = reqAcc(db, input.accountId); const category = categoryById(input.category); const now = new Date(); const number = `2026-${String(db.seq).padStart(4, "0")}`; db.seq += 1; let paymentId: string | undefined; if (input.category === "payment" && input.paymentAmount && input.paymentAmount > 0) { paymentId = uid("p"); account.payments.push({ id: paymentId, date: input.paymentDate ? new Date(`${input.paymentDate}T12:00:00`).toISOString() : now.toISOString(), amount: round2(input.paymentAmount), method: input.paymentMethod?.trim() || "Client", status: "pending", note: "Pending" }) } const appeal: Appeal = { id: number, number, createdAt: now.toISOString(), accountId: account.id, category: input.category, departmentId: category.departmentId, status: "new", dueDate: addBusinessDays(now, category.days).toISOString(), channel: input.channel, text: input.text.trim(), paymentId, attachments: input.attachments ?? [], events: [{ id: uid("ev"), date: now.toISOString(), title: "Created", text: `${departmentById(category.departmentId).name} (${category.days}d)`, author: "Operator" }] }; db.appeals.push(appeal); saveDb(db); return appeal },
+    create: async (input: NewAppealInput) => { await delay(500); const db = loadDb(); const account = reqAcc(db, input.accountId); const category = categoryById(input.category); const now = new Date(); const number = `2026-${String(db.seq).padStart(4, "0")}`; db.seq += 1; let paymentId: string | undefined; if (input.category === "payment" && input.paymentAmount && input.paymentAmount > 0) { paymentId = uid("p"); account.payments.push({ id: paymentId, date: input.paymentDate ? new Date(`${input.paymentDate}T12:00:00`).toISOString() : now.toISOString(), amount: round2(input.paymentAmount), method: input.paymentMethod?.trim() || "Client", status: "pending", note: "Pending" }) } const appeal: Appeal = { id: number, number, createdAt: now.toISOString(), accountId: account.id, category: input.category, departmentId: category.departmentId, status: "new", dueDate: addBusinessDays(now, category.days).toISOString(), channel: input.channel, text: input.text.trim(), paymentId, attachments: input.attachments ?? [], criticality: input.criticality, events: [{ id: uid("ev"), date: now.toISOString(), title: "Created", text: `${departmentById(category.departmentId).name} (${category.days}d)`, author: "Operator" }] }; db.appeals.push(appeal); saveDb(db); return appeal },
     start: async (id: string) => { await delay(400); const db = loadDb(); const a = reqApp(db, id); a.status = "in_progress"; pushEv(a, "Started", departmentById(a.departmentId).name, "Operator"); saveDb(db); return a },
     transfer: async (id: string, departmentId: string) => { await delay(400); const db = loadDb(); const a = reqApp(db, id); a.departmentId = departmentId; a.status = "in_progress"; pushEv(a, "Transferred", departmentById(departmentId).name, "Operator"); saveDb(db); return a },
+    update: async (id: string, updates: { departmentId?: string; criticality?: string }) => { await delay(400); const db = loadDb(); const a = reqApp(db, id); if (updates.departmentId) { a.departmentId = updates.departmentId; pushEv(a, "Transferred", departmentById(updates.departmentId).name, "Operator"); } if (updates.criticality) { a.criticality = updates.criticality as any; pushEv(a, "Criticality updated", `Критичность: ${updates.criticality}`, "Operator"); } a.status = "in_progress"; saveDb(db); return a },
     suggest: async (id: string) => { await delay(200); const db = loadDb(); return sugRes(db, reqApp(db, id)) },
     resolve: async (id: string, resolution: string) => { await delay(500); const db = loadDb(); const a = reqApp(db, id); a.status = "resolved"; a.resolution = resolution.trim(); pushEv(a, "Resolved", a.resolution, departmentById(a.departmentId).name); saveDb(db); return a },
     close: async (id: string) => { await delay(400); const db = loadDb(); const a = reqApp(db, id); a.status = "closed"; pushEv(a, "Closed", "Closed", "Operator"); saveDb(db); return a }
@@ -92,7 +113,7 @@ export const api = {
     linkAccount: async (accountNumber: string) => { await delay(400); const s = reqRes(); const d = norm(accountNumber); if (d.length < 4) throw new Error("Invalid account number"); const db = loadDb(); const acc = db.accounts.find((a) => a.number === d); if (!acc) throw new Error("Account not found"); const u = getResidents(db).find((r) => r.login === s.login); if (u) { u.accountId = acc.id; u.accountNumber = acc.number; saveDb(db) } const updated: Session = { ...s, accountId: acc.id, accountNumber: acc.number, name: u?.name || s.name }; writeSession(updated); return updated },
     openNewAccount: async (input: { number?: string; address: string; persons?: number; meter?: string; volume?: number; previousBalance?: number }) => { await delay(450); const s = reqRes(); if (input.address.trim().length < 5) throw new Error("Address required"); const db = loadDb(); const d = norm(input.number ?? "") || String(100010 + db.accounts.length); if (db.accounts.some((a) => a.number === d)) throw new Error("Account exists"); const vol = Math.max(0, input.volume ?? 8); const acc: Account = { id: `acc-${d}`, number: d, resident: s.name, address: input.address.trim(), persons: Math.max(1, input.persons ?? 3), meter: input.meter?.trim() || "SV-15", volume: vol, meterPrev: 0, meterCurr: vol, previousBalance: input.previousBalance ?? 0, payments: [] }; db.accounts.push(acc); const u = getResidents(db).find((r) => r.login === s.login); if (u) { u.accountId = acc.id; u.accountNumber = acc.number } saveDb(db); const updated: Session = { ...s, accountId: acc.id, accountNumber: acc.number, name: s.name }; writeSession(updated); return updated },
     appeal: async (number: string) => { await delay(); const s = reqRes(); if (!s.accountId) throw new Error("Link account first"); const db = loadDb(); const appeal = reqApp(db, number); if (appeal.accountId !== s.accountId) throw new Error("Other account"); const account = reqAcc(db, appeal.accountId); return { appeal, account, calculation: calculate(account), department: departmentById(appeal.departmentId), category: categoryById(appeal.category) } },
-    create: async (input: { category: CategoryId; text: string; paymentAmount?: number; paymentDate?: string; paymentMethod?: string; attachments?: NewAppealInput["attachments"] }) => { const s = reqRes(); if (!s.accountId) throw new Error("Link account first"); return api.appeals.create({ accountId: s.accountId, category: input.category, text: input.text, channel: "Cabinet", paymentAmount: input.paymentAmount, paymentDate: input.paymentDate, paymentMethod: input.paymentMethod, attachments: input.attachments }) }
+    create: async (input: { category: CategoryId; text: string; paymentAmount?: number; paymentDate?: string; paymentMethod?: string; attachments?: NewAppealInput["attachments"]; criticality?: string }) => { const s = reqRes(); if (!s.accountId) throw new Error("Link account first"); return api.appeals.create({ accountId: s.accountId, category: input.category, text: input.text, channel: "Cabinet", paymentAmount: input.paymentAmount, paymentDate: input.paymentDate, paymentMethod: input.paymentMethod, attachments: input.attachments, criticality: (input.criticality as any) || "medium" }) }
   },
   demo: { reset: async () => { await delay(300); resetDb() } }
 }

@@ -1,61 +1,25 @@
-=== PROJECT TREE ===
-audit_report.txt
-index.html
-package.json
-package-lock.json
-public
-public\logo.png
-public\logo.svg
-src
-src\App.tsx
-src\components
-src\components\Guards.tsx
-src\components\Layout.tsx
-src\components\PhotoUpload.tsx
-src\components\ResidentLayout.tsx
-src\components\ui.tsx
-src\i18n
-src\i18n\index.tsx
-src\i18n\ru.ts
-src\i18n\tg.ts
-src\index.css
-src\lib
-src\lib\format.ts
-src\lib\geo.ts
-src\lib\hooks.ts
-src\lib\seed.ts
-src\lib\types.ts
-src\main.tsx
-src\pages
-src\pages\AccountDetail.tsx
-src\pages\Accounts.tsx
-src\pages\AccountsNew.tsx
-src\pages\Admin.tsx
-src\pages\AppealDetail.tsx
-src\pages\Appeals.tsx
-src\pages\Dashboard.tsx
-src\pages\Login.tsx
-src\pages\MapPage.tsx
-src\pages\MyAppealDetail.tsx
-src\pages\MyAppeals.tsx
-src\pages\MyHome.tsx
-src\pages\MyNew.tsx
-src\pages\NewAppeal.tsx
-src\pages\PrintAccount.tsx
-src\pages\PrintAppeal.tsx
-src\pages\Privacy.tsx
-src\pages\Reference.tsx
-src\services
-src\services\api.ts
-src\services\seed.ts
-src\services\store.ts
-src\services\types.ts
-tsconfig.json
-vercel.json
-vite.config.ts
-
-=== ROOT CONFIG FILES ===
---- FILE: package.json ---
+===== FILE: index.html =====
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#257ceb" />
+    <link rel="icon" type="image/png" href="/logo.png?v=2" />
+    <link rel="shortcut icon" type="image/png" href="/logo.png?v=2" />
+    <link rel="apple-touch-icon" href="/logo.png?v=2" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <title>Vodokanal</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+===== END FILE =====
+===== FILE: package.json =====
 {
   "name": "vodokanal-abonent-frontend",
   "private": true,
@@ -86,27 +50,8 @@ vite.config.ts
   }
 }
 
---- FILE: index.html ---
-<!doctype html>
-<html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#257ceb" />
-    <link rel="icon" type="image/png" href="/logo.png?v=2" />
-    <link rel="shortcut icon" type="image/png" href="/logo.png?v=2" />
-    <link rel="apple-touch-icon" href="/logo.png?v=2" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <title>Vodokanal</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
---- FILE: tsconfig.json ---
+===== END FILE =====
+===== FILE: tsconfig.json =====
 {
   "compilerOptions": {
     "target": "ES2020",
@@ -128,7 +73,8 @@ vite.config.ts
   },
   "include": ["src", "vite.config.ts"]
 }
---- FILE: vite.config.ts ---
+===== END FILE =====
+===== FILE: vite.config.ts =====
 import { defineConfig } from "vite"
 import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
@@ -137,11 +83,11 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: { port: 5173 }
 })
---- FILE: vercel.json ---
+===== END FILE =====
+===== FILE: vercel.json =====
 {"rewrites":[{"source":"/(.*)","destination":"/index.html"}]}
-
-=== SRC FILES ===
---- FILE: src\App.tsx ---
+===== END FILE =====
+===== FILE: src\App.tsx =====
 import { useEffect } from "react"
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom"
 import { Layout } from "./components/Layout"
@@ -214,7 +160,64 @@ export const App = () => (
     </Routes>
   </BrowserRouter>
 )
---- FILE: src\components\Guards.tsx ---
+===== END FILE =====
+===== FILE: src\index.css =====
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  --color-brand-50: #eff8ff;
+  --color-brand-100: #dbeffe;
+  --color-brand-200: #bfe3fe;
+  --color-brand-300: #93d2fd;
+  --color-brand-400: #60b7fa;
+  --color-brand-500: #3b9af6;
+  --color-brand-600: #257ceb;
+  --color-brand-700: #1d65d8;
+  --color-brand-800: #1e52af;
+  --color-brand-900: #1e478a;
+  --color-brand-950: #172c54;
+}
+
+@layer base {
+  body {
+    @apply bg-slate-100 text-slate-800 antialiased;
+  }
+  ::selection {
+    @apply bg-brand-200 text-brand-900;
+  }
+}
+
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+}
+===== END FILE =====
+===== FILE: src\main.tsx =====
+import { StrictMode } from "react"
+import { createRoot } from "react-dom/client"
+import { App } from "./App"
+import { I18nProvider } from "./i18n"
+import "./index.css"
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <I18nProvider>
+      <App />
+    </I18nProvider>
+  </StrictMode>
+)
+===== END FILE =====
+===== FILE: src\components\Guards.tsx =====
 import { Navigate, useLocation } from "react-router-dom"
 import { api } from "../services/api"
 import type { Role } from "../services/types"
@@ -242,7 +245,8 @@ export const RequireResident = ({ children }: { children: React.ReactNode }) => 
   }
   return <>{children}</>
 }
---- FILE: src\components\Layout.tsx ---
+===== END FILE =====
+===== FILE: src\components\Layout.tsx =====
 import { useState } from "react"
 import { Link, NavLink, Outlet } from "react-router-dom"
 import { FiBookOpen, FiHome, FiLogOut, FiMap, FiMessageSquare, FiPlusCircle, FiRefreshCw, FiShield, FiUsers } from "react-icons/fi"
@@ -299,7 +303,7 @@ export const Layout = () => {
         </div>
         {session && (
           <div className="mx-3 mb-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{session.role}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{t(`role.${session.role}`)}</p>
             <p className="truncate text-xs font-bold text-slate-700">{session.name}</p>
           </div>
         )}
@@ -382,7 +386,8 @@ export const Layout = () => {
     </div>
   )
 }
---- FILE: src\components\PhotoUpload.tsx ---
+===== END FILE =====
+===== FILE: src\components\PhotoUpload.tsx =====
 import { useRef, useState } from "react"
 import { FiCamera, FiImage, FiX } from "react-icons/fi"
 import { useI18n } from "../i18n"
@@ -474,7 +479,8 @@ export const PhotoUpload = ({ value, onChange }: { value: Attachment[]; onChange
     </div>
   )
 }
---- FILE: src\components\ResidentLayout.tsx ---
+===== END FILE =====
+===== FILE: src\components\ResidentLayout.tsx =====
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom"
 import { FiHome, FiLogOut, FiMessageSquare, FiPlusCircle } from "react-icons/fi"
 import { api } from "../services/api"
@@ -490,16 +496,17 @@ export const ResidentLayout = () => {
   const navigate = useNavigate()
   const session = api.auth.session()
   const logout = () => { api.auth.logout(); navigate("/login") }
-  const accLabel = session?.accountNumber ? `${t("dash.demo1.account")} ${session.accountNumber}` : "No account"
+  const accLabel = session?.accountNumber ? `${t("dash.demo1.account")} ${session.accountNumber}` : t("my.noAccount")
   return (
     <div className="min-h-screen bg-slate-100">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur"><div className="mx-auto flex max-w-4xl flex-wrap items-center gap-3 px-4 py-3"><img src="/logo.png" alt={t("org.name")} className="h-9 w-9 shrink-0 rounded-xl bg-white object-contain" /><div className="min-w-0 flex-1"><p className="truncate text-sm font-extrabold text-slate-900">{t("my.title")}</p><p className="truncate text-xs text-slate-400">{accLabel} / {session?.name} [resident]</p></div><nav className="hidden items-center gap-1 md:flex" aria-label={t("my.title")}>{tabs.map((tab) => (<NavLink key={tab.to} to={tab.to} end={tab.end} className={({ isActive }) => `rounded-xl px-3 py-2 text-sm font-semibold transition ${isActive ? "bg-brand-50 text-brand-700" : "text-slate-500 hover:bg-slate-50"}`}>{t(tab.key)}</NavLink>))}</nav><LangSwitcher compact /><button type="button" onClick={logout} className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition hover:bg-slate-50" aria-label={t("common.logout")}><FiLogOut className="h-4 w-4" /></button></div></header>
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur"><div className="mx-auto flex max-w-4xl flex-wrap items-center gap-3 px-4 py-3"><img src="/logo.png" alt={t("org.name")} className="h-9 w-9 shrink-0 rounded-xl bg-white object-contain" /><div className="min-w-0 flex-1"><p className="truncate text-sm font-extrabold text-slate-900">{t("my.title")}</p><p className="truncate text-xs text-slate-400">{accLabel} / {session?.name} [{t("role.resident")}]</p></div><nav className="hidden items-center gap-1 md:flex" aria-label={t("my.title")}>{tabs.map((tab) => (<NavLink key={tab.to} to={tab.to} end={tab.end} className={({ isActive }) => `rounded-xl px-3 py-2 text-sm font-semibold transition ${isActive ? "bg-brand-50 text-brand-700" : "text-slate-500 hover:bg-slate-50"}`}>{t(tab.key)}</NavLink>))}</nav><LangSwitcher compact /><button type="button" onClick={logout} className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition hover:bg-slate-50" aria-label={t("common.logout")}><FiLogOut className="h-4 w-4" /></button></div></header>
       <main className="mx-auto w-full max-w-4xl px-4 pb-32 pt-6 md:pb-10"><Outlet /><footer className="mt-8 border-t border-slate-200 pt-4 text-center text-xs text-slate-400"><Link to="/privacy" className="underline-offset-2 hover:underline">{t("privacy.link")}</Link></footer></main>
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 backdrop-blur md:hidden" aria-label={t("my.title")}><div className="mx-auto grid max-w-4xl grid-cols-3">{tabs.map((tab) => (<NavLink key={tab.to} to={tab.to} end={tab.end} className={({ isActive }) => `flex flex-col items-center gap-1 px-2 py-2.5 text-xs font-semibold transition ${isActive ? "text-brand-700" : "text-slate-400"}`}><tab.icon className="h-5 w-5" /><span className="truncate">{t(tab.key)}</span></NavLink>))}</div></nav>
     </div>
   )
 }
---- FILE: src\components\ui.tsx ---
+===== END FILE =====
+===== FILE: src\components\ui.tsx =====
 import { useState } from "react"
 import type { ButtonHTMLAttributes, ReactNode } from "react"
 import { FiAlertTriangle, FiCheck, FiCopy, FiInbox } from "react-icons/fi"
@@ -650,7 +657,8 @@ export const StatusStepper = ({ status }: { status: AppealStatus }) => {
 export const Input = ({ value, onChange, placeholder = "", type = "text", className = "" }: { value: string; onChange: (v: string) => void; placeholder?: string; type?: string; className?: string }) => (
   <input type={type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={`w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-200 ${className}`} />
 )
---- FILE: src\i18n\index.tsx ---
+===== END FILE =====
+===== FILE: src\i18n\index.tsx =====
 import { createContext, useContext, useEffect, useState } from "react"
 import type { ReactNode } from "react"
 import { ru } from "./ru"
@@ -739,7 +747,8 @@ export const hoursText = (t: TFunc, value: string) => {
   if (value === "Круглосуточно") return t("hours.247")
   return t("hours.weekday")
 }
---- FILE: src\i18n\ru.ts ---
+===== END FILE =====
+===== FILE: src\i18n\ru.ts =====
 export const ru: Record<string, string> = {
   "app.name": "ГУП Душанбе Водоканал",
   "app.subtitle": "Абонентский сервис · Душанбе",
@@ -819,7 +828,7 @@ export const ru: Record<string, string> = {
   "dash.stat.due": "К оплате по счетам",
   "dash.stat.dueHint": "по {n} лицевым счетам",
   "dash.demo1.title": "Демо: платёж не виден в счёте",
-  "dash.demo1.text": "Счёт 100003: жительница оплатила 23,00 с., но платёж на проверке. Подтвердите платёж в обращении — расчёт и ответ жителю обновятся автоматически.",
+  "dash.demo1.text": "Счёт 100003: жительница оплатила 18,00 смн, но платёж на проверке. Подтвердите платёж в обращении — расчёт и ответ жителю обновятся автоматически.",
   "dash.demo1.link": "Обращение 2026-0002",
   "dash.demo1.account": "Лицевой счёт",
   "dash.demo2.title": "Демо: слабый напор вечером",
@@ -926,7 +935,7 @@ export const ru: Record<string, string> = {
   "new.channelLabel": "Канал обращения",
   "new.routeInfo": "Ответственный: {dept} · срок ответа: {days} раб. дн. · ответ до {date}. Категория предложена по тексту, её можно изменить.",
   "new.paymentCard": "Заявленный платёж",
-  "new.amountLabel": "Сумма, с.",
+  "new.amountLabel": "Сумма, смн",
   "new.dateLabel": "Дата платежа",
   "new.methodLabel": "Способ оплаты",
   "new.paymentNote": "Платёж будет добавлен в счёт со статусом «На проверке». После подтверждения сумма к оплате пересчитается, а ответ жителю обновится.",
@@ -1014,7 +1023,7 @@ export const ru: Record<string, string> = {
   "accnew.persons": "Проживает, чел.",
   "accnew.meter": "Счётчик (модель и номер)",
   "accnew.volume": "Объём за период, м³",
-  "accnew.balance": "Прежний остаток, с.",
+  "accnew.balance": "Прежний остаток, смн",
   "accnew.submit": "Создать лицевой счёт",
   "accnew.err.number": "Укажите номер счёта (минимум 4 цифры)",
   "accnew.err.resident": "Укажите ФИО жителя",
@@ -1025,9 +1034,103 @@ export const ru: Record<string, string> = {
   "att.add": "Добавить фото",
   "att.err.count": "Максимум 3 фотографии",
   "att.err.big": "Не удалось обработать файл: слишком большой или неподдерживаемый формат",
-  "att.gallery": "Приложенные фото"
+  "att.gallery": "Приложенные фото",
+  "login.registerTitle": "Регистрация потребителя",
+  "login.registerSubtitle": "Создайте личный кабинет абонента",
+  "login.loginSubtitle": "Единый вход для потребителей и сотрудников",
+  "login.loginOrAccount": "Логин или лицевой счёт",
+  "login.passwordOrPin": "Пароль или PIN",
+  "login.signIn": "Войти",
+  "login.signUp": "Регистрация",
+  "login.fullName": "ФИО потребителя",
+  "login.loginField": "Логин",
+  "login.passwordField": "Пароль",
+  "login.create": "Создать",
+  "login.toLogin": "К входу",
+  "login.demoMode": "Войти в демо-режим",
+  "login.demoEyebrow": "Демо-режим",
+  "login.demoEyebrowAccount": "Демо-режим · Лицевой счёт",
+  "login.demoWho": "Кем вы хотите войти?",
+  "login.demoChooseAccount": "Выберите лицевой счёт потребителя",
+  "login.demoConsumer": "Абонент",
+  "login.demoConsumerDesc": "Авто-вход: лицевой счёт 100006 — неоплаченный период и два обращения",
+  "login.demoStaff": "Водоканал",
+  "login.demoStaffDesc": "Абонентская служба: расчёт по ЛС, платежи и передача в отделы",
+  "login.demoAccount100003": "Лицевой счёт 100003",
+  "login.demoAccount100003Desc": "Активный абонент с прибором учёта и обращениями",
+  "login.demoAccount100005": "Лицевой счёт 100005",
+  "login.demoAccount100005Desc": "Второй демо-профиль абонента для проверки расчётов",
+  "login.err.loginRequired": "Введите логин или лицевой счёт",
+  "login.err.passwordRequired": "Введите пароль или PIN",
+  "login.passMinPlaceholder": "минимум 4 символа",
+  "login.namePlaceholder": "Алиев Рустам",
+  "common.back": "Назад",
+  "common.close": "Закрыть",
+  "my.accountCreated": "Аккаунт создан. Привяжите существующий лицевой счёт или откройте новый расчётный счёт.",
+  "my.linkAccount": "Привязать лицевой счёт",
+  "my.accountNumber": "Номер лицевого счёта",
+  "my.linkBtn": "Привязать счёт",
+  "my.openNewAccount": "Открыть новый расчётный счёт",
+  "my.address": "Адрес",
+  "my.addressPlaceholder": "ул. Рудаки, д. 25, кв. 10",
+  "my.persons": "Проживающих",
+  "my.volume": "Объём м³",
+  "my.openBtn": "Открыть счёт",
+  "my.linkFirst": "Сначала привяжите лицевой счёт в разделе «Мой счёт»",
+  "my.noAccount": "Нет счёта",
+  "accnew.residentPlaceholder": "Каримова Нигина Бахтиёровна",
+  "accnew.addressPlaceholder": "г. Душанбе, ул. Айни, д. 5, кв. 9",
+  "accnew.addressPrefix": "г. Душанбе, ",
+  "role.superadmin": "Суперадмин",
+  "role.operator": "Оператор",
+  "role.resident": "Абонент",
+  "admin.title": "Администрирование",
+  "admin.subtitle": "Управление отделами",
+  "admin.add": "Добавить отдел",
+  "admin.addDept": "Добавление отдела",
+  "admin.confirmRemove": "Удалить отдел?",
+  "admin.departments": "Отделы",
+  "admin.deptHours": "Часы работы",
+  "admin.deptName": "Название отдела",
+  "admin.deptPhone": "Телефон",
+  "admin.deptShort": "Краткое название",
+  "admin.remove": "Удалить",
+  "nav.admin": "Админ",
+  "cat.meter": "Поверка счётчика",
+  "cat.meter.desc": "Поверка, замена, опломбировка счётчика, неисправность прибора учёта.",
+  "cat.emergency": "Авария / прорыв",
+  "cat.emergency.desc": "Прорыв трубы, затопление, утечка, авария на сети. Срочный выезд бригады.",
+  "cat.legal": "Оплата и долги",
+  "cat.legal.desc": "График рассрочки, спор по долгу, претензии, порядок оплаты.",
+  "cat.connection": "Подключение",
+  "cat.connection.desc": "Подключение нового объекта, техусловия, врезка в сеть.",
+  "dept.dep-kipia": "Служба КИПиА",
+  "dept.dep-kipia.short": "Служба КИПиА",
+  "dept.dep-kipia.desc": "Поверка и замена счётчиков, опломбировка, контроль приборов учёта.",
+  "dept.dep-emg": "Аварийно-диспетчерская служба",
+  "dept.dep-emg.short": "Аварийная служба",
+  "dept.dep-emg.desc": "Круглосуточные аварийные выезды: прорывы, затопления, утечки.",
+  "dept.dep-legal": "Юридический отдел",
+  "dept.dep-legal.short": "Юридический отдел",
+  "dept.dep-legal.desc": "Задолженности, графики рассрочки, претензии и споры.",
+  "accnew.meterPlaceholder": "СВ-15 № 077001",
+  "common.m3": "м³",
+  "api.paymentChecking": "Платёж {amount} от {date} проверяется. После зачёта ориентировочная сумма к оплате: {due} (срок рассмотрения до {days} раб. дней).",
+  "api.appealTransferred": "Обращение по адресу {address} передано в подразделение «{dept}». Специалисты проверят ситуацию и направят итоговый ответ в установленный срок.",
+  "api.paymentConfirmed": "Платёж от {date} на сумму {amount} ({method}) подтверждён и зачтён по лицевому счёту № {account}. Начисление за {period}: {accrual}. Итого к оплате: {due}.",
+  "api.eventCreated": "Обращение зарегистрировано",
+  "api.eventCreatedText": "Канал обращения: {channel}. Ответственное подразделение: {dept}. Срок ответа — {days} раб. дн.",
+  "api.eventStarted": "Передано в работу",
+  "api.eventStartedText": "Обращение направлено в подразделение «{dept}» для проверки.",
+  "api.eventResolved": "Подготовлен итоговый ответ",
+  "api.eventResolvedText": "Подразделение завершило проверку, ответ жителю сформулирован простыми словами.",
+  "api.eventClosed": "Обращение закрыто",
+  "api.eventClosedText": "Ответ направлен жителю. Обращение закрыто.",
+  "api.operatorName": "Оператор абонентской службы"
 }
---- FILE: src\i18n\tg.ts ---
+
+===== END FILE =====
+===== FILE: src\i18n\tg.ts =====
 export const tg: Record<string, string> = {
   "app.name": "КВД Обу Корези Душанбе",
   "app.subtitle": "Хизматрасонии абонентӣ · Душанбе",
@@ -1107,7 +1210,7 @@ export const tg: Record<string, string> = {
   "dash.stat.due": "Барои пардохт аз рӯи ҳисобҳо",
   "dash.stat.dueHint": "аз рӯи {n} ҳисоби шахсӣ",
   "dash.demo1.title": "Намоиш: пардохт дар ҳисоб дида намешавад",
-  "dash.demo1.text": "Ҳисоби 100003: сокин 23,00 с. пардохт кард, вале пардохт дар санҷиш аст. Пардохтро дар муроҷиат тасдиқ кунед — ҳисоб ва ҷавоб ба сокин худкор нав мешаванд.",
+  "dash.demo1.text": "Ҳисоби 100003: сокин 18,00 смн пардохт кард, вале пардохт дар санҷиш аст. Пардохтро дар муроҷиат тасдиқ кунед — ҳисоб ва ҷавоб ба сокин худкор нав мешаванд.",
   "dash.demo1.link": "Муроҷиати 2026-0002",
   "dash.demo1.account": "Ҳисоби шахсӣ",
   "dash.demo2.title": "Намоиш: фишори пасти об бегоҳӣ",
@@ -1214,7 +1317,7 @@ export const tg: Record<string, string> = {
   "new.channelLabel": "Канали муроҷиат",
   "new.routeInfo": "Масъул: {dept} · муҳлати ҷавоб: {days} рӯзи корӣ · ҷавоб то {date}. Гурӯҳ аз рӯи матн пешниҳод шуд, онро иваз кардан мумкин аст.",
   "new.paymentCard": "Пардохти эълоншуда",
-  "new.amountLabel": "Маблағ, с.",
+  "new.amountLabel": "Маблағ, смн",
   "new.dateLabel": "Санаи пардохт",
   "new.methodLabel": "Тарзи пардохт",
   "new.paymentNote": "Пардохт ба ҳисоб бо ҳолати «Дар санҷиш» илова мешавад. Пас аз тасдиқ маблағи пардохт аз нав ҳисоб мешавад ва ҷавоб ба сокин нав мешавад.",
@@ -1302,7 +1405,7 @@ export const tg: Record<string, string> = {
   "accnew.persons": "Шумораи сокинон",
   "accnew.meter": "Ҳисобкунак (модел ва рақам)",
   "accnew.volume": "Ҳаҷм барои давра, м³",
-  "accnew.balance": "Бақияи пешина, с.",
+  "accnew.balance": "Бақияи пешина, смн",
   "accnew.submit": "Эҷоди ҳисоби шахсӣ",
   "accnew.err.number": "Рақами ҳисобро нишон диҳед (на кам аз 4 рақам)",
   "accnew.err.resident": "Ному насаби сокинро нишон диҳед",
@@ -1313,56 +1416,112 @@ export const tg: Record<string, string> = {
   "att.add": "Иловаи акс",
   "att.err.count": "Ҳадди аксар 3 акс",
   "att.err.big": "Коркарди файл имконнопазир: хеле калон ё формати дастгирӣнашаванда",
-  "att.gallery": "Акксҳои замима"
+  "att.gallery": "Акксҳои замима",
+  "login.registerTitle": "Бақайдгирии истеъмолкунанда",
+  "login.registerSubtitle": "Кабинети шахсии абонентро созед",
+  "login.loginSubtitle": "Вуруди ягона барои истеъмолкунандагон ва кормандон",
+  "login.loginOrAccount": "Логин ё ҳисоби шахсӣ",
+  "login.passwordOrPin": "Рамз ё PIN",
+  "login.signIn": "Вуруд",
+  "login.signUp": "Бақайдгирӣ",
+  "login.fullName": "Ному насаби истеъмолкунанда",
+  "login.loginField": "Логин",
+  "login.passwordField": "Рамз",
+  "login.create": "Сохтан",
+  "login.toLogin": "Ба вуруд",
+  "login.demoMode": "Вуруд ба режими намоишӣ",
+  "login.demoEyebrow": "Режими намоишӣ",
+  "login.demoEyebrowAccount": "Режими намоишӣ · Ҳисоби шахсӣ",
+  "login.demoWho": "Мехоҳед ҳамчун кӣ ворид шавед?",
+  "login.demoChooseAccount": "Ҳисоби шахсии истеъмолкунандаро интихоб кунед",
+  "login.demoConsumer": "Муштари",
+  "login.demoConsumerDesc": "Вуруди худкор: ҳисоби шахсии 100006 — давраи пардохтнашуда ва ду муроҷиат",
+  "login.demoStaff": "Корхона",
+  "login.demoStaffDesc": "Хизмати абонентӣ: ҳисоб аз рӯи ҳисоби шахсӣ, пардохтҳо ва интиқол ба шӯъбаҳо",
+  "login.demoAccount100003": "Ҳисоби шахсии 100003",
+  "login.demoAccount100003Desc": "Абоненти фаъол бо асбоби ҳисоб ва муроҷиатҳо",
+  "login.demoAccount100005": "Ҳисоби шахсии 100005",
+  "login.demoAccount100005Desc": "Профили дуюми намоишии абонент барои санҷиши ҳисобҳо",
+  "login.err.loginRequired": "Логин ё ҳисоби шахсиро ворид кунед",
+  "login.err.passwordRequired": "Рамз ё PIN-ро ворид кунед",
+  "login.passMinPlaceholder": "камтараш 4 аломат",
+  "login.namePlaceholder": "Алиев Рустам",
+  "common.back": "Бозгашт",
+  "common.close": "Пӯшидан",
+  "my.accountCreated": "Аккаунт сохта шуд. Ҳисоби шахсии мавҷударо пайваст кунед ё ҳисоби нави ҳисобӣ кушоед.",
+  "my.linkAccount": "Пайваст кардани ҳисоби шахсӣ",
+  "my.accountNumber": "Рақами ҳисоби шахсӣ",
+  "my.linkBtn": "Пайваст кардани ҳисоб",
+  "my.openNewAccount": "Кушодани ҳисоби нави ҳисобӣ",
+  "my.address": "Суроға",
+  "my.addressPlaceholder": "кӯч. Рӯдакӣ, х. 25, ҳ. 10",
+  "my.persons": "Истиқоматкунандагон",
+  "my.volume": "Ҳаҷм м³",
+  "my.openBtn": "Кушодани ҳисоб",
+  "my.linkFirst": "Аввал ҳисоби шахсиро дар қисми «Ҳисоби ман» пайваст кунед",
+  "my.noAccount": "Ҳисоб нест",
+  "accnew.residentPlaceholder": "Каримова Нигина Бахтиёровна",
+  "accnew.addressPlaceholder": "ш. Душанбе, кӯч. Айнӣ, х. 5, ҳ. 9",
+  "accnew.addressPrefix": "ш. Душанбе, ",
+  "role.superadmin": "Суперадмин",
+  "role.operator": "Оператор",
+  "role.resident": "Абонент",
+  "admin.title": "Маъмурият",
+  "admin.subtitle": "Идоракунии шӯъбаҳо",
+  "admin.add": "Илова кардани шӯъба",
+  "admin.addDept": "Илова кардани шӯъба",
+  "admin.confirmRemove": "Шӯъбаро нест кунед?",
+  "admin.departments": "Шӯъбаҳо",
+  "admin.deptHours": "Соатҳои корӣ",
+  "admin.deptName": "Номи шӯъба",
+  "admin.deptPhone": "Телефон",
+  "admin.deptShort": "Номи кӯтоҳ",
+  "admin.remove": "Нест кардан",
+  "nav.admin": "Маъмурият",
+  "cat.meter": "Санҷиши ҳисобкунак",
+  "cat.meter.desc": "Санҷиш, иваз, муҳргузории ҳисобкунак, нодурустии асбоби ҳисоб.",
+  "cat.emergency": "Ҳодиса / таркиш",
+  "cat.emergency.desc": "Таркиши қубур, обхезӣ, ихроҷ, ҳодиса дар шабака. Баромади фаврии бригада.",
+  "cat.legal": "Пардохт ва қарзҳо",
+  "cat.legal.desc": "Графики қисм-қисм, баҳс оиди қарз, даъвоҳо, тартиби пардохт.",
+  "cat.connection": "Пайвасткунӣ",
+  "cat.connection.desc": "Пайвасткунии объекти нав, шартҳои техникӣ, буридани шабака.",
+  "dept.dep-kipia": "Хизмати КИПиА",
+  "dept.dep-kipia.short": "Хизмати КИПиА",
+  "dept.dep-kipia.desc": "Санҷиш ва ивази ҳисобкунакҳо, муҳргузорӣ, назорати асбобҳои ҳисоб.",
+  "dept.dep-emg": "Хизмати садамавӣ-диспетчерӣ",
+  "dept.dep-emg.short": "Хизмати садамавӣ",
+  "dept.dep-emg.desc": "Баромадҳои садамавии шабонарӯзӣ: таркишҳо, обхезӣ, ихроҷҳо.",
+  "dept.dep-legal": "Шӯъбаи ҳуқуқӣ",
+  "dept.dep-legal.short": "Шӯъбаи ҳуқуқӣ",
+  "dept.dep-legal.desc": "Қарзҳо, графикҳои қисм-қисм, даъвоҳо ва баҳсҳо.",
+  "accnew.meterPlaceholder": "СВ-15 № 077001",
+  "common.m3": "м³",
+  "api.paymentChecking": "Пардохти {amount} аз {date} санҷида мешавад. Пас аз баҳисобгирӣ маблағи тахминӣ барои пардохт: {due} (муҳлати баррасӣ то {days} рӯзи корӣ).",
+  "api.appealTransferred": "Муроҷиат аз рӯи суроғаи {address} ба шӯъбаи «{dept}» интиқол дода шуд. Мутахассисон вазъиятро санҷида, ҷавоби ниҳоиро дар муҳлати муқарраршуда мефиристанд.",
+  "api.paymentConfirmed": "Пардохт аз {date} ба маблағи {amount} ({method}) тасдиқ ва ба ҳисоби шахсии № {account} баҳисоб гирифта шуд. Ҳисобкунӣ барои {period}: {accrual}. Ҷамъ барои пардохт: {due}.",
+  "api.eventCreated": "Муроҷиат ба қайд гирифта шуд",
+  "api.eventCreatedText": "Канали муроҷиат: {channel}. Шӯъбаи масъул: {dept}. Муҳлати ҷавоб — {days} рӯзи корӣ.",
+  "api.eventStarted": "Ба кор интиқол дода шуд",
+  "api.eventStartedText": "Муроҷиат ба шӯъбаи «{dept}» барои санҷиш фиристода шуд.",
+  "api.eventResolved": "Ҷавоби ниҳоӣ омода шуд",
+  "api.eventResolvedText": "Шӯъба санҷишро анҷом дод, ҷавоб ба сокин бо забони оддӣ таҳия шуд.",
+  "api.eventClosed": "Муроҷиат баста шуд",
+  "api.eventClosedText": "Ҷавоб ба сокин фиристода шуд. Муроҷиат баста шуд.",
+  "api.operatorName": "Оператори хизмати абонентӣ"
 }
---- FILE: src\index.css ---
-@import "tailwindcss";
 
-@theme {
-  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
-  --color-brand-50: #eff8ff;
-  --color-brand-100: #dbeffe;
-  --color-brand-200: #bfe3fe;
-  --color-brand-300: #93d2fd;
-  --color-brand-400: #60b7fa;
-  --color-brand-500: #3b9af6;
-  --color-brand-600: #257ceb;
-  --color-brand-700: #1d65d8;
-  --color-brand-800: #1e52af;
-  --color-brand-900: #1e478a;
-  --color-brand-950: #172c54;
-}
-
-@layer base {
-  body {
-    @apply bg-slate-100 text-slate-800 antialiased;
-  }
-  ::selection {
-    @apply bg-brand-200 text-brand-900;
-  }
-}
-
-@page {
-  size: A4;
-  margin: 12mm;
-}
-
-@media print {
-  .no-print {
-    display: none !important;
-  }
-  body {
-    background: #fff !important;
-  }
-}
---- FILE: src\lib\format.ts ---
+===== END FILE =====
+===== FILE: src\lib\format.ts =====
 import type { AppealStatus, CategoryId, PaymentStatus } from "../services/types"
 
-export const money = (value: number) =>
-  `${new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value).replace("TJS", "смн.").trim()} с.`
+export const money = (value: number) => {
+  const formatted = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value).replace("TJS", "").trim()
+  return `${formatted} смн`
+}
 
 export const num = (value: number) =>
-  new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 }).format(value).replace("TJS", "смн.").trim()
+  new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 }).format(value).replace("TJS", "").trim()
 
 export const dateRu = (iso: string) =>
   new Date(iso).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" })
@@ -1416,7 +1575,8 @@ export const categoryBadge: Record<CategoryId, string> = {
   legal: "bg-amber-100 text-amber-700",
   connection: "bg-teal-100 text-teal-700"
 }
---- FILE: src\lib\geo.ts ---
+===== END FILE =====
+===== FILE: src\lib\geo.ts =====
 import type { Account } from "../services/types"
 
 const CENTER = { lat: 38.5598, lng: 68.787 }
@@ -1454,7 +1614,8 @@ export const accountGeo = (account: Account): { lat: number; lng: number } => {
 }
 
 export const MAP_CENTER: [number, number] = [CENTER.lat, CENTER.lng]
---- FILE: src\lib\hooks.ts ---
+===== END FILE =====
+===== FILE: src\lib\hooks.ts =====
 import { useCallback, useEffect, useState } from "react"
 import { useI18n } from "../i18n"
 
@@ -1495,7 +1656,8 @@ export const usePageTitle = (title: string) => {
     document.title = `${title} · ${t("app.titleSuffix")}`
   }, [title, lang])
 }
---- FILE: src\lib\seed.ts ---
+===== END FILE =====
+===== FILE: src\lib\seed.ts =====
 import type { Account, Appeal, AppealEvent, AppealStatus, Category, CategoryId, Db, Department, Tariff } from "./types"
 import { addBusinessDays } from "../lib/format"
 
@@ -1614,7 +1776,8 @@ export const createSeedDb = (): Db => ({
   departments: DEPARTMENTS_SEED,
   chats: []
 })
---- FILE: src\lib\types.ts ---
+===== END FILE =====
+===== FILE: src\lib\types.ts =====
 export type {
   Account,
   Appeal,
@@ -1626,21 +1789,8 @@ export type {
   Department,
   Tariff
 } from "../services/types"
---- FILE: src\main.tsx ---
-import { StrictMode } from "react"
-import { createRoot } from "react-dom/client"
-import { App } from "./App"
-import { I18nProvider } from "./i18n"
-import "./index.css"
-
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <I18nProvider>
-      <App />
-    </I18nProvider>
-  </StrictMode>
-)
---- FILE: src\pages\AccountDetail.tsx ---
+===== END FILE =====
+===== FILE: src\pages\AccountDetail.tsx =====
 import { useState } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { FiArrowLeft, FiCheckCircle, FiInfo, FiPlusCircle, FiPrinter } from "react-icons/fi"
@@ -1768,7 +1918,8 @@ export const AccountDetail = () => {
     </div>
   )
 }
---- FILE: src\pages\Accounts.tsx ---
+===== END FILE =====
+===== FILE: src\pages\Accounts.tsx =====
 import { useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { FiPlusCircle, FiSearch } from "react-icons/fi"
@@ -1843,7 +1994,8 @@ export const Accounts = () => {
     </div>
   )
 }
---- FILE: src\pages\AccountsNew.tsx ---
+===== END FILE =====
+===== FILE: src\pages\AccountsNew.tsx =====
 import { useState } from "react"
 import type { FormEvent } from "react"
 import { useNavigate } from "react-router-dom"
@@ -1859,7 +2011,7 @@ export const AccountsNew = () => {
   const navigate = useNavigate()
   const [number, setNumber] = useState("")
   const [resident, setResident] = useState("")
-  const [address, setAddress] = useState("г. Душанбе, ")
+  const [address, setAddress] = useState(t("accnew.addressPrefix"))
   const [persons, setPersons] = useState("3")
   const [meter, setMeter] = useState("")
   const [volume, setVolume] = useState("0")
@@ -1883,7 +2035,7 @@ export const AccountsNew = () => {
         resident,
         address,
         persons: parseInt(persons, 10) || 1,
-        meter: meter.trim() || "СВ-15 № 000000",
+        meter: meter.trim() || "",
         volume: vol,
         meterPrev: 0,
         meterCurr: vol,
@@ -1907,10 +2059,10 @@ export const AccountsNew = () => {
         <Card title={t("accnew.title")}>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label={t("login.number")}><input value={number} onChange={(e) => setNumber(e.target.value)} className={inputCls} inputMode="numeric" placeholder="100009" /></Field>
-            <Field label={t("accnew.resident")}><input value={resident} onChange={(e) => setResident(e.target.value)} className={inputCls} placeholder="Каримова Нигина Бахтиёровна" /></Field>
-            <Field label={t("print.address")}><input value={address} onChange={(e) => setAddress(e.target.value)} className={inputCls} placeholder="г. Душанбе, ул. Айни, д. 5, кв. 9" /></Field>
+            <Field label={t("accnew.resident")}><input value={resident} onChange={(e) => setResident(e.target.value)} className={inputCls} placeholder={t("accnew.residentPlaceholder")} /></Field>
+            <Field label={t("print.address")}><input value={address} onChange={(e) => setAddress(e.target.value)} className={inputCls} placeholder={t("accnew.addressPlaceholder")} /></Field>
             <Field label={t("accnew.persons")}><input value={persons} onChange={(e) => setPersons(e.target.value)} className={inputCls} inputMode="numeric" /></Field>
-            <Field label={t("accnew.meter")}><input value={meter} onChange={(e) => setMeter(e.target.value)} className={inputCls} placeholder="СВ-15 № 077001" /></Field>
+            <Field label={t("accnew.meter")}><input value={meter} onChange={(e) => setMeter(e.target.value)} className={inputCls} placeholder={t("accnew.meterPlaceholder")} /></Field>
             <Field label={t("accnew.volume")}><input value={volume} onChange={(e) => setVolume(e.target.value)} className={inputCls} inputMode="decimal" /></Field>
             <Field label={t("accnew.balance")}><input value={previousBalance} onChange={(e) => setPreviousBalance(e.target.value)} className={inputCls} inputMode="decimal" /></Field>
           </div>
@@ -1924,7 +2076,8 @@ export const AccountsNew = () => {
     </div>
   )
 }
---- FILE: src\pages\Admin.tsx ---
+===== END FILE =====
+===== FILE: src\pages\Admin.tsx =====
 import { useState } from "react"
 import type { FormEvent } from "react"
 import { FiClock, FiPhone, FiPlusCircle, FiTrash2 } from "react-icons/fi"
@@ -2010,7 +2163,8 @@ export const Admin = () => {
     </div>
   )
 }
---- FILE: src\pages\AppealDetail.tsx ---
+===== END FILE =====
+===== FILE: src\pages\AppealDetail.tsx =====
 import { useEffect, useState } from "react"
 import { Link, useParams } from "react-router-dom"
 import { FiArrowLeft, FiCheckCircle, FiInfo, FiSend, FiPrinter } from "react-icons/fi"
@@ -2187,7 +2341,8 @@ export const AppealDetail = () => {
     </div>
   )
 }
---- FILE: src\pages\Appeals.tsx ---
+===== END FILE =====
+===== FILE: src\pages\Appeals.tsx =====
 import { useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { FiPlusCircle, FiSearch } from "react-icons/fi"
@@ -2282,7 +2437,8 @@ export const Appeals = () => {
     </div>
   )
 }
---- FILE: src\pages\Dashboard.tsx ---
+===== END FILE =====
+===== FILE: src\pages\Dashboard.tsx =====
 import { useState } from "react"
 import type { FormEvent } from "react"
 import { Link, useNavigate } from "react-router-dom"
@@ -2365,11 +2521,12 @@ export const Dashboard = () => {
     </div>
   )
 }
---- FILE: src\pages\Login.tsx ---
+===== END FILE =====
+===== FILE: src\pages\Login.tsx =====
 import { useState } from "react"
 import type { FormEvent } from "react"
 import { Navigate, useNavigate } from "react-router-dom"
-import { FiArrowLeft, FiArrowRight, FiChevronRight, FiKey, FiLogIn, FiUser, FiUserPlus, FiUsers, FiX } from "react-icons/fi"
+import { FiArrowLeft, FiArrowRight, FiKey, FiLogIn, FiUser, FiUserPlus, FiUsers, FiX } from "react-icons/fi"
 import { api } from "../services/api"
 import { usePageTitle } from "../lib/hooks"
 import { useI18n } from "../i18n"
@@ -2395,13 +2552,11 @@ export const Login = () => {
   const [regPass, setRegPass] = useState("")
 
   const [demoOpen, setDemoOpen] = useState(false)
-  const [demoStep, setDemoStep] = useState<"type" | "resident">("type")
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const openDemo = () => {
     setError(null)
-    setDemoStep("type")
     setDemoOpen(true)
   }
 
@@ -2409,8 +2564,8 @@ export const Login = () => {
     e.preventDefault()
     setError(null)
     const clean = loginVal.trim()
-    if (!clean) { setError("\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043b\u043e\u0433\u0438\u043d \u0438\u043b\u0438 \u043b\u0438\u0446\u0435\u0432\u043e\u0439 \u0441\u0447\u0451\u0442"); return }
-    if (!passVal.trim()) { setError("\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043f\u0430\u0440\u043e\u043b\u044c \u0438\u043b\u0438 PIN"); return }
+    if (!clean) { setError(t("login.err.loginRequired")); return }
+    if (!passVal.trim()) { setError(t("login.err.passwordRequired")); return }
     setBusy("login")
     try {
       if (STAFF_LOGINS.has(clean.toLowerCase())) {
@@ -2482,12 +2637,10 @@ export const Login = () => {
         <div className="rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
           <div className="text-center">
             <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">
-              {mode === "login" ? t("login.title") : "\u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044f \u043f\u043e\u0442\u0440\u0435\u0431\u0438\u0442\u0435\u043b\u044f"}
+              {mode === "login" ? t("login.title") : t("login.registerTitle")}
             </h1>
             <p className="mt-1 text-xs text-slate-400 sm:text-sm">
-              {mode === "login"
-                ? "\u0415\u0434\u0438\u043d\u044b\u0439 \u0432\u0445\u043e\u0434 \u0434\u043b\u044f \u043f\u043e\u0442\u0440\u0435\u0431\u0438\u0442\u0435\u043b\u0435\u0439 \u0438 \u0441\u043e\u0442\u0440\u0443\u0434\u043d\u0438\u043a\u043e\u0432"
-                : "\u0421\u043e\u0437\u0434\u0430\u0439\u0442\u0435 \u043b\u0438\u0447\u043d\u044b\u0439 \u043a\u0430\u0431\u0438\u043d\u0435\u0442 \u0430\u0431\u043e\u043d\u0435\u043d\u0442\u0430"}
+              {mode === "login" ? t("login.loginSubtitle") : t("login.registerSubtitle")}
             </p>
           </div>
 
@@ -2495,16 +2648,16 @@ export const Login = () => {
 
           {mode === "login" ? (
             <form onSubmit={handleLogin} className="mt-5 space-y-3.5">
-              <Field label={"\u041b\u043e\u0433\u0438\u043d \u0438\u043b\u0438 \u043b\u0438\u0446\u0435\u0432\u043e\u0439 \u0441\u0447\u0451\u0442"}>
+              <Field label={t("login.loginOrAccount")}>
                 <input
                   value={loginVal}
                   onChange={(e) => setLoginVal(e.target.value)}
                   className={inputCls}
-                  placeholder="100003 / operator"
+                  placeholder="100006 / operator"
                   autoComplete="username"
                 />
               </Field>
-              <Field label={"\u041f\u0430\u0440\u043e\u043b\u044c \u0438\u043b\u0438 PIN"}>
+              <Field label={t("login.passwordOrPin")}>
                 <input
                   value={passVal}
                   onChange={(e) => setPassVal(e.target.value)}
@@ -2518,7 +2671,7 @@ export const Login = () => {
               <div className="grid grid-cols-2 gap-2.5 pt-1">
                 <Btn type="submit" className="w-full" disabled={busy !== null}>
                   {busy === "login" ? <Spinner className="h-4 w-4" /> : <FiLogIn className="h-4 w-4" />}
-                  {"\u0412\u043e\u0439\u0442\u0438"}
+                  {t("login.signIn")}
                 </Btn>
                 <Btn
                   type="button"
@@ -2528,21 +2681,21 @@ export const Login = () => {
                   onClick={() => { setMode("register"); setError(null) }}
                 >
                   <FiUserPlus className="h-4 w-4" />
-                  {"\u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044f"}
+                  {t("login.signUp")}
                 </Btn>
               </div>
             </form>
           ) : (
             <form onSubmit={handleRegister} className="mt-5 space-y-3.5">
-              <Field label={"\u0424\u0418\u041e \u043f\u043e\u0442\u0440\u0435\u0431\u0438\u0442\u0435\u043b\u044f"}>
+              <Field label={t("login.fullName")}>
                 <input
                   value={regName}
                   onChange={(e) => setRegName(e.target.value)}
                   className={inputCls}
-                  placeholder="\u0410\u043b\u0438\u0435\u0432 \u0420\u0443\u0441\u0442\u0430\u043c"
+                  placeholder={t("login.namePlaceholder")}
                 />
               </Field>
-              <Field label={"\u041b\u043e\u0433\u0438\u043d"}>
+              <Field label={t("login.loginField")}>
                 <input
                   value={regLogin}
                   onChange={(e) => setRegLogin(e.target.value)}
@@ -2551,13 +2704,13 @@ export const Login = () => {
                   autoComplete="username"
                 />
               </Field>
-              <Field label={"\u041f\u0430\u0440\u043e\u043b\u044c"}>
+              <Field label={t("login.passwordField")}>
                 <input
                   value={regPass}
                   onChange={(e) => setRegPass(e.target.value)}
                   className={inputCls}
                   type="password"
-                  placeholder="\u043c\u0438\u043d\u0438\u043c\u0443\u043c 4 \u0441\u0438\u043c\u0432\u043e\u043b\u0430"
+                  placeholder={t("login.passMinPlaceholder")}
                   autoComplete="new-password"
                 />
               </Field>
@@ -2565,7 +2718,7 @@ export const Login = () => {
               <div className="grid grid-cols-2 gap-2.5 pt-1">
                 <Btn type="submit" className="w-full" disabled={busy !== null}>
                   {busy === "register" ? <Spinner className="h-4 w-4" /> : <FiUserPlus className="h-4 w-4" />}
-                  {"\u0421\u043e\u0437\u0434\u0430\u0442\u044c"}
+                  {t("login.create")}
                 </Btn>
                 <Btn
                   type="button"
@@ -2575,7 +2728,7 @@ export const Login = () => {
                   onClick={() => { setMode("login"); setError(null) }}
                 >
                   <FiArrowLeft className="h-4 w-4" />
-                  {"\u041a \u0432\u0445\u043e\u0434\u0443"}
+                  {t("login.toLogin")}
                 </Btn>
               </div>
             </form>
@@ -2589,7 +2742,7 @@ export const Login = () => {
               className="flex w-full items-center justify-center gap-2 rounded-xl border border-brand-200 bg-brand-50/70 px-4 py-2.5 text-sm font-bold text-brand-700 transition hover:bg-brand-100/80 disabled:opacity-60"
             >
               <FiKey className="h-4 w-4" />
-              {"\u0412\u043e\u0439\u0442\u0438 \u0432 \u0434\u0435\u043c\u043e-\u0440\u0435\u0436\u0438\u043c"}
+              {t("login.demoMode")}
             </button>
           </div>
         </div>
@@ -2599,115 +2752,69 @@ export const Login = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
           <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
-              <div className="flex items-center gap-2">
-                {demoStep === "resident" && (
-                  <button
-                    type="button"
-                    onClick={() => { setDemoStep("type"); setError(null) }}
-                    className="rounded-xl border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50"
-                    aria-label="Back"
-                  >
-                    <FiArrowLeft className="h-4 w-4" />
-                  </button>
-                )}
-                <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-brand-600">
-                    {demoStep === "type" ? "\u0414\u0435\u043c\u043e-\u0440\u0435\u0436\u0438\u043c" : "\u0414\u0435\u043c\u043e-\u0440\u0435\u0436\u0438\u043c \u00b7 \u041b\u0438\u0446\u0435\u0432\u043e\u0439 \u0441\u0447\u0451\u0442"}
-                  </p>
-                  <h2 className="text-base font-extrabold text-slate-900 sm:text-lg">
-                    {demoStep === "type"
-                      ? "\u041a\u0435\u043c \u0432\u044b \u0445\u043e\u0442\u0438\u0442\u0435 \u0432\u043e\u0439\u0442\u0438?"
-                      : "\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043b\u0438\u0446\u0435\u0432\u043e\u0439 \u0441\u0447\u0451\u0442 \u043f\u043e\u0442\u0440\u0435\u0431\u0438\u0442\u0435\u043b\u044f"}
-                  </h2>
-                </div>
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-brand-600">{t("login.demoEyebrow")}</p>
+                <h2 className="text-base font-extrabold text-slate-900 sm:text-lg">{t("login.demoWho")}</h2>
               </div>
               <button
                 type="button"
                 onClick={() => setDemoOpen(false)}
                 className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-                aria-label="Close"
+                aria-label={t("common.close")}
               >
                 <FiX className="h-5 w-5" />
               </button>
             </div>
 
-            {demoStep === "type" ? (
-              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <button
-                  type="button"
-                  onClick={() => setDemoStep("resident")}
-                  className="group flex flex-col justify-between rounded-2xl border-2 border-slate-200 p-5 text-left transition hover:border-cyan-500 hover:bg-cyan-50/40"
-                >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-50 text-cyan-600 transition group-hover:bg-cyan-500 group-hover:text-white">
-                    <FiUser className="h-5 w-5" />
-                  </span>
-                  <div className="mt-4">
-                    <p className="flex items-center justify-between text-base font-extrabold text-slate-900">
-                      {"\u041f\u043e\u0442\u0440\u0435\u0431\u0438\u0442\u0435\u043b\u044c"}
-                      <FiChevronRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-cyan-600" />
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                      {"\u041b\u0438\u0447\u043d\u044b\u0439 \u043a\u0430\u0431\u0438\u043d\u0435\u0442 \u0430\u0431\u043e\u043d\u0435\u043d\u0442\u0430: \u043d\u0430\u0447\u0438\u0441\u043b\u0435\u043d\u0438\u044f, \u043e\u043f\u043b\u0430\u0442\u0430, \u043f\u043e\u0434\u0430\u0447\u0430 \u043e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u0439"}
-                    </p>
-                  </div>
-                </button>
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                disabled={busy !== null}
+                onClick={() => demoResident("100006", "demo-100006")}
+                className="group flex flex-col justify-between rounded-2xl border-2 border-slate-200 p-5 text-left transition hover:border-cyan-500 hover:bg-cyan-50/40 disabled:opacity-60"
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-50 text-cyan-600 transition group-hover:bg-cyan-500 group-hover:text-white">
+                  <FiUser className="h-5 w-5" />
+                </span>
+                <div className="mt-4">
+                  <p className="flex items-center justify-between text-base font-extrabold text-slate-900">
+                    {t("login.demoConsumer")}
+                    {busy === "demo-100006" ? <Spinner className="h-4 w-4 text-cyan-600" /> : <FiArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-cyan-600" />}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                    {t("login.demoConsumerDesc")}
+                  </p>
+                </div>
+              </button>
 
-                <button
-                  type="button"
-                  disabled={busy !== null}
-                  onClick={demoStaff}
-                  className="group flex flex-col justify-between rounded-2xl border-2 border-slate-200 p-5 text-left transition hover:border-brand-600 hover:bg-brand-50/40 disabled:opacity-60"
-                >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white">
-                    <FiUsers className="h-5 w-5" />
-                  </span>
-                  <div className="mt-4">
-                    <p className="flex items-center justify-between text-base font-extrabold text-slate-900">
-                      {"\u0421\u043e\u0442\u0440\u0443\u0434\u043d\u0438\u043a"}
-                      {busy === "operator" ? <Spinner className="h-4 w-4 text-brand-600" /> : <FiArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-brand-600" />}
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                      {"\u0410\u0431\u043e\u043d\u0435\u043d\u0442\u0441\u043a\u0430\u044f \u0441\u043b\u0443\u0436\u0431\u0430: \u0440\u0430\u0441\u0447\u0451\u0442 \u043f\u043e \u041b\u0421, \u043f\u043b\u0430\u0442\u0435\u0436\u0438 \u0438 \u043f\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u0432 \u043e\u0442\u0434\u0435\u043b\u044b"}
-                    </p>
-                  </div>
-                </button>
-              </div>
-            ) : (
-              <div className="mt-4 space-y-2.5">
-                <button
-                  type="button"
-                  disabled={busy !== null}
-                  onClick={() => demoResident("100003", "demo-100003")}
-                  className="flex w-full items-center justify-between rounded-2xl border border-slate-200 p-4 text-left transition hover:border-cyan-500 hover:bg-cyan-50/40 disabled:opacity-60"
-                >
-                  <div>
-                    <p className="text-sm font-extrabold text-slate-900">{"\u041b\u0438\u0446\u0435\u0432\u043e\u0439 \u0441\u0447\u0451\u0442 100003"}</p>
-                    <p className="text-xs text-slate-500">{"\u0410\u043a\u0442\u0438\u0432\u043d\u044b\u0439 \u0430\u0431\u043e\u043d\u0435\u043d\u0442 \u0441 \u043f\u0440\u0438\u0431\u043e\u0440\u043e\u043c \u0443\u0447\u0451\u0442\u0430 \u0438 \u043e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u044f\u043c\u0438"}</p>
-                  </div>
-                  {busy === "demo-100003" ? <Spinner className="h-4 w-4 text-cyan-600" /> : <FiArrowRight className="h-4 w-4 text-cyan-600" />}
-                </button>
-
-                <button
-                  type="button"
-                  disabled={busy !== null}
-                  onClick={() => demoResident("100005", "demo-100005")}
-                  className="flex w-full items-center justify-between rounded-2xl border border-slate-200 p-4 text-left transition hover:border-cyan-500 hover:bg-cyan-50/40 disabled:opacity-60"
-                >
-                  <div>
-                    <p className="text-sm font-extrabold text-slate-900">{"\u041b\u0438\u0446\u0435\u0432\u043e\u0439 \u0441\u0447\u0451\u0442 100005"}</p>
-                    <p className="text-xs text-slate-500">{"\u0412\u0442\u043e\u0440\u043e\u0439 \u0434\u0435\u043c\u043e-\u043f\u0440\u043e\u0444\u0438\u043b\u044c \u0430\u0431\u043e\u043d\u0435\u043d\u0442\u0430 \u0434\u043b\u0444 \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0438 \u0440\u0430\u0441\u0447\u0451\u0442\u043e\u0432"}</p>
-                  </div>
-                  {busy === "demo-100005" ? <Spinner className="h-4 w-4 text-cyan-600" /> : <FiArrowRight className="h-4 w-4 text-cyan-600" />}
-                </button>
-              </div>
-            )}
+              <button
+                type="button"
+                disabled={busy !== null}
+                onClick={demoStaff}
+                className="group flex flex-col justify-between rounded-2xl border-2 border-slate-200 p-5 text-left transition hover:border-brand-600 hover:bg-brand-50/40 disabled:opacity-60"
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white">
+                  <FiUsers className="h-5 w-5" />
+                </span>
+                <div className="mt-4">
+                  <p className="flex items-center justify-between text-base font-extrabold text-slate-900">
+                    {t("login.demoStaff")}
+                    {busy === "operator" ? <Spinner className="h-4 w-4 text-brand-600" /> : <FiArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-brand-600" />}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                    {t("login.demoStaffDesc")}
+                  </p>
+                </div>
+              </button>
+            </div>
           </div>
         </div>
       )}
     </div>
   )
 }
---- FILE: src\pages\MapPage.tsx ---
+===== END FILE =====
+===== FILE: src\pages\MapPage.tsx =====
 import { useState } from "react"
 import { Link } from "react-router-dom"
 import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet"
@@ -2784,7 +2891,8 @@ export const MapPage = () => {
     </div>
   )
 }
---- FILE: src\pages\MyAppealDetail.tsx ---
+===== END FILE =====
+===== FILE: src\pages\MyAppealDetail.tsx =====
 import { Link, useParams } from "react-router-dom"
 import { FiArrowLeft, FiClock, FiPrinter } from "react-icons/fi"
 import { api } from "../services/api"
@@ -2881,7 +2989,8 @@ export const MyAppealDetail = () => {
     </div>
   )
 }
---- FILE: src\pages\MyAppeals.tsx ---
+===== END FILE =====
+===== FILE: src\pages\MyAppeals.tsx =====
 import { useState } from "react"
 import type { FormEvent } from "react"
 import { Link, useNavigate } from "react-router-dom"
@@ -2905,15 +3014,16 @@ export const MyAppeals = () => {
       <Card title={t("my.searchStatus")}><form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row"><div className="relative flex-1"><FiSearch className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><input value={number} onChange={(e) => setNumber(e.target.value)} className={`${inputCls} pl-10`} placeholder={t("my.searchPlaceholder")} aria-label={t("my.searchStatus")} /></div><Btn type="submit"><FiSearch className="h-4 w-4" />{t("my.searchBtn")}</Btn></form></Card>
       {loading && <Loader />}
       {error && <ErrorBox message={error} />}
-      {data && data.needsAccount && <Card><Empty title="Сначала привяжите лицевой счёт в разделе «Мой счёт»" /></Card>}
+      {data && data.needsAccount && <Card><Empty title={t("my.linkFirst")} /></Card>}
       {data && !data.needsAccount && appeals.length === 0 && <Card><Empty title={t("acc.noAppeals")} /></Card>}
       {data && !data.needsAccount && appeals.length > 0 && (
-        <ul className="space-y-3">{appeals.map((a) => { const open = a.status === "new" || a.status === "in_progress"; return (<li key={a.id}><Link to={`/my/appeals/${a.number}`} className="block rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-brand-300 hover:shadow"><div className="flex flex-wrap items-center gap-2"><span className="font-bold text-brand-700">в„– {a.number}</span><CategoryBadge id={a.category} /><span className="ml-auto"><StatusBadge status={a.status} /></span></div><p className="mt-2 line-clamp-2 text-sm text-slate-600">{a.text}</p><p className="mt-2 text-xs text-slate-400">{shortDate(a.createdAt)} В· {t("appeals.col.due")}: {shortDate(a.dueDate)}{open ? ` В· ${dueText(t, a.dueDate)}` : ""}</p></Link></li>) })}</ul>
+        <ul className="space-y-3">{appeals.map((a) => { const open = a.status === "new" || a.status === "in_progress"; return (<li key={a.id}><Link to={`/my/appeals/${a.number}`} className="block rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-brand-300 hover:shadow"><div className="flex flex-wrap items-center gap-2"><span className="font-bold text-brand-700">№ {a.number}</span><CategoryBadge id={a.category} /><span className="ml-auto"><StatusBadge status={a.status} /></span></div><p className="mt-2 line-clamp-2 text-sm text-slate-600">{a.text}</p><p className="mt-2 text-xs text-slate-400">{shortDate(a.createdAt)} · {t("appeals.col.due")}: {shortDate(a.dueDate)}{open ? ` · ${dueText(t, a.dueDate)}` : ""}</p></Link></li>) })}</ul>
       )}
     </div>
   )
 }
---- FILE: src\pages\MyHome.tsx ---
+===== END FILE =====
+===== FILE: src\pages\MyHome.tsx =====
 import { useState } from "react"
 import type { FormEvent } from "react"
 import { Link } from "react-router-dom"
@@ -2942,11 +3052,11 @@ export const MyHome = () => {
   if (data.needsAccount) {
     return (
       <div className="space-y-5">
-        <header><h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">{t("my.greeting", { name: data.session.name })}</h1><p className="mt-1 text-sm text-slate-500">{"\u0410\u043a\u043a\u0430\u0443\u043d\u0442 \u0441\u043e\u0437\u0434\u0430\u043d \u00b7 \u0440\u043e\u043b\u044c: resident. \u041f\u0440\u0438\u0432\u044f\u0436\u0438\u0442\u0435 \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u0443\u044e\u0449\u0438\u0439 \u043b\u0438\u0446\u0435\u0432\u043e\u0439 \u0441\u0447\u0451\u0442 \u0438\u043b\u0438 \u043e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u043d\u043e\u0432\u044b\u0439 \u0440\u0430\u0441\u0447\u0451\u0442\u043d\u044b\u0439 \u0441\u0447\u0451\u0442."}</p></header>
+        <header><h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">{t("my.greeting", { name: data.session.name })}</h1><p className="mt-1 text-sm text-slate-500">{t("my.accountCreated")}</p></header>
         {actionErr && <ErrorBox message={actionErr} />}
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-          <Card title={"\u041f\u0440\u0438\u0432\u044f\u0437\u0430\u0442\u044c \u043b\u0438\u0446\u0435\u0432\u043e\u0439 \u0441\u0447\u0451\u0442"}><form onSubmit={handleLink} className="space-y-3"><Field label={"\u041d\u043e\u043c\u0435\u0440 \u043b\u0438\u0446\u0435\u0432\u043e\u0433\u043e \u0441\u0447\u0451\u0442\u0430"}><input value={linkNum} onChange={(e) => setLinkNum(e.target.value)} className={inputCls} placeholder="100003" /></Field><div className="flex flex-wrap gap-2">{data.availableAccounts.slice(0, 4).map((acc) => (<button key={acc.id} type="button" onClick={() => setLinkNum(acc.number)} className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50">{acc.number}</button>))}</div><Btn type="submit" className="w-full" disabled={actionBusy}><FiLink className="h-4 w-4" />{"\u041f\u0440\u0438\u0432\u044f\u0437\u0430\u0442\u044c \u0441\u0447\u0451\u0442"}</Btn></form></Card>
-          <Card title={"\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u043d\u043e\u0432\u044b\u0439 \u0440\u0430\u0441\u0447\u0451\u0442\u043d\u044b\u0439 \u0441\u0447\u0451\u0442"}><form onSubmit={handleOpenNew} className="space-y-3"><Field label={"\u0410\u0434\u0440\u0435\u0441"}><input value={newAddr} onChange={(e) => setNewAddr(e.target.value)} className={inputCls} placeholder={"\u0443\u043b. \u0420\u0443\u0434\u0430\u043a\u0438, \u0434. 25, \u043a\u0432. 10"} /></Field><div className="grid grid-cols-2 gap-3"><Field label={"\u041f\u0440\u043e\u0436\u0438\u0432\u0430\u044e\u0449\u0438\u0445"}><input value={newPersons} onChange={(e) => setNewPersons(e.target.value)} className={inputCls} type="number" min="1" /></Field><Field label={"\u041e\u0431\u044a\u0451\u043c \u043c\u00b3"}><input value={newVol} onChange={(e) => setNewVol(e.target.value)} className={inputCls} type="number" min="0" step="0.1" /></Field></div><Btn type="submit" className="w-full" disabled={actionBusy}><FiPlusCircle className="h-4 w-4" />{"\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0441\u0447\u0451\u0442"}</Btn></form></Card>
+          <Card title={t("my.linkAccount")}><form onSubmit={handleLink} className="space-y-3"><Field label={t("my.accountNumber")}><input value={linkNum} onChange={(e) => setLinkNum(e.target.value)} className={inputCls} placeholder="100003" /></Field><div className="flex flex-wrap gap-2">{data.availableAccounts.slice(0, 4).map((acc) => (<button key={acc.id} type="button" onClick={() => setLinkNum(acc.number)} className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50">{acc.number}</button>))}</div><Btn type="submit" className="w-full" disabled={actionBusy}><FiLink className="h-4 w-4" />{t("my.linkBtn")}</Btn></form></Card>
+          <Card title={t("my.openNewAccount")}><form onSubmit={handleOpenNew} className="space-y-3"><Field label={t("my.address")}><input value={newAddr} onChange={(e) => setNewAddr(e.target.value)} className={inputCls} placeholder={t("my.addressPlaceholder")} /></Field><div className="grid grid-cols-2 gap-3"><Field label={t("my.persons")}><input value={newPersons} onChange={(e) => setNewPersons(e.target.value)} className={inputCls} type="number" min="1" /></Field><Field label={t("my.volume")}><input value={newVol} onChange={(e) => setNewVol(e.target.value)} className={inputCls} type="number" min="0" step="0.1" /></Field></div><Btn type="submit" className="w-full" disabled={actionBusy}><FiPlusCircle className="h-4 w-4" />{t("my.openBtn")}</Btn></form></Card>
         </div>
       </div>
     )
@@ -2983,7 +3093,8 @@ export const MyHome = () => {
     </div>
   )
 }
---- FILE: src\pages\MyNew.tsx ---
+===== END FILE =====
+===== FILE: src\pages\MyNew.tsx =====
 import { useState } from "react"
 import type { FormEvent } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
@@ -3090,7 +3201,8 @@ export const MyNew = () => {
     </div>
   )
 }
---- FILE: src\pages\NewAppeal.tsx ---
+===== END FILE =====
+===== FILE: src\pages\NewAppeal.tsx =====
 import { useEffect, useState } from "react"
 import type { FormEvent } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
@@ -3256,7 +3368,8 @@ export const NewAppeal = () => {
     </div>
   )
 }
---- FILE: src\pages\PrintAccount.tsx ---
+===== END FILE =====
+===== FILE: src\pages\PrintAccount.tsx =====
 import { Link, Navigate, useParams } from "react-router-dom"
 import { FiArrowLeft, FiDroplet, FiPrinter } from "react-icons/fi"
 import { api } from "../services/api"
@@ -3310,7 +3423,7 @@ export const PrintAccount = () => {
         </dl>
         <table className="mt-6 w-full text-sm">
           <tbody className="divide-y divide-slate-200">
-            <tr><td className="py-2 text-slate-500">{t("acc.row.volume")}</td><td className="py-2 text-right font-semibold">{num(c.volume)} м³</td></tr>
+            <tr><td className="py-2 text-slate-500">{t("acc.row.volume")}</td><td className="py-2 text-right font-semibold">{num(c.volume)} {t("common.m3")}</td></tr>
             <tr><td className="py-2 text-slate-500">{t("acc.row.tariff")}</td><td className="py-2 text-right font-semibold">{money(c.tariff)} {t("common.perM3")}</td></tr>
             <tr><td className="py-2 text-slate-500">{t("acc.row.accrual")}</td><td className="py-2 text-right font-semibold">{money(c.accrual)}</td></tr>
             <tr><td className="py-2 text-slate-500">{t("acc.row.balance")}</td><td className="py-2 text-right font-semibold">{money(c.previousBalance)}</td></tr>
@@ -3357,7 +3470,8 @@ export const PrintAccount = () => {
     </div>
   )
 }
---- FILE: src\pages\PrintAppeal.tsx ---
+===== END FILE =====
+===== FILE: src\pages\PrintAppeal.tsx =====
 import { Link, Navigate, useParams } from "react-router-dom"
 import { FiArrowLeft, FiDroplet, FiPrinter } from "react-icons/fi"
 import { api } from "../services/api"
@@ -3434,7 +3548,7 @@ export const PrintAppeal = () => {
         <h2 className="mt-6 text-sm font-bold uppercase tracking-wide text-slate-500">{t("acc.calcTitle", { period: t("period.nov2026") })}</h2>
         <table className="mt-2 w-full text-sm">
           <tbody className="divide-y divide-slate-200">
-            <tr><td className="py-2 text-slate-500">{t("acc.row.volume")}</td><td className="py-2 text-right font-semibold">{num(c.volume)} м³</td></tr>
+            <tr><td className="py-2 text-slate-500">{t("acc.row.volume")}</td><td className="py-2 text-right font-semibold">{num(c.volume)} {t("common.m3")}</td></tr>
             <tr><td className="py-2 text-slate-500">{t("acc.row.tariff")}</td><td className="py-2 text-right font-semibold">{money(c.tariff)} {t("common.perM3")}</td></tr>
             <tr><td className="py-2 text-slate-500">{t("acc.row.accrual")}</td><td className="py-2 text-right font-semibold">{money(c.accrual)}</td></tr>
             <tr><td className="py-2 text-slate-500">{t("acc.row.balance")}</td><td className="py-2 text-right font-semibold">{money(c.previousBalance)}</td></tr>
@@ -3458,7 +3572,8 @@ export const PrintAppeal = () => {
     </div>
   )
 }
---- FILE: src\pages\Privacy.tsx ---
+===== END FILE =====
+===== FILE: src\pages\Privacy.tsx =====
 import { useEffect } from "react"
 import { Link } from "react-router-dom"
 import { FiArrowLeft, FiDroplet } from "react-icons/fi"
@@ -3496,23 +3611,44 @@ const TG = {
   p2b: "Маълумотҳое, ки мо ҷамъ ва коркард мекунем:",
   b2: ["рақами ҳисоби шахсии шумо;", "рамзи дастрасӣ ба Хизмат;", "суроғаи почтаи электронӣ."],
   h3: "3. Истифода, паҳнкунӣ ва интиқоли маълумотҳои шумо",
+  p3: "Ташкилот метавонад ҷамъоварӣ, сабт, ба низом даровардан, нигоҳдорӣ, тағйир, муттаҳидсозӣ, гурӯҳбандӣ, бешахсият, нест, ба иҷрокунандагони хизматҳо, ки барои истифодабарандаи замимаи мобилӣ заруранд, интиқол диҳад ва маълумотҳои шуморо бо дигар маълумот барои таъмин, идора ва рушди замима истифода барад.",
   h4: "4. Нигоҳдории маълумот",
   p4: "Маълумот ё вобаста ба муҳлате, ки тараф — иҷрокунандаи хизматҳо, барои истифодабарандаи Хизмат заруранд, муайян кардааст, нигоҳ дошта мешаванд, ё ба муҳлате, ки ба ихтиёри таҳиякунанда муайян шудааст.",
-  p3: "Ташкилот метавонад ҷамъоварӣ, сабт, ба низом даровардан, нигоҳдорӣ, тағйир, муттаҳидсозӣ, гурӯҳбандӣ, бешахсият, нест, ба иҷрокунандагони хизматҳо, ки барои истифодабарандаи замимаи мобилӣ заруранд, интиқол диҳад ва маълумотҳои шуморо бо дигар маълумот барои таъмин, идора ва рушди замима истифода барад.",
   h5: "5. Вазифаҳои дигари тарафҳо",
   p5: "Шумо барои пуррагӣ ва эътимоднокии маълумотҳои пешниҳодшаванда масъул мебошед. Пешниҳоди қисми маълумот дар раванди бақайдгирӣ шуморо аз зарурати пешниҳоди қисми боқимондаи маълумот дар оянда озод намекунад.",
   footer: "ДУШАНБЕ ВОДОКАНАЛ"
 }
 
+const EN = {
+  title: "Privacy policy of the personal cabinet for individuals",
+  intro: "This Privacy Policy sets out how DUSHANBEVODOKANAL collects and processes the data of individuals who use the Personal Cabinet for individuals (the Service). Using the Service means the user unconditionally agrees to this Policy and the processing terms stated herein. If the user does not agree with these terms, they must refrain from using the Service.",
+  h1: "1. Purposes of processing your data",
+  p1: "From time to time we may use your personal information for the following purposes:",
+  b1: ["to send important notices and messages;", "to contact the user, including sending notices, requests and information related to the use of services and service delivery, and to process user requests and applications;", "to send you administrative messages."],
+  p1b: "We may also use personal information for internal purposes such as auditing, data analysis and various studies to improve the services we provide and to offer you recommendations about our services.",
+  h2: "2. Types of data collected by DUSHANBEVODOKANAL",
+  p2: "Personal information means data that can be used to identify a specific person or to contact them. You may be asked to provide your personal information at any time you contact us.",
+  p2b: "Data we collect and process:",
+  b2: ["your account number;", "your Service access password;", "your email address."],
+  h3: "3. Use, distribution and transfer of your data",
+  p3: "The organization may collect, record, organize, store, modify, combine, group, anonymize, delete and transfer your data to service providers required by the mobile application user, and may change and use your data together with other information to ensure, manage and develop the application.",
+  h4: "4. Data retention",
+  p4: "Data is stored either for the period defined by the party providing the services required by the Service user, or for a period determined at the developer's discretion.",
+  h5: "5. Other obligations of the parties",
+  p5: "You are responsible for the completeness and accuracy of the data you provide. Providing part of the data during registration does not release you from the need to provide the remaining data later.",
+  footer: "DUSHANBE VODOKANAL"
+}
+
 export const Privacy = () => {
   const { lang } = useI18n()
-  const t = lang === "tg" ? TG : RU
+  const t = lang === "tg" ? TG : lang === "en" ? EN : RU
+  const backLabel = lang === "tg" ? "Баргаштан ба вуруд" : lang === "en" ? "Back to sign-in" : "Вернуться ко входу"
   useEffect(() => { window.scrollTo(0, 0) }, [])
   return (
     <div className="min-h-screen bg-slate-100 px-4 py-8">
       <div className="mx-auto w-full max-w-3xl">
         <div className="mb-6 flex items-center justify-between">
-          <Link to="/login" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:underline"><FiArrowLeft className="h-4 w-4" />{lang === "tg" ? "Баргаштан ба вуруд" : "Вернуться ко входу"}</Link>
+          <Link to="/login" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:underline"><FiArrowLeft className="h-4 w-4" />{backLabel}</Link>
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white"><FiDroplet className="h-4 w-4" /></span>
         </div>
         <article className="rounded-2xl bg-white p-6 shadow-sm sm:p-8">
@@ -3549,7 +3685,8 @@ export const Privacy = () => {
     </div>
   )
 }
---- FILE: src\pages\Reference.tsx ---
+===== END FILE =====
+===== FILE: src\pages\Reference.tsx =====
 import { FiClock, FiInfo, FiPhone } from "react-icons/fi"
 import { api } from "../services/api"
 import { useAsync, usePageTitle } from "../lib/hooks"
@@ -3626,11 +3763,13 @@ export const Reference = () => {
     </div>
   )
 }
---- FILE: src\services\api.ts ---
+===== END FILE =====
+===== FILE: src\services\api.ts =====
 import type { Account, Appeal, AppealStatus, Calculation, CategoryId, ChatMessage, Db, Department, NewAppealInput, Payment, ResidentUser, Role, Session, Stats } from "./types"
 import { CATEGORIES, PERIOD, TARIFF, categoryById } from "./seed"
 import { loadDb, resetDb, saveDb } from "./store"
 import { addBusinessDays, dateRu, money, num, round2 } from "../lib/format"
+
 const delay = (ms = 320) => new Promise<void>((r) => setTimeout(r, ms))
 const uid = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 const norm = (v: string) => v.replace(/\D/g, "")
@@ -3644,6 +3783,33 @@ const writeSession = (s: Session) => { localStorage.setItem(SESSION_KEY, JSON.st
 const getResidents = (db: Db): ResidentUser[] => { if (!db.residents) db.residents = []; return db.residents }
 const reqRes = (): Session => { const s = readSession(); if (!s || s.role !== "resident") throw new Error("Auth required"); return s }
 export const departmentById = (id: string): Department => { const db = loadDb(); return db.departments.find((d) => d.id === id) ?? { id, name: id, shortName: id, description: "", phone: "", hours: "" } }
+
+const getLang = () => (typeof window !== "undefined" ? localStorage.getItem("vodokanal-lang") : null) || "ru"
+
+const tCalc = {
+  ru: {
+    meter: (p: any) => `Показания счётчика: ${p.prev} → ${p.curr} м³ (объём ${p.vol} м³)`,
+    calcVol: (p: any) => `Расчётный объём: ${p.vol} м³`,
+    accrual: (p: any) => `Начислено за ${p.period}: ${p.vol} м³ × ${p.tariff} = ${p.accrual}`,
+    balance: (p: any) => `Прежний остаток: ${p.balance}, учтено платежей: ${p.paid}, к оплате: ${p.due}`,
+    pending: (p: any) => `Неподтверждённые платежи: ${p.pending}; ориентировочный остаток после проверки: ${p.dueAfter}`
+  },
+  tg: {
+    meter: (p: any) => `Нишондиҳандаи ҳисобкунак: ${p.prev} → ${p.curr} м³ (ҳаҷм ${p.vol} м³)`,
+    calcVol: (p: any) => `Ҳаҷми ҳисобшуда: ${p.vol} м³`,
+    accrual: (p: any) => `Ҳисобшуда барои ${p.period}: ${p.vol} м³ × ${p.tariff} = ${p.accrual}`,
+    balance: (p: any) => `Бақияи пешина: ${p.balance}, пардохтҳои баҳисобгирифта: ${p.paid}, барои пардохт: ${p.due}`,
+    pending: (p: any) => `Пардохтҳои тасдиқнашуда: ${p.pending}; бақияи тахминӣ пас аз санҷиш: ${p.dueAfter}`
+  },
+  en: {
+    meter: (p: any) => `Meter readings: ${p.prev} → ${p.curr} m³ (volume ${p.vol} m³)`,
+    calcVol: (p: any) => `Calculated volume: ${p.vol} m³`,
+    accrual: (p: any) => `Accrued for ${p.period}: ${p.vol} m³ × ${p.tariff} = ${p.accrual}`,
+    balance: (p: any) => `Previous balance: ${p.balance}, credited payments: ${p.paid}, to pay: ${p.due}`,
+    pending: (p: any) => `Unconfirmed payments: ${p.pending}; estimated balance after verification: ${p.dueAfter}`
+  }
+}
+
 export const calculate = (account: Account, periodLabel?: string): Calculation => {
   const volume = (account.meterCurr != null && account.meterPrev != null) ? round2(account.meterCurr - account.meterPrev) : account.volume
   const accrual = round2(volume * TARIFF.value)
@@ -3653,19 +3819,63 @@ export const calculate = (account: Account, periodLabel?: string): Calculation =
   const dueAfterPending = round2(due - pendingTotal)
   const period = periodLabel ?? TARIFF.period.toLowerCase()
   const explanation: string[] = []
+  const lang = getLang()
+  const t = tCalc[lang as keyof typeof tCalc] || tCalc.ru
+  const m = (v: number) => money(v)
+  const n = (v: number) => num(v)
+
   if (account.meterPrev != null && account.meterCurr != null) {
-    explanation.push(`\u041f\u043e\u043a\u0430\u0437\u0430\u043d\u0438\u044f \u0441\u0447\u0451\u0442\u0447\u0438\u043a\u0430: ${num(account.meterPrev)} \u2192 ${num(account.meterCurr)} \u043c\u00b3 (\u043e\u0431\u044a\u0451\u043c ${num(volume)} \u043c\u04b3)`)
-  } else { explanation.push(`\u0420\u0430\u0441\u0447\u0451\u0442\u043d\u044b\u0439 \u043e\u0431\u044a\u0451\u043c: ${num(volume)} \u043c\u00b3`) }
-  explanation.push(`\u041d\u0430\u0447\u0438\u0441\u043b\u0435\u043d\u043e \u0437\u0430 ${period}: ${num(volume)} \u043c\u00b3 \u00d7 ${money(TARIFF.value)} = ${money(accrual)}`)
-  explanation.push(`\u041f\u0440\u0435\u0436\u043d\u0438\u0439 \u043e\u0441\u0442\u0430\u0442\u043e\u043a: ${money(account.previousBalance)}, \u0443\u0447\u0442\u0435\u043d\u043e \u043f\u043b\u0430\u0442\u0435\u0436\u0435\u0439: ${money(confirmedTotal)}, \u043a \u043e\u043f\u043b\u0430\u0442\u0435: ${money(due)}`)
-  if (pendingTotal > 0) explanation.push(`\u041d\u0435\u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043d\u043d\u044b\u0435 \u043f\u043b\u0430\u0442\u0435\u0436\u0438: ${money(pendingTotal)}; \u043e\u0440\u0438\u0435\u043d\u0442\u0438\u0440\u043e\u0432\u043e\u0447\u043d\u044b\u0439 \u043e\u0441\u0442\u0430\u0442\u043e\u043a \u043f\u043e\u0441\u043b\u0435 \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0438: ${money(Math.max(dueAfterPending, 0))}`)
+    explanation.push(t.meter({ prev: n(account.meterPrev), curr: n(account.meterCurr), vol: n(volume) }))
+  } else {
+    explanation.push(t.calcVol({ vol: n(volume) }))
+  }
+  explanation.push(t.accrual({ period, vol: n(volume), tariff: m(TARIFF.value), accrual: m(accrual) }))
+  explanation.push(t.balance({ balance: m(account.previousBalance), paid: m(confirmedTotal), due: m(due) }))
+  if (pendingTotal > 0) {
+    explanation.push(t.pending({ pending: m(pendingTotal), dueAfter: m(Math.max(dueAfterPending, 0)) }))
+  }
   return { account, period: periodLabel ?? TARIFF.period, tariff: TARIFF.value, volume, accrual, previousBalance: account.previousBalance, confirmedTotal, pendingTotal, due, dueAfterPending, explanation }
 }
+
 const reqAcc = (db: Db, id: string) => { const a = db.accounts.find((x) => x.id === id || x.number === norm(id)); if (!a) throw new Error("Account not found"); return a }
 const reqApp = (db: Db, id: string) => { const a = db.appeals.find((x) => x.id === id || x.number === id.trim()); if (!a) throw new Error("Appeal not found"); return a }
 const pushEv = (a: Appeal, title: string, text: string, author: string) => { a.events.push({ id: uid("ev"), date: new Date().toISOString(), title, text, author }) }
-const payRes = (account: Account, payment: Payment): string => { const c = calculate(account); return `\u041f\u043b\u0430\u0442\u0451\u0436 \u043e\u0442 ${dateRu(payment.date)} \u043d\u0430 \u0441\u0443\u043c\u043c\u0443 ${money(payment.amount)} (${payment.method}) \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043d \u0438 \u0437\u0430\u0447\u0451\u0442\u0435\u043d \u043f\u043e \u043b\u0438\u0446\u0435\u0432\u043e\u043c\u0443 \u0441\u0447\u0451\u0442\u0443 \u2116 ${account.number}. \u041d\u0430\u0447\u0438\u0441\u043b\u0435\u043d\u0438\u0435 \u0437\u0430 ${PERIOD.toLowerCase()}: ${money(c.accrual)}. \u0418\u0442\u043e\u0433\u043e \u043a \u043e\u043f\u043b\u0430\u0442\u0435: ${money(Math.max(c.due, 0))}.` }
-const sugRes = (db: Db, appeal: Appeal): string => { const acc = reqAcc(db, appeal.accountId); const c = calculate(acc); const dept = departmentById(appeal.departmentId); if (appeal.category === "payment") { const p = acc.payments.find((x) => x.id === appeal.paymentId); if (p && p.status === "confirmed") return payRes(acc, p); if (p) return `\u041f\u043b\u0430\u0442\u0451\u0436 ${money(p.amount)} \u043e\u0442 ${dateRu(p.date)} \u043f\u0440\u043e\u0432\u0435\u0440\u044f\u0435\u0442\u0441\u044f. \u041f\u043e\u0441\u043b\u0435 \u0437\u0430\u0447\u0451\u0442\u0430 \u043e\u0440\u0438\u0435\u043d\u0442\u0438\u0440\u043e\u0432\u043e\u0447\u043d\u0430\u044f \u0441\u0443\u043c\u043c\u0430 \u043a \u043e\u043f\u043b\u0430\u0442\u0435: ${money(Math.max(c.dueAfterPending, 0))} (\u0441\u0440\u043e\u043a \u0440\u0430\u0441\u0441\u043c\u043e\u0442\u0440\u0435\u043d\u0438\u044f \u0434\u043e ${categoryById("payment").days} \u0440\u0430\u0431. \u0434\u043d\u0435\u0439).` } return `\u041e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u0435 \u043f\u043e \u0430\u0434\u0440\u0435\u0441\u0443 ${acc.address} \u043f\u0435\u0440\u0435\u0434\u0430\u043d\u043e \u0432 \u043f\u043e\u0434\u0440\u0430\u0437\u0434\u0435\u043b\u0435\u043d\u0438\u0435 \u00ab${dept.name}\u00bb. \u0421\u043f\u0435\u0446\u0438\u0430\u043b\u0438\u0441\u0442\u044b \u043f\u0440\u043e\u0432\u0435\u0440\u044f\u0442 \u0441\u0438\u0442\u0443\u0430\u0446\u0438\u044e \u0438 \u043d\u0430\u043f\u0440\u0430\u0432\u044f\u0442 \u0438\u0442\u043e\u0433\u043e\u0432\u044b\u0439 \u043e\u0442\u0432\u0435\u0442 \u0432 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u043d\u044b\u0439 \u0441\u0440\u043e\u043a.` }
+
+const tPay = {
+  ru: (p: Payment, acc: Account, c: Calculation) => `Платёж от ${dateRu(p.date)} на сумму ${money(p.amount)} (${p.method}) подтверждён и зачтён по лицевому счёту № ${acc.number}. Начисление за ${PERIOD.toLowerCase()}: ${money(c.accrual)}. Итого к оплате: ${money(Math.max(c.due, 0))}.`,
+  tg: (p: Payment, acc: Account, c: Calculation) => `Пардохт аз ${dateRu(p.date)} ба маблағи ${money(p.amount)} (${p.method}) тасдиқ ва ба ҳисоби шахсии № ${acc.number} баҳисоб гирифта шуд. Ҳисобкунӣ барои ${PERIOD.toLowerCase()}: ${money(c.accrual)}. Ҷамъ барои пардохт: ${money(Math.max(c.due, 0))}.`,
+  en: (p: Payment, acc: Account, c: Calculation) => `Payment from ${dateRu(p.date)} in the amount of ${money(p.amount)} (${p.method}) has been confirmed and credited to account № ${acc.number}. Charge for ${PERIOD.toLowerCase()}: ${money(c.accrual)}. Total due: ${money(Math.max(c.due, 0))}.`
+}
+
+const payRes = (account: Account, payment: Payment): string => {
+  const c = calculate(account)
+  const lang = getLang()
+  const t = tPay[lang as keyof typeof tPay] || tPay.ru
+  return t(payment, account, c)
+}
+
+const tSug = {
+  ru: (acc: Account, c: Calculation, dept: Department, p?: Payment) => p 
+    ? `Платёж ${money(p.amount)} от ${dateRu(p.date)} проверяется. После зачёта ориентировочная сумма к оплате: ${money(Math.max(c.dueAfterPending, 0))} (срок рассмотрения до ${categoryById("payment").days} раб. дней).`
+    : `Обращение по адресу ${acc.address} передано в подразделение «${dept.name}». Специалисты проверят ситуацию и направят итоговый ответ в установленный срок.`,
+  tg: (acc: Account, c: Calculation, dept: Department, p?: Payment) => p
+    ? `Пардохти ${money(p.amount)} аз ${dateRu(p.date)} санҷида мешавад. Пас аз баҳисобгирӣ маблағи тахминӣ барои пардохт: ${money(Math.max(c.dueAfterPending, 0))} (муҳлати баррасӣ то ${categoryById("payment").days} рӯзи корӣ).`
+    : `Муроҷиат аз рӯи суроғаи ${acc.address} ба шӯъбаи «${dept.name}» интиқол дода шуд. Мутахассисон вазъиятро санҷида, ҷавоби ниҳоиро дар муҳлати муқарраршуда мефиристанд.`,
+  en: (acc: Account, c: Calculation, dept: Department, p?: Payment) => p
+    ? `Payment of ${money(p.amount)} from ${dateRu(p.date)} is being checked. After crediting, the estimated amount due: ${money(Math.max(c.dueAfterPending, 0))} (review period up to ${categoryById("payment").days} working days).`
+    : `Appeal for address ${acc.address} has been transferred to the ${dept.name} department. Specialists will check the situation and send a final response within the established timeframe.`
+}
+
+const sugRes = (db: Db, appeal: Appeal): string => {
+  const acc = reqAcc(db, appeal.accountId)
+  const c = calculate(acc)
+  const dept = departmentById(appeal.departmentId)
+  const p = appeal.paymentId ? acc.payments.find((x) => x.id === appeal.paymentId) : undefined
+  const lang = getLang()
+  const t = tSug[lang as keyof typeof tSug] || tSug.ru
+  return t(acc, c, dept, p)
+}
+
 const confirmPay = (db: Db, accountId: string, paymentId: string) => {
   const account = reqAcc(db, accountId)
   const payment = account.payments.find((p) => p.id === paymentId)
@@ -3679,6 +3889,7 @@ const confirmPay = (db: Db, accountId: string, paymentId: string) => {
   }
   saveDb(db); return account
 }
+
 export const api = {
   reference: { tariff: async () => { await delay(120); return TARIFF }, departments: async () => { await delay(120); return loadDb().departments }, categories: async () => { await delay(120); return CATEGORIES } },
   departments: {
@@ -3725,38 +3936,39 @@ export const api = {
   },
   demo: { reset: async () => { await delay(300); resetDb() } }
 }
---- FILE: src\services\seed.ts ---
+===== END FILE =====
+===== FILE: src\services\seed.ts =====
 import type { Account, Appeal, AppealEvent, AppealStatus, Category, CategoryId, Db, Department, Tariff } from "./types"
 import { addBusinessDays } from "../lib/format"
 
-export const PERIOD = "\u041d\u043e\u044f\u0431\u0440\u044c 2026"
+export const PERIOD = "Ноябрь 2026"
 
 export const TARIFF: Tariff = {
-  name: "\u0425\u043e\u043b\u043e\u0434\u043d\u043e\u0435 \u0432\u043e\u0434\u043e\u0441\u043d\u0430\u0431\u0436\u0435\u043d\u0438\u0435",
-  value: 3.5,
-  unit: "\u0441./\u043c\u00b3",
-  period: "\u041d\u043e\u044f\u0431\u0440\u044c 2026",
-  approvedBy: "\u0423\u0441\u043b\u043e\u0432\u043d\u044b\u0439 \u043f\u0440\u0438\u043a\u0430\u0437 \u0413\u0423 \u00ab\u0412\u043e\u0434\u043e\u043a\u0430\u043d\u0430\u043b\u00bb \u0433. \u0414\u0443\u0448\u0430\u043d\u0431\u0435 \u2116 27-\u0443 \u043e\u0442 01.01.2026 (\u0443\u0447\u0435\u0431\u043d\u044b\u0435 \u0434\u0430\u043d\u043d\u044b\u0435)"
+  name: "Холодное водоснабжение",
+  value: 1,
+  unit: "смн/м³",
+  period: "Ноябрь 2026",
+  approvedBy: "Условный приказ ГУ «Водоканал» г. Душанбе № 27-у от 01.01.2026 (учебные данные)"
 }
 
 export const DEPARTMENTS_SEED: Department[] = [
-  { id: "dep-abon", name: "\u0410\u0431\u043e\u043d\u0435\u043d\u0442\u0441\u043a\u0438\u0439 \u043e\u0442\u0434\u0435\u043b", shortName: "\u0410\u0431\u043e\u043d\u0435\u043d\u0442\u0441\u043a\u0438\u0439 \u043e\u0442\u0434\u0435\u043b", description: "\u041b\u0438\u0446\u0435\u0432\u044b\u0435 \u0441\u0447\u0435\u0442\u0430, \u043d\u0430\u0447\u0438\u0441\u043b\u0435\u043d\u0438\u044f, \u043f\u0435\u0440\u0435\u0440\u0430\u0441\u0447\u0451\u0442\u044b \u0438 \u0440\u0430\u0437\u044a\u044f\u0441\u043d\u0435\u043d\u0438\u044f \u043f\u043e \u043a\u0432\u0438\u0442\u0430\u043d\u0446\u0438\u044f\u043c.", phone: "\u0434\u043e\u0431. 201", hours: "\u041f\u043d\u2013\u041f\u0442 8:00\u201317:00" },
-  { id: "dep-pay", name: "\u041e\u0442\u0434\u0435\u043b \u0443\u0447\u0451\u0442\u0430 \u043f\u043b\u0430\u0442\u0435\u0436\u0435\u0439", shortName: "\u041e\u0442\u0434\u0435\u043b \u043f\u043b\u0430\u0442\u0435\u0436\u0435\u0439", description: "\u0421\u0432\u0435\u0440\u043a\u0430 \u043f\u043e\u0441\u0442\u0443\u043f\u043b\u0435\u043d\u0438\u0439 \u0441 \u0431\u0430\u043d\u043a\u0430\u043c\u0438 \u0438 \u043f\u043b\u0430\u0442\u0451\u0436\u043d\u044b\u043c\u0438 \u0430\u0433\u0435\u043d\u0442\u0430\u043c\u0438, \u0440\u043e\u0437\u044b\u0441\u043a \u0438 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u0435 \u043f\u043b\u0430\u0442\u0435\u0436\u0435\u0439.", phone: "\u0434\u043e\u0431. 205", hours: "\u041f\u043d\u2013\u041f\u0442 8:00\u201317:00" },
-  { id: "dep-tech", name: "\u0422\u0435\u0445\u043d\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u043e\u0442\u0434\u0435\u043b", shortName: "\u0422\u0435\u0445\u043d\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u043e\u0442\u0434\u0435\u043b", description: "\u042d\u043a\u0441\u043f\u043b\u0443\u0430\u0442\u0430\u0446\u0438\u044f \u0441\u0435\u0442\u0435\u0439: \u043d\u0430\u043f\u043e\u0440, \u043f\u043e\u0440\u044b\u0432\u044b, \u043a\u0430\u0447\u0435\u0441\u0442\u0432\u043e \u0432\u043e\u0434\u044b, \u0432\u044b\u0435\u0437\u0434\u044b \u0430\u0432\u0430\u0440\u0438\u0439\u043d\u044b\u0445 \u0431\u0440\u0438\u0433\u0430\u0434.", phone: "\u0434\u043e\u0431. 301", hours: "\u041a\u0440\u0443\u0433\u043b\u043e\u0441\u0443\u0442\u043e\u0447\u043d\u043e" },
-  { id: "dep-kipia", name: "\u0421\u043b\u0443\u0436\u0431\u0430 \u041a\u0418\u041f\u0438\u0410", shortName: "\u0421\u043b\u0443\u0436\u0431\u0430 \u041a\u0418\u041f\u0438\u0410", description: "\u041f\u043e\u0432\u0435\u0440\u043a\u0430 \u0438 \u0437\u0430\u043c\u0435\u043d\u0430 \u0441\u0447\u0451\u0442\u0447\u0438\u043a\u043e\u0432, \u043e\u043f\u043b\u043e\u043c\u0431\u0438\u0440\u043e\u0432\u043a\u0430, \u043a\u043e\u043d\u0442\u0440\u043e\u043b\u044c \u043f\u0440\u0438\u0431\u043e\u0440\u043e\u0432 \u0443\u0447\u0451\u0442\u0430.", phone: "\u0434\u043e\u0431. 310", hours: "\u041f\u043d\u2013\u041f\u0442 8:00\u201317:00" },
-  { id: "dep-emg", name: "\u0410\u0432\u0430\u0440\u0438\u0439\u043d\u043e-\u0434\u0438\u0441\u043f\u0435\u0442\u0447\u0435\u0440\u0441\u043a\u0430\u044f \u0441\u043b\u0443\u0436\u0431\u0430", shortName: "\u0410\u0432\u0430\u0440\u0438\u0439\u043d\u0430\u044f \u0441\u043b\u0443\u0436\u0431\u0430", description: "\u041a\u0440\u0443\u0433\u043b\u043e\u0441\u0443\u0442\u043e\u0447\u043d\u044b\u0435 \u0430\u0432\u0430\u0440\u0438\u0439\u043d\u044b\u0435 \u0432\u044b\u0435\u0437\u0434\u044b: \u043f\u0440\u043e\u0440\u044b\u0432\u044b, \u0437\u0430\u0442\u043e\u043f\u043b\u0435\u043d\u0438\u044f, \u0443\u0442\u0435\u0447\u043a\u0438.", phone: "\u0434\u043e\u0431. 112", hours: "\u041a\u0440\u0443\u0433\u043b\u043e\u0441\u0443\u0442\u043e\u0447\u043d\u043e" },
-  { id: "dep-legal", name: "\u042e\u0440\u0438\u0434\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u043e\u0442\u0434\u0435\u043b", shortName: "\u042e\u0440\u0438\u0434\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u043e\u0442\u0434\u0435\u043b", description: "\u0417\u0430\u0434\u043e\u043b\u0436\u0435\u043d\u043d\u043e\u0441\u0442\u0438, \u0433\u0440\u0430\u0444\u0438\u043a\u0438 \u0440\u0430\u0441\u0441\u0440\u043e\u0447\u043a\u0438, \u043f\u0440\u0435\u0442\u0435\u043d\u0437\u0438\u0438 \u0438 \u0441\u043f\u043e\u0440\u044b.", phone: "\u0434\u043e\u0431. 220", hours: "\u041f\u043d\u2013\u041f\u0442 9:00\u201318:00" }
+  { id: "dep-abon", name: "Абонентский отдел", shortName: "Абонентский отдел", description: "Лицевые счета, начисления, перерасчёты и разъяснения по квитанциям.", phone: "доб. 201", hours: "Пн–Пт 8:00–17:00" },
+  { id: "dep-pay", name: "Отдел учёта платежей", shortName: "Отдел платежей", description: "Сверка поступлений с банками и платёжными агентами, розыск и подтверждение платежей.", phone: "доб. 205", hours: "Пн–Пт 8:00–17:00" },
+  { id: "dep-tech", name: "Технический отдел", shortName: "Технический отдел", description: "Эксплуатация сетей: напор, порывы, качество воды, выезды аварийных бригад.", phone: "доб. 301", hours: "Круглосуточно" },
+  { id: "dep-kipia", name: "Служба КИПиА", shortName: "Служба КИПиА", description: "Поверка и замена счётчиков, опломбировка, контроль приборов учёта.", phone: "доб. 310", hours: "Пн–Пт 8:00–17:00" },
+  { id: "dep-emg", name: "Аварийно-диспетчерская служба", shortName: "Аварийная служба", description: "Круглосуточные аварийные выезды: прорывы, затопления, утечки.", phone: "доб. 112", hours: "Круглосуточно" },
+  { id: "dep-legal", name: "Юридический отдел", shortName: "Юридический отдел", description: "Задолженности, графики рассрочки, претензии и споры.", phone: "доб. 220", hours: "Пн–Пт 9:00–18:00" }
 ]
 
 export const CATEGORIES: Category[] = [
-  { id: "charges", name: "\u0420\u0430\u0437\u044a\u044f\u0441\u043d\u0435\u043d\u0438\u0435 \u043d\u0430\u0447\u0438\u0441\u043b\u0435\u043d\u0438\u0439", departmentId: "dep-abon", days: 5, description: "\u0412\u043e\u043f\u0440\u043e\u0441\u044b \u043f\u043e \u0441\u0443\u043c\u043c\u0435 \u0432 \u043a\u0432\u0438\u0442\u0430\u043d\u0446\u0438\u0438: \u043e\u0431\u044a\u0451\u043c, \u0442\u0430\u0440\u0438\u0444, \u043f\u0440\u0435\u0436\u043d\u0438\u0439 \u043e\u0441\u0442\u0430\u0442\u043e\u043a, \u0443\u0447\u0442\u0451\u043d\u043d\u044b\u0435 \u043f\u043b\u0430\u0442\u0435\u0436\u0438.", keywords: ["\u043d\u0430\u0447\u0438\u0441\u043b", "\u0441\u0443\u043c\u043c", "\u0442\u0430\u0440\u0438\u0444", "\u043a\u0432\u0438\u0442\u0430\u043d\u0446", "\u0434\u043e\u043b\u0433", "\u043e\u0441\u0442\u0430\u0442\u043e\u043a", "\u043e\u0431\u044a\u0451\u043c", "\u043e\u0431\u044c\u0435\u043c", "\u0440\u0430\u0441\u0441\u0447\u0451\u0442", "\u0440\u0430\u0441\u0447\u0435\u0442", "\u043f\u043e\u043a\u0430\u0437\u0430\u043d"] },
-  { id: "payment", name: "\u041f\u043b\u0430\u0442\u0451\u0436 \u043d\u0435 \u0443\u0447\u0442\u0451\u043d", departmentId: "dep-pay", days: 3, description: "\u0416\u0438\u0442\u0435\u043b\u044c \u043e\u043f\u043b\u0430\u0442\u0438\u043b, \u043d\u043e \u043f\u043b\u0430\u0442\u0451\u0436 \u043d\u0435 \u043e\u0442\u0440\u0430\u0436\u0451\u043d \u0432 \u0441\u0447\u0451\u0442\u0435. \u0421\u0432\u0435\u0440\u043a\u0430 \u0441 \u0431\u0430\u043d\u043a\u043e\u043c \u0438 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u0435.", keywords: ["\u043e\u043f\u043b\u0430\u0442", "\u043f\u043b\u0430\u0442\u0451\u0436", "\u043f\u043b\u0430\u0442\u0435\u0436", "\u0447\u0435\u043a", "\u043f\u0435\u0440\u0435\u0432\u043e\u0434", "\u043d\u0435 \u0443\u0447\u0442", "\u043d\u0435 \u0432\u0438\u0436\u0443", "\u043d\u0435 \u043e\u0442\u043e\u0431\u0440\u0430\u0436", "\u043d\u0435 \u043f\u043e\u044f\u0432\u0438\u043b"] },
-  { id: "emergency", name: "\u0410\u0432\u0430\u0440\u0438\u044f / \u043f\u0440\u043e\u0440\u044b\u0432", departmentId: "dep-emg", days: 1, description: "\u041f\u0440\u043e\u0440\u044b\u0432 \u0442\u0440\u0443\u0431\u044b, \u0437\u0430\u0442\u043e\u043f\u043b\u0435\u043d\u0438\u0435, \u0443\u0442\u0435\u0447\u043a\u0430, \u0430\u0432\u0430\u0440\u0438\u044f \u043d\u0430 \u0441\u0435\u0442\u0438. \u0421\u0440\u043e\u0447\u043d\u044b\u0439 \u0432\u044b\u0435\u0437\u0434 \u0431\u0440\u0438\u0433\u0430\u0434\u044b.", keywords: ["\u043f\u0440\u043e\u0440\u044b\u0432", "\u0430\u0432\u0430\u0440\u0438\u044f", "\u0437\u0430\u0442\u043e\u043f", "\u0442\u0435\u0447\u0451\u0442", "\u043f\u043e\u0440\u044b\u0432", "\u043b\u043e\u043f\u043d\u0443\u043b", "\u043b\u044c\u0451\u0442\u0441\u044f", "\u043b\u044c\u0435\u0442\u0441\u044f"] },
-  { id: "quality", name: "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e \u0443\u0441\u043b\u0443\u0433\u0438", departmentId: "dep-tech", days: 2, description: "\u0421\u043b\u0430\u0431\u044b\u0439 \u043d\u0430\u043f\u043e\u0440, \u043f\u0435\u0440\u0435\u0431\u043e\u0439, \u0446\u0432\u0435\u0442 \u0438\u043b\u0438 \u0437\u0430\u043f\u0430\u0445 \u0432\u043e\u0434\u044b. \u041f\u0440\u043e\u0432\u0435\u0440\u043a\u0430 \u0441\u0435\u0442\u0438 \u0438 \u0432\u044b\u0435\u0437\u0434 \u0431\u0440\u0438\u0433\u0430\u0434\u044b.", keywords: ["\u043d\u0430\u043f\u043e\u0440", "\u0434\u0430\u0432\u043b\u0435\u043d", "\u0437\u0430\u043f\u0430\u0445", "\u043c\u0443\u0442\u043d", "\u0440\u0436\u0430\u0432", "\u0446\u0432\u0435\u0442 \u0432\u043e\u0434\u044b", "\u043a\u0430\u0447\u0435\u0441\u0442\u0432", "\u043f\u0435\u0440\u0435\u0431\u043e"] },
-  { id: "meter", name: "\u041f\u043e\u0432\u0435\u0440\u043a\u0430 \u0441\u0447\u0451\u0442\u0447\u0438\u043a\u0430", departmentId: "dep-kipia", days: 5, description: "\u041f\u043e\u0432\u0435\u0440\u043a\u0430, \u0437\u0430\u043c\u0435\u043d\u0430, \u043e\u043f\u043b\u043e\u043c\u0431\u0438\u0440\u043e\u0432\u043a\u0430 \u0441\u0447\u0451\u0442\u0447\u0438\u043a\u0430, \u043d\u0435\u0438\u0441\u043f\u0440\u0430\u0432\u043d\u043e\u0441\u0442\u044c \u043f\u0440\u0438\u0431\u043e\u0440\u0430 \u0443\u0447\u0451\u0442\u0430.", keywords: ["\u043f\u043e\u0432\u0435\u0440\u043a", "\u0441\u0447\u0451\u0442\u0447\u0438\u043a", "\u0441\u0447\u0435\u0442\u0447\u0438\u043a", "\u043f\u043b\u043e\u043c\u0431", "\u043e\u043f\u043b\u043e\u043c\u0431", "\u043f\u0440\u0438\u0431\u043e\u0440", "\u0441\u043b\u043e\u043c\u0430\u043b", "\u043d\u0435 \u043a\u0440\u0443\u0442\u0438\u0442"] },
-  { id: "legal", name: "\u041e\u043f\u043b\u0430\u0442\u0430 \u0438 \u0434\u043e\u043b\u0433\u0438", departmentId: "dep-legal", days: 7, description: "\u0413\u0440\u0430\u0444\u0438\u043a \u0440\u0430\u0441\u0441\u0440\u043e\u0447\u043a\u0438, \u0441\u043f\u043e\u0440 \u043f\u043e \u0434\u043e\u043b\u0433\u0443, \u043f\u0440\u0435\u0442\u0435\u043d\u0437\u0438\u0438, \u043f\u043e\u0440\u044f\u0434\u043e\u043a \u043e\u043f\u043b\u0430\u0442\u044b.", keywords: ["\u0440\u0430\u0441\u0441\u0440\u043e\u0447\u043a", "\u0433\u0440\u0430\u0444\u0438\u043a \u043e\u043f\u043b\u0430\u0442\u044b", "\u0441\u043f\u043e\u0440", "\u043f\u0440\u0435\u0442\u0435\u043d\u0437\u0438", "\u0441\u0443\u0434", "\u043d\u0435 \u0441\u043e\u0433\u043b\u0430\u0441\u0435\u043d", "\u0437\u0430\u0434\u043e\u043b\u0436\u0435\u043d"] },
-  { id: "connection", name: "\u041f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0435", departmentId: "dep-abon", days: 7, description: "\u041f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0435 \u043d\u043e\u0432\u043e\u0433\u043e \u043e\u0431\u044a\u0435\u043a\u0442\u0430, \u0442\u0435\u0445\u0443\u0441\u043b\u043e\u0432\u0438\u044f, \u0432\u0440\u0435\u0437\u043a\u0430 \u0432 \u0441\u0435\u0442\u044c.", keywords: ["\u043f\u043e\u0434\u043a\u043b\u044e\u0447", "\u0442\u0435\u0445\u0443\u0441\u043b\u043e\u0432\u0438", "\u0432\u0440\u0435\u0437\u043a", "\u043d\u043e\u0432\u044b\u0439 \u0434\u043e\u043c", "\u043f\u043e\u0441\u0442\u0440\u043e\u0438\u043b"] },
-  { id: "other", name: "\u041f\u0440\u043e\u0447\u0438\u0435 \u0432\u043e\u043f\u0440\u043e\u0441\u044b", departmentId: "dep-abon", days: 7, description: "\u0421\u043f\u0440\u0430\u0432\u043a\u0438, \u043f\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u043f\u043e\u043a\u0430\u0437\u0430\u043d\u0438\u0439, \u0440\u0435\u0436\u0438\u043c \u0440\u0430\u0431\u043e\u0442\u044b \u0438 \u0432\u0441\u0451, \u0447\u0442\u043e \u043d\u0435 \u0432\u043e\u0448\u043b\u043e \u0432 \u0434\u0440\u0443\u0433\u0438\u0435 \u043a\u0430\u0442\u0435\u0433\u043e\u0440\u0438\u0438.", keywords: [] }
+  { id: "charges", name: "Разъяснение начислений", departmentId: "dep-abon", days: 5, description: "Вопросы по сумме в квитанции: объём, тариф, прежний остаток, учтённые платежи.", keywords: ["начисл", "сумм", "тариф", "квитанц", "долг", "остаток", "объём", "обьем", "рассчёт", "расчет", "показан"] },
+  { id: "payment", name: "Платёж не учтён", departmentId: "dep-pay", days: 3, description: "Житель оплатил, но платёж не отражён в счёте. Сверка с банком и подтверждение.", keywords: ["оплат", "платёж", "платеж", "чек", "перевод", "не учт", "не вижу", "не отображ", "не появил"] },
+  { id: "emergency", name: "Авария / прорыв", departmentId: "dep-emg", days: 1, description: "Прорыв трубы, затопление, утечка, авария на сети. Срочный выезд бригады.", keywords: ["прорыв", "авария", "затоп", "течёт", "порыв", "лопнул", "льётся", "льется"] },
+  { id: "quality", name: "Качество услуги", departmentId: "dep-tech", days: 2, description: "Слабый напор, перебой, цвет или запах воды. Проверка сети и выезд бригады.", keywords: ["напор", "давлен", "запах", "мутн", "ржав", "цвет воды", "качеств", "перебо"] },
+  { id: "meter", name: "Поверка счётчика", departmentId: "dep-kipia", days: 5, description: "Поверка, замена, опломбировка счётчика, неисправность прибора учёта.", keywords: ["поверк", "счётчик", "счетчик", "пломб", "опломб", "прибор", "сломал", "не крутит"] },
+  { id: "legal", name: "Оплата и долги", departmentId: "dep-legal", days: 7, description: "График рассрочки, спор по долгу, претензии, порядок оплаты.", keywords: ["рассрочк", "график оплаты", "спор", "претензи", "суд", "не согласен", "задолжен"] },
+  { id: "connection", name: "Подключение", departmentId: "dep-abon", days: 7, description: "Подключение нового объекта, техусловия, врезка в сеть.", keywords: ["подключ", "техуслови", "врезк", "новый дом", "построил"] },
+  { id: "other", name: "Прочие вопросы", departmentId: "dep-abon", days: 7, description: "Справки, передача показаний, режим работы и всё, что не вошло в другие категории.", keywords: [] }
 ]
 
 export const categoryById = (id: CategoryId) => CATEGORIES.find((c) => c.id === id) as Category
@@ -3775,27 +3987,26 @@ const shift = (iso: string, hours: number) =>
   new Date(new Date(iso).getTime() + hours * 3600000).toISOString()
 
 const seedAccounts = (): Account[] => [
-  { id: "acc-100001", number: "100001", resident: "\u0420\u0430\u0445\u0438\u043c\u043e\u0432\u0430 \u041c\u0430\u043b\u0438\u043a\u0430 \u0422\u0436\u0443\u0440\u0430\u0435\u0432\u043d\u0430", address: "\u0433. \u0414\u0443\u0448\u0430\u043d\u0431\u0435, \u0443\u043b. \u0410\u0439\u043d\u0438, \u0434. 27, \u043a\u0432. 45", persons: 3, meter: "\u0421\u0412-15 \u2116 045123", volume: 14, meterPrev: 1456, meterCurr: 1470, previousBalance: 0, payments: [
-    { id: "p-100001-1", date: "2026-12-05T12:00:00", amount: 49, method: "\u041f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u0431\u0430\u043d\u043a\u0430", status: "confirmed" }
+  { id: "acc-100001", number: "100001", resident: "Рахимова Малика Тжураевна", address: "г. Душанбе, ул. Айни, д. 27, кв. 45", persons: 3, meter: "СВ-15 № 045123", volume: 14, meterPrev: 1456, meterCurr: 1470, previousBalance: 0, payments: [
+    { id: "p-100001-1", date: "2026-12-05T12:00:00", amount: 14, method: "Приложение банка", status: "confirmed" }
   ] },
-  { id: "acc-100002", number: "100002", resident: "\u041d\u0430\u0437\u0430\u0440\u043e\u0432 \u0414\u0430\u043b\u0435\u0440 \u0410\u043b\u0438\u0441\u043e\u0432\u0438\u0447", address: "\u0433. \u0414\u0443\u0448\u0430\u043d\u0431\u0435, \u043f\u0440\u043e\u0441\u043f. \u0420\u0443\u0434\u0430\u043a\u0438, \u0434. 84, \u043a\u0432. 12", persons: 2, meter: "\u0421\u0412-15 \u2116 031877", volume: 9, meterPrev: 830, meterCurr: 839, previousBalance: 12.5, payments: [] },
-  { id: "acc-100003", number: "100003", resident: "\u041a\u0430\u0440\u0438\u043c\u043e\u0432\u0430 \u041d\u0438\u0433\u0438\u043d\u0430 \u0411\u0430\u0445\u0442\u0438\u044f\u0440\u043e\u0432\u043d\u0430", address: "\u0433. \u0414\u0443\u0448\u0430\u043d\u0431\u0435, \u0443\u043b. \u041c\u0438\u0440\u0437\u043e \u0422\u0443\u0440\u0441\u0443\u043d\u0437\u0430\u0434\u0435, \u0434. 16, \u043a\u0432. 8", persons: 4, meter: "\u0421\u0412-20 \u2116 112044", volume: 18, meterPrev: 2100, meterCurr: 2118, previousBalance: 0, payments: [
-    { id: "p-100003-1", date: "2026-12-05T12:00:00", amount: 40, method: "\u041e\u0442\u0434\u0435\u043b\u0435\u043d\u0438\u0435 \u0431\u0430\u043d\u043a\u0430", status: "confirmed" },
-    { id: "p-100003-2", date: "2026-12-12T12:00:00", amount: 23, method: "\u041f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u0431\u0430\u043d\u043a\u0430", status: "pending", note: "\u0417\u0430\u044f\u0432\u043b\u0435\u043d \u0436\u0438\u0442\u0435\u043b\u0435\u043c, \u043e\u0436\u0438\u0434\u0430\u0435\u0442\u0441\u044f \u0441\u0432\u0435\u0440\u043a\u0430 \u0441 \u0431\u0430\u043d\u043a\u043e\u043c" }
+  { id: "acc-100002", number: "100002", resident: "Назаров Далер Алисович", address: "г. Душанбе, просп. Рудаки, д. 84, кв. 12", persons: 2, meter: "СВ-15 № 031877", volume: 9, meterPrev: 830, meterCurr: 839, previousBalance: 12.5, payments: [] },
+  { id: "acc-100003", number: "100003", resident: "Каримова Нигина Бахтияровна", address: "г. Душанбе, ул. Мирзо Турсунзаде, д. 16, кв. 8", persons: 4, meter: "СВ-20 № 112044", volume: 18, meterPrev: 2100, meterCurr: 2118, previousBalance: 0, payments: [
+    { id: "p-100003-2", date: "2026-12-12T12:00:00", amount: 18, method: "Приложение банка", status: "pending", note: "Заявлен жителем, ожидается сверка с банком" }
   ] },
-  { id: "acc-100004", number: "100004", resident: "\u0421\u0430\u0438\u0434\u043e\u0432 \u0424\u0438\u0440\u0434\u0430\u0432\u0441 \u041c\u0443\u0440\u043e\u0434\u043e\u0432\u0438\u0447", address: "\u0433. \u0414\u0443\u0448\u0430\u043d\u0431\u0435, \u0443\u043b. \u041b\u043e\u0445\u0443\u0442\u0438, \u0434. 5, \u043a\u0432. 3", persons: 1, meter: "\u0421\u0412-15 \u2116 098321", volume: 5, meterPrev: 112, meterCurr: 117, previousBalance: -8.4, payments: [] },
-  { id: "acc-100005", number: "100005", resident: "\u0422\u0436\u0443\u0440\u0430\u0435\u0432\u0430 \u0417\u0430\u0440\u0440\u0438\u043d\u0430 \u0410\u043b\u0438\u0441\u043e\u0432\u043d\u0430", address: "\u0433. \u0414\u0443\u0448\u0430\u043d\u0431\u0435, \u0443\u043b. \u041a\u0430\u0440\u0430\u0431\u043e\u0435\u0432, \u0434. 62, \u043a\u0432. 27", persons: 3, meter: "\u0421\u0412-15 \u2116 054090", volume: 12, meterPrev: 3050, meterCurr: 3062, previousBalance: 0, payments: [
-    { id: "p-100005-1", date: "2026-12-07T12:00:00", amount: 42, method: "\u041f\u043b\u0430\u0442\u0451\u0436\u043d\u044b\u0439 \u0442\u0435\u0440\u043c\u0438\u043d\u0430\u043b", status: "confirmed" }
+  { id: "acc-100004", number: "100004", resident: "Саидов Фирдавс Муродович", address: "г. Душанбе, ул. Лохути, д. 5, кв. 3", persons: 1, meter: "СВ-15 № 098321", volume: 5, meterPrev: 112, meterCurr: 117, previousBalance: -8.4, payments: [] },
+  { id: "acc-100005", number: "100005", resident: "Тжураева Заррина Алисовна", address: "г. Душанбе, ул. Карабоев, д. 62, кв. 27", persons: 3, meter: "СВ-15 № 054090", volume: 12, meterPrev: 3050, meterCurr: 3062, previousBalance: 0, payments: [
+    { id: "p-100005-1", date: "2026-12-07T12:00:00", amount: 12, method: "Платёжный терминал", status: "confirmed" }
   ] },
-  { id: "acc-100006", number: "100006", resident: "\u041c\u0438\u0440\u0437\u043e\u0435\u0432 \u0411\u0435\u0445\u0440\u0443\u0437 \u0421\u0430\u043b\u0438\u043c\u043e\u0432\u0438\u0447", address: "\u0433. \u0414\u0443\u0448\u0430\u043d\u0431\u0435, \u0443\u043b. \u0410\u043b\u043e\u0432\u0435\u0434\u0434\u0438\u043d, \u0434. 110, \u043a\u0432. 1", persons: 5, meter: "\u0421\u0412-20 \u2116 201133", volume: 22, meterPrev: 980, meterCurr: 1002, previousBalance: 31, payments: [
-    { id: "p-100006-1", date: "2026-12-10T12:00:00", amount: 50, method: "\u041f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u0431\u0430\u043d\u043a\u0430", status: "confirmed" }
+  { id: "acc-100006", number: "100006", resident: "Мирзоев Бехруз Салимович", address: "г. Душанбе, ул. Аловеддин, д. 110, кв. 1", persons: 5, meter: "СВ-20 № 201133", volume: 22, meterPrev: 980, meterCurr: 1002, previousBalance: 31, payments: [
+    { id: "p-100006-1", date: "2026-12-10T12:00:00", amount: 50, method: "Приложение банка", status: "confirmed" }
   ] },
-  { id: "acc-100007", number: "100007", resident: "\u0410\u043b\u0438\u0440\u0438\u043f\u043e\u0432\u0430 \u0414\u0438\u043b\u043d\u043e\u0437\u0430 \u041a\u0430\u0440\u0438\u043c\u043e\u0432\u043d\u0430", address: "\u0433. \u0414\u0443\u0448\u0430\u043d\u0431\u0435, \u0443\u043b. \u0411\u043e\u0445\u0442\u0430\u0440, \u0434. 33, \u043a\u0432. 14", persons: 2, meter: "\u0421\u0412-15 \u2116 077612", volume: 8, meterPrev: 540, meterCurr: 548, previousBalance: 0, payments: [
-    { id: "p-100007-1", date: "2026-12-13T12:00:00", amount: 28, method: "\u041f\u043b\u0430\u0442\u0451\u0436\u043d\u044b\u0439 \u0442\u0435\u0440\u043c\u0438\u043d\u0430\u043b", status: "pending", note: "\u0417\u0430\u044f\u0432\u043b\u0435\u043d \u0436\u0438\u0442\u0435\u043b\u0435\u043c, \u043e\u0436\u0438\u0434\u0430\u0435\u0442\u0441\u044f \u0441\u0432\u0435\u0440\u043a\u0430 \u0441 \u0431\u0430\u043d\u043a\u043e\u043c" }
+  { id: "acc-100007", number: "100007", resident: "Алирипова Дилноза Каримовна", address: "г. Душанбе, ул. Бохтар, д. 33, кв. 14", persons: 2, meter: "СВ-15 № 077612", volume: 8, meterPrev: 540, meterCurr: 548, previousBalance: 0, payments: [
+    { id: "p-100007-1", date: "2026-12-13T12:00:00", amount: 8, method: "Платёжный терминал", status: "pending", note: "Заявлен жителем, ожидается сверка с банком" }
   ] },
-  { id: "acc-100008", number: "100008", resident: "\u0420\u0430\u0437\u0430\u0431\u043e\u0432 \u0418\u0441\u043a\u0430\u043d\u0434\u0430\u0440 \u0424\u0430\u0438\u0437\u043e\u0432\u0438\u0447", address: "\u0433. \u0414\u0443\u0448\u0430\u043d\u0431\u0435, \u0443\u043b. \u0424\u0438\u0440\u0434\u0430\u0432\u0441\u0438, \u0434. 41, \u043a\u0432. 6", persons: 3, meter: "\u0421\u0412-15 \u2116 063245", volume: 11, meterPrev: 1200, meterCurr: 1211, previousBalance: 0, payments: [
-    { id: "p-100008-1", date: "2026-12-03T12:00:00", amount: 20, method: "\u041e\u0442\u0434\u0435\u043b\u0435\u043d\u0438\u0435 \u0431\u0430\u043d\u043a\u0430", status: "confirmed" },
-    { id: "p-100008-2", date: "2026-12-14T12:00:00", amount: 18.5, method: "\u041f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u0431\u0430\u043d\u043a\u0430", status: "confirmed" }
+  { id: "acc-100008", number: "100008", resident: "Разабов Искандар Фаизович", address: "г. Душанбе, ул. Фирдавси, д. 41, кв. 6", persons: 3, meter: "СВ-15 № 063245", volume: 11, meterPrev: 1200, meterCurr: 1211, previousBalance: 0, payments: [
+    { id: "p-100008-1", date: "2026-12-03T12:00:00", amount: 6, method: "Отделение банка", status: "confirmed" },
+    { id: "p-100008-2", date: "2026-12-14T12:00:00", amount: 5, method: "Приложение банка", status: "confirmed" }
   ] }
 ]
 
@@ -3804,41 +4015,27 @@ const makeAppeal = (n: number, accountId: string, category: CategoryId, createdA
   const dept = DEPARTMENTS_SEED.find((d) => d.id === cat.departmentId) as Department
   const number = `2026-${String(n).padStart(4, "0")}`
   const events: AppealEvent[] = [
-    { id: `${number}-e1`, date: createdAt, title: "\u041e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u0435 \u0437\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u043e\u0432\u0430\u043d\u043e", text: `\u041a\u0430\u043d\u0430\u043b \u043e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u044f: ${channel.toLowerCase()}. \u041e\u0442\u0432\u0435\u0442\u0441\u0442\u0432\u0435\u043d\u043d\u043e\u0435 \u043f\u043e\u0434\u0440\u0430\u0437\u0434\u0435\u043b\u0435\u043d\u0438\u0435: ${dept.name}. \u0421\u0440\u043e\u043a \u043e\u0442\u0432\u0435\u0442\u0430 \u2014 ${cat.days} \u0440\u0430\u0431. \u0434\u043d.`, author: "\u041e\u043f\u0435\u0440\u0430\u0442\u043e\u0440 \u0430\u0431\u043e\u043d\u0435\u043d\u0442\u0441\u043a\u043e\u0439 \u0441\u043b\u0443\u0436\u0431\u044b" }
+    { id: `${number}-e1`, date: createdAt, title: "Обращение зарегистрировано", text: `Канал обращения: ${channel.toLowerCase()}. Ответственное подразделение: ${dept.name}. Срок ответа — ${cat.days} раб. дн.`, author: "Оператор абонентской службы" }
   ]
-  if (status !== "new") events.push({ id: `${number}-e2`, date: shift(createdAt, 5), title: "\u041f\u0435\u0440\u0435\u0434\u0430\u043d\u043e \u0432 \u0440\u0430\u0431\u043e\u0442\u0443", text: `\u041e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u0435 \u043d\u0430\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u043e \u0432 \u043f\u043e\u0434\u0440\u0430\u0437\u0434\u0435\u043b\u0435\u043d\u0438\u0435 \u00ab${dept.name}\u00bb \u0434\u043b\u044f \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0438.`, author: "\u041e\u043f\u0435\u0440\u0430\u0442\u043e\u0440 \u0430\u0431\u043e\u043d\u0435\u043d\u0442\u0441\u043a\u043e\u0439 \u0441\u043b\u0443\u0436\u0431\u044b" })
-  if (status === "resolved" || status === "closed") events.push({ id: `${number}-e3`, date: shift(createdAt, 26), title: "\u041f\u043e\u0434\u0433\u043e\u0442\u043e\u0432\u043b\u0435\u043d \u0438\u0442\u043e\u0433\u043e\u0432\u044b\u0439 \u043e\u0442\u0432\u0435\u0442", text: "\u041f\u043e\u0434\u0440\u0430\u0437\u0434\u0435\u043b\u0435\u043d\u0438\u0435 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u043b\u043e \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0443, \u043e\u0442\u0432\u0435\u0442 \u0436\u0438\u0442\u0435\u043b\u044e \u0441\u0444\u043e\u0440\u043c\u0443\u043b\u0438\u0440\u043e\u0432\u0430\u043d \u043f\u0440\u043e\u0441\u0442\u044b\u043c\u0438 \u0441\u043b\u043e\u0432\u0430\u043c\u0438.", author: dept.name })
-  if (status === "closed") events.push({ id: `${number}-e4`, date: shift(createdAt, 30), title: "\u041e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u0435 \u0437\u0430\u043a\u0440\u044b\u0442\u043e", text: "\u041e\u0442\u0432\u0435\u0442 \u043d\u0430\u043f\u0440\u0430\u0432\u043b\u0435\u043d \u0436\u0438\u0442\u0435\u043b\u044e. \u041e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u0435 \u0437\u0430\u043a\u0440\u044b\u0442\u043e.", author: "\u041e\u043f\u0435\u0440\u0430\u0442\u043e\u0440 \u0430\u0431\u043e\u043d\u0435\u043d\u0442\u0441\u043a\u043e\u0439 \u0441\u043b\u0443\u0436\u0431\u044b" })
-  return {
-    id: number,
-    number,
-    createdAt,
-    accountId,
-    category,
-    departmentId: cat.departmentId,
-    status,
-    dueDate: addBusinessDays(new Date(createdAt), cat.days).toISOString(),
-    channel,
-    text,
-    paymentId,
-    resolution,
-    events
-  }
+  if (status !== "new") events.push({ id: `${number}-e2`, date: shift(createdAt, 5), title: "Передано в работу", text: `Обращение направлено в подразделение «${dept.name}» для проверки.`, author: "Оператор абонентской службы" })
+  if (status === "resolved" || status === "closed") events.push({ id: `${number}-e3`, date: shift(createdAt, 26), title: "Подготовлен итоговый ответ", text: "Подразделение завершило проверку, ответ жителю сформулирован простыми словами.", author: dept.name })
+  if (status === "closed") events.push({ id: `${number}-e4`, date: shift(createdAt, 30), title: "Обращение закрыто", text: "Ответ направлен жителю. Обращение закрыто.", author: "Оператор абонентской службы" })
+  return { id: number, number, createdAt, accountId, category, departmentId: cat.departmentId, status, dueDate: addBusinessDays(new Date(createdAt), cat.days).toISOString(), channel, text, paymentId, resolution, events }
 }
 
 const seedAppeals = (): Appeal[] => [
-  makeAppeal(1, "acc-100002", "charges", "2026-12-01T09:20:00", "closed", "\u0422\u0435\u043b\u0435\u0444\u043e\u043d", "\u0412 \u043a\u0432\u0438\u0442\u0430\u043d\u0446\u0438\u0438 \u0437\u0430 \u043d\u043e\u044f\u0431\u0440\u044c \u0432\u0438\u0436\u0443 \u0434\u043e\u043b\u0433 12,50 \u0441. \u042f \u0432\u0441\u0435\u0433\u0434\u0430 \u043f\u043b\u0430\u0442\u0438\u043b \u0432\u043e\u0432\u0440\u0435\u043c\u044f, \u043e\u0442\u043a\u0443\u0434\u0430 \u043e\u043d \u0432\u0437\u044f\u043b\u0441\u044f? \u0418 \u043a\u0430\u043a \u043f\u043e\u043b\u0443\u0447\u0438\u043b\u0430\u0441\u044c \u0438\u0442\u043e\u0433\u043e\u0432\u0430\u044f \u0441\u0443\u043c\u043c\u0430?", "\u041c\u044b \u043f\u0440\u043e\u0432\u0435\u0440\u0438\u043b\u0438 \u0432\u0430\u0448 \u043b\u0438\u0446\u0435\u0432\u043e\u0439 \u0441\u0447\u0451\u0442. 12,50 \u0441. \u2014 \u044d\u0442\u043e \u043e\u0441\u0442\u0430\u0442\u043e\u043a \u0434\u043e\u043b\u0433\u0430 \u0437\u0430 \u043e\u043a\u0442\u044f\u0431\u0440\u044c: \u0432 \u0442\u043e\u043c \u043c\u0435\u0441\u044f\u0446\u0435 \u043e\u043f\u043b\u0430\u0442\u0430 \u043f\u043e\u0441\u0442\u0443\u043f\u0438\u043b\u0430 \u043d\u0435 \u043f\u043e\u043b\u043d\u043e\u0441\u0442\u044c\u044e. \u041d\u0430\u0447\u0438\u0441\u043b\u0435\u043d\u0438\u0435 \u0437\u0430 \u043d\u043e\u044f\u0431\u0440\u044c \u2014 31,50 \u0441. (9 \u043c\u00b3 \u00d7 3,50 \u0441.). \u0418\u0442\u043e\u0433\u043e \u043a \u043e\u043f\u043b\u0430\u0442\u0435 44,00 \u0441. \u041f\u043e\u0441\u043b\u0435 \u043f\u043e\u0433\u0430\u0448\u0435\u043d\u0438\u044f \u0434\u043e\u043b\u0433\u0430 \u0432 \u043a\u0432\u0438\u0442\u0430\u043d\u0446\u0438\u0438 \u043e\u0441\u0442\u0430\u043d\u0435\u0442\u0441\u044f \u0442\u043e\u043b\u044c\u043a\u043e \u0442\u0435\u043a\u0443\u0449\u0435\u0435 \u043d\u0430\u0447\u0438\u0441\u043b\u0435\u043d\u0438\u0435."),
-  makeAppeal(2, "acc-100003", "payment", "2026-12-12T14:05:00", "in_progress", "\u0422\u0435\u043b\u0435\u0444\u043e\u043d", "12 \u0434\u0435\u043a\u0430\u0431\u0440\u044f \u043e\u043f\u043b\u0430\u0442\u0438\u043b\u0430 \u0447\u0435\u0440\u0435\u0437 \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u0431\u0430\u043d\u043a\u0430 23,00 \u0441., \u0434\u0435\u043d\u044c\u0433\u0438 \u0441\u043f\u0438\u0441\u0430\u043b\u0438\u0441\u044c, \u0447\u0435\u043a \u0435\u0441\u0442\u044c. \u041d\u043e \u0432 \u043a\u0432\u0438\u0442\u0430\u043d\u0446\u0438\u0438 \u043f\u043b\u0430\u0442\u0451\u0436 \u043d\u0435 \u043e\u0442\u043e\u0431\u0440\u0430\u0436\u0430\u0435\u0442\u0441\u044f, \u0438 \u0441\u0443\u043c\u043c\u0430 \u043a \u043e\u043f\u043b\u0430\u0442\u0435 \u043d\u0435 \u0443\u043c\u0435\u043d\u044c\u0448\u0438\u043b\u0430\u0441\u044c. \u041f\u0440\u043e\u0448\u0443 \u043f\u0440\u043e\u0432\u0435\u0440\u0438\u0442\u044c.", undefined, "p-100003-2"),
-  makeAppeal(3, "acc-100005", "quality", "2026-12-15T18:40:00", "new", "\u0422\u0435\u043b\u0435\u0444\u043e\u043d", "\u041a\u0430\u0436\u0434\u044b\u0439 \u0432\u0435\u0447\u0435\u0440 \u043f\u043e\u0441\u043b\u0435 18:00 \u043d\u0430\u043f\u043e\u0440 \u0445\u043e\u043b\u043e\u0434\u043d\u043e\u0439 \u0432\u043e\u0434\u044b \u043e\u0447\u0435\u043d\u044c \u0441\u043b\u0430\u0431\u044b\u0439, \u043d\u0430 \u043d\u0430\u0448\u0435\u043c \u043f\u044f\u0442\u043e\u043c \u044d\u0442\u0430\u0436\u0435 \u0432\u043e\u0434\u0430 \u0435\u043b\u0435 \u0442\u0435\u0447\u0451\u0442. \u0423\u0442\u0440\u043e\u043c \u043d\u0430\u043f\u043e\u0440 \u043d\u043e\u0440\u043c\u0430\u043b\u044c\u043d\u044b\u0439. \u041f\u0440\u043e\u0448\u0443 \u0440\u0430\u0437\u043e\u0431\u0440\u0430\u0442\u044c\u0441\u044f."),
-  makeAppeal(4, "acc-100006", "charges", "2026-12-03T11:10:00", "resolved", "\u0421\u0430\u0439\u0442", "\u041f\u0440\u0438\u0448\u043b\u0430 \u043a\u0432\u0438\u0442\u0430\u043d\u0446\u0438\u044f \u043d\u0430 77,00 \u0441., \u0432 \u043f\u0440\u043e\u0448\u043b\u043e\u043c \u043c\u0435\u0441\u044f\u0446\u0435 \u0431\u044b\u043b\u043e \u0437\u0430\u043c\u0435\u0442\u043d\u043e \u043c\u0435\u043d\u044c\u0448\u0435. \u041f\u0440\u043e\u0448\u0443 \u043e\u0431\u044a\u044f\u0441\u043d\u0438\u0442\u044c, \u0438\u0437 \u0447\u0435\u0433\u043e \u0441\u043b\u043e\u0436\u0438\u043b\u0430\u0441\u044c \u0441\u0443\u043c\u043c\u0430.", "\u0421\u0443\u043c\u043c\u0430 \u0441\u043a\u043b\u0430\u0434\u044b\u0432\u0430\u0435\u0442\u0441\u044f \u0442\u0430\u043a: 22 \u043c\u00b3 \u00d7 3,50 \u0441. = 77,00 \u0441. \u0437\u0430 \u043d\u043e\u044f\u0431\u0440\u044c, \u043f\u043b\u044e\u0441 \u043f\u0440\u0435\u0436\u043d\u0438\u0439 \u0434\u043e\u043b\u0433 31,00 \u0441., \u043c\u0438\u043d\u0443\u0441 \u0443\u0447\u0442\u0451\u043d\u043d\u044b\u0439 \u043f\u043b\u0430\u0442\u0451\u0436 50,00 \u0441. \u0418\u0442\u043e\u0433\u043e \u043a \u043e\u043f\u043b\u0430\u0442\u0435 58,00 \u0441. \u041e\u0431\u044a\u0451\u043c \u0432\u044b\u0440\u043e\u0441 \u0438\u0437-\u0437\u0430 \u0431\u043e\u043b\u044c\u0448\u0435\u0433\u043e \u0440\u0430\u0441\u0445\u043e\u0434\u0430 \u0432\u043e\u0434\u044b \u0432 \u043d\u043e\u044f\u0431\u0440\u0435 \u2014 \u043f\u043e\u043a\u0430\u0437\u0430\u043d\u0438\u044f \u0441\u0447\u0451\u0442\u0447\u0438\u043a\u0430 \u043f\u0435\u0440\u0435\u0434\u0430\u043d\u044b \u043a\u043e\u0440\u0440\u0435\u043a\u0442\u043d\u043e."),
-  makeAppeal(5, "acc-100001", "meter", "2026-12-02T10:00:00", "closed", "\u041b\u0438\u0447\u043d\u044b\u0439 \u043f\u0440\u0438\u0451\u043c", "\u041f\u0440\u043e\u0448\u0443 \u043f\u0440\u043e\u0432\u0435\u0440\u0438\u0442\u044c \u043f\u043e\u043a\u0430\u0437\u0430\u043d\u0438\u044f \u0441\u0447\u0451\u0442\u0447\u0438\u043a\u0430 \u0437\u0430 \u043d\u043e\u044f\u0431\u0440\u044c. \u041e\u0431\u044a\u0451\u043c 14 \u043c\u00b3 \u043a\u0430\u0436\u0435\u0442\u0441\u044f \u0437\u0430\u0432\u044b\u0448\u0435\u043d\u043d\u044b\u043c, \u043e\u0431\u044b\u0447\u043d\u043e \u0443 \u043d\u0430\u0441 \u043e\u043a\u043e\u043b\u043e 10. \u0421\u0447\u0451\u0442\u0447\u0438\u043a \u0421\u0412-15 \u2116 045123.", "\u041c\u044b \u0441\u0432\u0435\u0440\u0438\u043b\u0438 \u043f\u043e\u043a\u0430\u0437\u0430\u043d\u0438\u044f \u0441\u0447\u0451\u0442\u0447\u0438\u043a\u0430: \u043f\u043e\u043a\u0430\u0437\u0430\u043d\u0438\u044f 1456 \u2192 1470 \u043c\u00b3, \u0440\u0430\u0437\u043d\u0438\u0446\u0430 14 \u043c\u00b3 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0430. \u041d\u0430\u0447\u0438\u0441\u043b\u0435\u043d\u0438\u0435 49,00 \u0441. (14 \u043c\u00b3 \u00d7 3,50 \u0441.) \u0440\u0430\u0441\u0441\u0447\u0438\u0442\u0430\u043d\u043e \u0432\u0435\u0440\u043d\u043e. \u0412\u0430\u0448 \u043f\u043b\u0430\u0442\u0451\u0436 \u043e\u0442 5 \u0434\u0435\u043a\u0430\u0431\u0440\u044f \u0443\u0447\u0442\u0451\u043d \u043f\u043e\u043b\u043d\u043e\u0441\u0442\u044c\u044e, \u0437\u0430\u0434\u043e\u043b\u0436\u0435\u043d\u043d\u043e\u0441\u0442\u0438 \u043d\u0435\u0442."),
-  makeAppeal(6, "acc-100007", "payment", "2026-12-13T16:30:00", "in_progress", "\u0422\u0435\u043b\u0435\u0444\u043e\u043d", "13 \u0434\u0435\u043a\u0430\u0431\u0440\u044f \u043f\u0435\u0440\u0435\u0432\u0435\u043b\u0430 28,00 \u0441. \u0447\u0435\u0440\u0435\u0437 \u0442\u0435\u0440\u043c\u0438\u043d\u0430\u043b, \u0447\u0435\u043a \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u043b\u0441\u044f. \u0412 \u043b\u0438\u0447\u043d\u043e\u043c \u0441\u0447\u0451\u0442\u0435 \u043f\u043b\u0430\u0442\u0451\u0436 \u043d\u0435 \u043f\u043e\u044f\u0432\u0438\u043b\u0441\u044f. \u041f\u0440\u043e\u0448\u0443 \u043d\u0430\u0439\u0442\u0438 \u043f\u043b\u0430\u0442\u0451\u0436.", undefined, "p-100007-1"),
-  makeAppeal(7, "acc-100008", "charges", "2026-12-04T09:45:00", "closed", "\u0421\u0430\u0439\u0442", "\u041e\u043f\u043b\u0430\u0442\u0438\u043b \u043d\u043e\u044f\u0431\u0440\u044c \u0434\u0432\u0443\u043c\u044f \u0447\u0430\u0441\u0442\u044f\u043c\u0438: 20,00 \u0441. \u0438 18,50 \u0441. \u0425\u043e\u0447\u0443 \u0443\u0431\u0435\u0434\u0438\u0442\u044c\u0441\u044f, \u0447\u0442\u043e \u043e\u0431\u0430 \u043f\u043b\u0430\u0442\u0435\u0436\u0430 \u0443\u0447\u0442\u0435\u043d\u044b \u0438 \u0437\u0430\u0434\u043e\u043b\u0436\u0435\u043d\u043d\u043e\u0441\u0442\u0438 \u043d\u0435\u0442.", "\u041e\u0431\u0430 \u043f\u043b\u0430\u0442\u0435\u0436\u0430 \u0443\u0447\u0442\u0435\u043d\u044b: 20,00 \u0441. \u043e\u0442 3 \u0434\u0435\u043a\u0430\u0431\u0440\u044f \u0438 18,50 \u0441. \u043e\u0442 14 \u0434\u0435\u043a\u0430\u0431\u0440\u044f. \u041d\u0430\u0447\u0438\u0441\u043b\u0435\u043d\u0438\u0435 \u0437\u0430 \u043d\u043e\u044f\u0431\u0440\u044c \u2014 38,50 \u0441. (11 \u043c\u00b3 \u00d7 3,50 \u0441.). \u0418\u0442\u043e\u0433\u043e \u043a \u043e\u043f\u043b\u0430\u0442\u0435 \u2014 0,00 \u0441., \u0437\u0430\u0434\u043e\u043b\u0436\u0435\u043d\u043d\u043e\u0441\u0442\u0438 \u043d\u0435\u0442."),
-  makeAppeal(8, "acc-100004", "charges", "2026-12-07T13:25:00", "resolved", "\u041b\u0438\u0447\u043d\u044b\u0439 \u043f\u0440\u0438\u0451\u043c", "\u041d\u0435 \u043f\u043e\u043d\u044f\u043b \u0441\u0442\u0440\u043e\u043a\u0443 \u00ab\u043f\u0440\u0435\u0436\u043d\u0438\u0439 \u043e\u0441\u0442\u0430\u0442\u043e\u043a \u22128,40 \u0441.\u00bb \u0432 \u043a\u0432\u0438\u0442\u0430\u043d\u0446\u0438\u0438. \u042d\u0442\u043e \u043e\u0448\u0438\u0431\u043a\u0430 \u0438\u043b\u0438 \u043c\u043d\u0435 \u0434\u043e\u043b\u0436\u043d\u044b?", "\u0421\u0442\u0440\u043e\u043a\u0430 \u00ab\u043f\u0440\u0435\u0436\u043d\u0438\u0439 \u043e\u0441\u0442\u0430\u0442\u043e\u043a \u22128,40 \u0441.\u00bb \u2014 \u044d\u0442\u043e \u0432\u0430\u0448\u0430 \u043f\u0435\u0440\u0435\u043f\u043b\u0430\u0442\u0430 \u0437\u0430 \u043f\u0440\u043e\u0448\u043b\u044b\u0439 \u043f\u0435\u0440\u0438\u043e\u0434. \u041e\u043d\u0430 \u0443\u043c\u0435\u043d\u044c\u0448\u0430\u0435\u0442 \u0441\u0443\u043c\u043c\u0443: 17,50 \u0441. \u0437\u0430 \u043d\u043e\u044f\u0431\u0440\u044c \u043c\u0438\u043d\u0443\u0441 8,40 \u0441. \u043f\u0435\u0440\u0435\u043f\u043b\u0430\u0442\u044b = 9,10 \u0441. \u043a \u043e\u043f\u043b\u0430\u0442\u0435."),
-  makeAppeal(9, "acc-100002", "emergency", "2026-12-08T08:05:00", "closed", "\u0422\u0435\u043b\u0435\u0444\u043e\u043d", "\u0423\u0442\u0440\u043e\u043c 8 \u0434\u0435\u043a\u0430\u0431\u0440\u044f \u0432\u043e \u0434\u0432\u043e\u0440\u0435 \u043f\u0440\u043e\u0440\u0432\u0430\u043b\u043e \u0442\u0440\u0443\u0431\u0443, \u0432\u043e\u0434\u0430 \u043b\u044c\u0451\u0442\u0441\u044f \u043d\u0430 \u0434\u043e\u0440\u043e\u0433\u0443. \u041f\u0440\u043e\u0448\u0443 \u0441\u0440\u043e\u0447\u043d\u043e \u043d\u0430\u043f\u0440\u0430\u0432\u0438\u0442\u044c \u0431\u0440\u0438\u0433\u0430\u0434\u0443.", "\u0410\u0432\u0430\u0440\u0438\u0439\u043d\u0430\u044f \u0431\u0440\u0438\u0433\u0430\u0434\u0430 \u0432\u044b\u0435\u0445\u0430\u043b\u0430 \u0432 \u0442\u0435\u0447\u0435\u043d\u0438\u0435 40 \u043c\u0438\u043d\u0443\u0442. \u041f\u0440\u043e\u0440\u044b\u0432 \u0443\u0441\u0442\u0440\u0430\u043d\u0451\u043d 8 \u0434\u0435\u043a\u0430\u0431\u0440\u044f \u0432 11:20, \u043f\u043e\u0434\u0430\u0447\u0430 \u0432\u043e\u0434\u044b \u0432\u043e\u0441\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u0430. \u041f\u0440\u0438\u043d\u043e\u0441\u0438\u043c \u0438\u0437\u0432\u0438\u043d\u0435\u043d\u0438\u044f \u0437\u0430 \u043d\u0435\u0443\u0434\u043e\u0431\u0441\u0442\u0432\u0430."),
-  makeAppeal(10, "acc-100006", "connection", "2026-12-09T15:50:00", "in_progress", "\u0421\u0430\u0439\u0442", "\u041f\u043e\u0441\u0442\u0440\u043e\u0438\u043b \u043f\u0440\u0438\u0441\u0442\u0440\u043e\u0439\u043a\u0443 \u043a \u0434\u043e\u043c\u0443, \u0445\u043e\u0447\u0443 \u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0438\u0442\u044c \u043e\u0442\u0434\u0435\u043b\u044c\u043d\u0443\u044e \u0442\u043e\u0447\u043a\u0443 \u0432\u043e\u0434\u043e\u0441\u043d\u0430\u0431\u0436\u0435\u043d\u0438\u044f. \u041a\u0430\u043a\u0438\u0435 \u0434\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u044b \u043d\u0443\u0436\u043d\u044b \u0438 \u043a\u0430\u043a \u043f\u043e\u043b\u0443\u0447\u0438\u0442\u044c \u0442\u0435\u0445\u0443\u0441\u043b\u043e\u0432\u0438\u044f?"),
-  makeAppeal(11, "acc-100005", "legal", "2026-12-08T10:30:00", "new", "\u041f\u0438\u0441\u044c\u043c\u0435\u043d\u043d\u043e", "\u041d\u0435 \u043c\u043e\u0433\u0443 \u043e\u043f\u043b\u0430\u0442\u0438\u0442\u044c \u0437\u0430\u0434\u043e\u043b\u0436\u0435\u043d\u043d\u043e\u0441\u0442\u044c \u043e\u0434\u043d\u043e\u0439 \u0441\u0443\u043c\u043c\u043e\u0439. \u041f\u0440\u043e\u0448\u0443 \u043f\u0440\u0435\u0434\u043e\u0441\u0442\u0430\u0432\u0438\u0442\u044c \u0433\u0440\u0430\u0444\u0438\u043a \u0440\u0430\u0441\u0441\u0440\u043e\u0447\u043a\u0438 \u043d\u0430 3 \u043c\u0435\u0441\u044f\u0446\u0430."),
-  makeAppeal(12, "acc-100008", "quality", "2026-12-14T19:15:00", "in_progress", "\u0422\u0435\u043b\u0435\u0444\u043e\u043d", "\u0412 \u0432\u043e\u0441\u043a\u0440\u0435\u0441\u0435\u043d\u044c\u0435 \u0432\u0435\u0447\u0435\u0440\u043e\u043c \u043d\u0430\u043f\u043e\u0440 \u0431\u044b\u043b \u0441\u043b\u0430\u0431\u0435\u0435 \u043e\u0431\u044b\u0447\u043d\u043e\u0433\u043e \u043f\u0440\u0438\u043c\u0435\u0440\u043d\u043e \u043d\u0430 \u0441\u043e\u0440\u043e\u043a \u043c\u0438\u043d\u0443\u0442. \u041f\u0440\u043e\u0448\u0443 \u043f\u0440\u043e\u0432\u0435\u0440\u0438\u0442\u044c, \u043d\u0435 \u0431\u044b\u043b\u043e \u043b\u0438 \u0430\u0432\u0430\u0440\u0438\u0438 \u043d\u0430 \u0441\u0435\u0442\u0438.")
+  makeAppeal(1, "acc-100002", "charges", "2026-12-01T09:20:00", "closed", "Телефон", "В квитанции за ноябрь вижу долг 12,50 смн. Я всегда платил вовремя, откуда он взялся? И как получилась итоговая сумма?", "Мы проверили ваш лицевой счёт. 12,50 смн — это остаток долга за октябрь: в том месяце оплата поступила не полностью. Начисление за ноябрь — 9,00 смн (9 м³ × 1,00 смн). Итого к оплате 21,50 смн. После погашения долга в квитанции останется только текущее начисление."),
+  makeAppeal(2, "acc-100003", "payment", "2026-12-12T14:05:00", "in_progress", "Телефон", "12 декабря оплатила через приложение банка 18,00 смн, деньги списались, чек есть. Но в квитанции платёж не отображается, и сумма к оплате не уменьшилась. Прошу проверить.", undefined, "p-100003-2"),
+  makeAppeal(3, "acc-100005", "quality", "2026-12-15T18:40:00", "new", "Телефон", "Каждый вечер после 18:00 напор холодной воды очень слабый, на нашем пятом этаже вода еле течёт. Утром напор нормальный. Прошу разобраться."),
+  makeAppeal(4, "acc-100006", "charges", "2026-12-03T11:10:00", "resolved", "Сайт", "Пришла квитанция на 22,00 смн, в прошлом месяце было заметно меньше. Прошу объяснить, из чего сложилась сумма.", "Сумма складывается так: 22 м³ × 1,00 смн = 22,00 смн за ноябрь, плюс прежний долг 31,00 смн, минус учтённый платёж 50,00 смн. Итого к оплате 3,00 смн. Объём вырос из-за большего расхода воды в ноябре — показания счётчика переданы корректно."),
+  makeAppeal(5, "acc-100001", "meter", "2026-12-02T10:00:00", "closed", "Личный приём", "Прошу проверить показания счётчика за ноябрь. Объём 14 м³ кажется завышенным, обычно у нас около 10. Счётчик СВ-15 № 045123.", "Мы сверили показания счётчика: показания 1456 → 1470 м³, разница 14 м³ подтверждена. Начисление 14,00 смн (14 м³ × 1,00 смн) рассчитано верно. Ваш платёж от 5 декабря учтён полностью, задолженности нет."),
+  makeAppeal(6, "acc-100007", "payment", "2026-12-13T16:30:00", "in_progress", "Телефон", "13 декабря перевела 8,00 смн через терминал, чек сохранился. В лицевом счёте платёж не появился. Прошу найти платёж.", undefined, "p-100007-1"),
+  makeAppeal(7, "acc-100008", "charges", "2026-12-04T09:45:00", "closed", "Сайт", "Оплатил ноябрь двумя частями: 6,00 смн и 5,00 смн. Хочу убедиться, что оба платежа учтены и задолженности нет.", "Оба платежа учтены: 6,00 смн от 3 декабря и 5,00 смн от 14 декабря. Начисление за ноябрь — 11,00 смн (11 м³ × 1,00 смн). Итого к оплате — 0,00 смн, задолженности нет."),
+  makeAppeal(8, "acc-100004", "charges", "2026-12-07T13:25:00", "resolved", "Личный приём", "Не понял строку «прежний остаток −8,40 смн» в квитанции. Это ошибка или мне должны?", "Строка «прежний остаток −8,40 смн» — это ваша переплата за прошлый период. Она уменьшает сумму: 5,00 смн за ноябрь минус 8,40 смн переплаты = 3,40 смн переплаты."),
+  makeAppeal(9, "acc-100002", "emergency", "2026-12-08T08:05:00", "closed", "Телефон", "Утром 8 декабря во дворе прорвало трубу, вода льётся на дорогу. Прошу срочно направить бригаду.", "Аварийная бригада выехала в течение 40 минут. Прорыв устранён 8 декабря в 11:20, подача воды восстановлена. Приносим извинения за неудобства."),
+  makeAppeal(10, "acc-100006", "connection", "2026-12-09T15:50:00", "in_progress", "Сайт", "Построил пристройку к дому, хочу подключить отдельную точку водоснабжения. Какие документы нужны и как получить техусловия?"),
+  makeAppeal(11, "acc-100005", "legal", "2026-12-08T10:30:00", "new", "Письменно", "Не могу оплатить задолженность одной суммой. Прошу предоставить график рассрочки на 3 месяца."),
+  makeAppeal(12, "acc-100008", "quality", "2026-12-14T19:15:00", "in_progress", "Телефон", "В воскресенье вечером напор был слабее обычного примерно на сорок минут. Прошу проверить, не было ли аварии на сети.")
 ]
 
 export const buildSeed = (): Db => ({
@@ -3849,11 +4046,12 @@ export const buildSeed = (): Db => ({
   chats: []
 })
 export const DEPARTMENTS = DEPARTMENTS_SEED
---- FILE: src\services\store.ts ---
+===== END FILE =====
+===== FILE: src\services\store.ts =====
 import type { Db } from "./types"
 import { buildSeed } from "./seed"
 
-const STORAGE_KEY = "vodokanal-abonent-db-v2"
+const STORAGE_KEY = "vodokanal-abonent-db-v3"
 
 export const saveDb = (db: Db) => {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(db))
@@ -3879,7 +4077,8 @@ export const resetDb = (): Db => {
   saveDb(fresh)
   return fresh
 }
---- FILE: src\services\types.ts ---
+===== END FILE =====
+===== FILE: src\services\types.ts =====
 export type PaymentStatus = "pending" | "confirmed" | "rejected"
 export type AppealStatus = "new" | "in_progress" | "resolved" | "closed"
 export type CategoryId = "charges" | "payment" | "quality" | "other" | "meter" | "emergency" | "legal" | "connection"
@@ -3899,3 +4098,9 @@ export interface ChatMessage { id: string; appealId: string; author: "resident" 
 export interface ResidentUser { id: string; name: string; login: string; password: string; accountId?: string; accountNumber?: string }
 export interface Session { role: Role; login?: string; departmentId?: string; accountId?: string; accountNumber?: string; name: string }
 export interface Db { accounts: Account[]; appeals: Appeal[]; seq: number; departments: Department[]; chats: ChatMessage[]; residents?: ResidentUser[] }
+===== END FILE =====
+PUBLIC: public\logo.png | 44325 bytes
+PUBLIC: public\logo.svg | 214 bytes
+===== FILE: ..\vercel.json =====
+{"rewrites":[{"source":"/(.*)","destination":"/index.html"}]}
+===== END FILE =====

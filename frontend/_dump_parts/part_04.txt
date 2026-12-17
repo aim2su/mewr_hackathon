@@ -1,746 +1,727 @@
-7"} {t("acc.meter", { meter: account.meter })}</p></header>
-      <section className="rounded-2xl bg-gradient-to-br from-brand-600 to-cyan-500 p-5 text-white shadow-lg">
-        <p className="text-sm font-semibold text-white/80">{t("acc.calcTitle", { period: t("period.nov2026") })}</p>
-        <p className="mt-2 text-3xl font-extrabold sm:text-4xl">{money(Math.max(c.due, 0))}</p>
-        <p className="mt-1 text-sm text-white/85">{c.due > 0 ? t("accounts.col.due") : c.due < 0 ? `${t("acc.row.overpay")}: ${money(-c.due)}` : t("my.dueZero")}</p>
-        {c.pendingTotal > 0 && <p className="mt-3 rounded-xl bg-white/15 px-3 py-2 text-xs leading-relaxed">{t("acc.pendingNote", { sum: money(c.pendingTotal), rest: money(Math.max(c.dueAfterPending, 0)) })}</p>}
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Link to="/my/new" className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-bold text-brand-700 transition hover:bg-brand-50"><FiPlusCircle className="h-4 w-4" />{t("nav.new")}</Link>
-          <Link to={`/print/account/${account.id}`} className="inline-flex items-center gap-2 rounded-xl border border-white/40 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10"><FiPrinter className="h-4 w-4" />{t("print.calcBtn")}</Link>
-        </div>
-      </section>
-      <Card title={t("acc.calcTitle", { period: t("period.nov2026") })}>
-        <dl className="space-y-2.5 text-sm">
-          <div className="flex items-center justify-between gap-3"><dt className="text-slate-500">{t("acc.row.volume")}</dt><dd className="font-semibold">{num(c.volume)} {"\u043c\u00b3"}</dd></div>
-          <div className="flex items-center justify-between gap-3"><dt className="text-slate-500">{t("acc.row.tariff")}</dt><dd className="font-semibold">{money(c.tariff)} {t("common.perM3")}</dd></div>
-          <div className="flex items-center justify-between gap-3"><dt className="text-slate-500">{t("acc.row.accrual")}</dt><dd className="font-semibold">{money(c.accrual)}</dd></div>
-          <div className="flex items-center justify-between gap-3"><dt className="text-slate-500">{t("acc.row.balance")}</dt><dd className={`font-semibold ${c.previousBalance > 0 ? "text-rose-600" : c.previousBalance < 0 ? "text-emerald-600" : "text-slate-400"}`}>{money(c.previousBalance)}</dd></div>
-          <div className="flex items-center justify-between gap-3"><dt className="text-slate-500">{t("acc.row.paid")}</dt><dd className="font-semibold text-emerald-600">{"\u2212"} {money(c.confirmedTotal)}</dd></div>
-          <div className="flex items-center justify-between gap-3 border-t border-slate-200 pt-3"><dt className="font-bold">{c.due < 0 ? t("acc.row.overpay") : t("acc.row.total")}</dt><dd className={`text-lg font-extrabold ${c.due > 0 ? "text-brand-700" : "text-emerald-600"}`}>{money(Math.abs(c.due))}</dd></div>
-        </dl>
-      </Card>
-      <Card title={t("acc.explainTitle")} action={<CopyBtn text={c.explanation.join(" ")} />}><ol className="space-y-2.5 text-sm leading-relaxed text-slate-600">{c.explanation.map((line, i) => <li key={i} className="flex gap-3"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">{i + 1}</span>{line}</li>)}</ol></Card>
-      <section className="rounded-2xl border border-amber-200 bg-amber-50 p-4"><p className="flex items-start gap-2 text-sm text-amber-800"><FiCreditCard className="mt-0.5 h-4 w-4 shrink-0" />{t("my.payHint")}</p><Link to="/my/new?category=payment" className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-amber-800 underline-offset-2 hover:underline">{t("acc.reportPayment")}<FiArrowRight className="h-4 w-4" /></Link></section>
-      <Card title={t("acc.paymentsTitle")}>{account.payments.length === 0 ? <p className="py-4 text-center text-sm text-slate-400">{t("acc.noPayments")}</p> : <ul className="divide-y divide-slate-100">{account.payments.map((p) => (<li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3 text-sm"><span className="font-bold text-slate-900">{money(p.amount)}</span><span className="text-slate-400">{shortDate(p.date)}</span><span className="min-w-0 flex-1 truncate text-slate-500">{methodText(t, p.method)}</span><PaymentBadge status={p.status} /></li>))}</ul>}</Card>
-      <Card title={t("my.appeals")} action={<Link to="/my/appeals" className="text-sm font-semibold text-brand-700 hover:underline">{t("common.allAppeals")}</Link>}>{appeals.length === 0 ? <p className="py-4 text-center text-sm text-slate-400">{t("acc.noAppeals")}</p> : <ul className="divide-y divide-slate-100">{appeals.slice(0, 3).map((a) => (<li key={a.id}><Link to={`/my/appeals/${a.number}`} className="flex flex-wrap items-center gap-2 py-3 transition hover:bg-slate-50"><span className="font-bold text-brand-700">{"\u2116"} {a.number}</span><CategoryBadge id={a.category} /><span className="text-xs text-slate-400">{shortDate(a.createdAt)}</span><span className="ml-auto"><StatusBadge status={a.status} /></span></Link></li>))}</ul>}</Card>
-      <p className="text-center text-xs text-slate-400">{t("my.demoNote")}</p>
+ text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-400">
+                  <th className="pb-3 pr-4 font-semibold">{t("accounts.col.number")}</th>
+                  <th className="pb-3 pr-4 font-semibold">{t("accounts.col.resident")}</th>
+                  <th className="pb-3 pr-4 font-semibold">{t("accounts.col.volume")}</th>
+                  <th className="pb-3 pr-4 font-semibold">{t("accounts.col.accrual")}</th>
+                  <th className="pb-3 pr-4 font-semibold">{t("accounts.col.balance")}</th>
+                  <th className="pb-3 pr-4 font-semibold">{t("accounts.col.paid")}</th>
+                  <th className="pb-3 font-semibold">{t("accounts.col.due")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {data.map((account) => {
+                  const calc = calculate(account)
+                  return (
+                    <tr key={account.id} className="transition hover:bg-slate-50">
+                      <td className="py-3 pr-4"><Link to={`/accounts/${account.id}`} className="font-bold text-brand-700 hover:underline">{account.number}</Link></td>
+                      <td className="py-3 pr-4"><p className="font-semibold text-slate-800">{account.resident}</p><p className="text-xs text-slate-400">{account.address}</p></td>
+                      <td className="py-3 pr-4">{num(calc.volume)}</td>
+                      <td className="py-3 pr-4">{money(calc.accrual)}</td>
+                      <td className={`py-3 pr-4 ${calc.previousBalance > 0 ? "text-rose-600" : calc.previousBalance < 0 ? "text-emerald-600" : "text-slate-400"}`}>{money(calc.previousBalance)}</td>
+                      <td className="py-3 pr-4">
+                        <p>{money(calc.confirmedTotal)}</p>
+                        {calc.pendingTotal > 0 && <p className="text-xs font-semibold text-amber-600">{t("accounts.pendingPlus", { sum: money(calc.pendingTotal) })}</p>}
+                      </td>
+                      <td className={`py-3 font-bold ${calc.due > 0 ? "text-slate-900" : "text-emerald-600"}`}>{money(Math.max(calc.due, 0))}</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
     </div>
   )
 }
---- FILE: src\pages\MyNew.tsx ---
+===== END FILE =====
+===== FILE: src\pages\AccountsNew.tsx =====
 import { useState } from "react"
 import type { FormEvent } from "react"
-import { useNavigate, useSearchParams } from "react-router-dom"
-import { FiInfo, FiSend } from "react-icons/fi"
+import { useNavigate } from "react-router-dom"
+import { FiArrowLeft, FiSend } from "react-icons/fi"
+import { useI18n } from "../i18n"
 import { api } from "../services/api"
 import { usePageTitle } from "../lib/hooks"
-import { useI18n } from "../i18n"
 import { Btn, Card, ErrorBox, Field, Spinner, inputCls } from "../components/ui"
-import { addBusinessDays, shortDate } from "../lib/format"
-import { CATEGORIES, categoryById, detectCategory } from "../services/seed"
-import type { Attachment, CategoryId } from "../services/types"
-import { PhotoUpload } from "../components/PhotoUpload"
 
-const METHODS = [
-  { value: "Приложение банка", key: "pm.app" },
-  { value: "Отделение банка", key: "pm.bank" },
-  { value: "Платёжный терминал", key: "pm.terminal" },
-  { value: "Банковский перевод", key: "pm.transfer" }
-]
-
-export const MyNew = () => {
+export const AccountsNew = () => {
   const { t } = useI18n()
-  usePageTitle(t("nav.new"))
+  usePageTitle(t("accnew.title"))
   const navigate = useNavigate()
-  const [params] = useSearchParams()
-  const preCategory = params.get("category")
-  const validPre = CATEGORIES.some((c) => c.id === preCategory) ? (preCategory as CategoryId) : null
-  const [category, setCategory] = useState<CategoryId>(validPre ?? "charges")
-  const [manualCategory, setManualCategory] = useState(validPre !== null)
-  const [text, setText] = useState("")
-  const [amount, setAmount] = useState("")
-  const [payDate, setPayDate] = useState(() => new Date().toISOString().slice(0, 10))
-  const [method, setMethod] = useState(METHODS[0].value)
+  const [number, setNumber] = useState("")
+  const [resident, setResident] = useState("")
+  const [address, setAddress] = useState(t("accnew.addressPrefix"))
+  const [persons, setPersons] = useState("3")
+  const [meter, setMeter] = useState("")
+  const [volume, setVolume] = useState("0")
+  const [previousBalance, setPreviousBalance] = useState("0")
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
-  const [attachments, setAttachments] = useState<Attachment[]>([])
-  const cat = categoryById(category)
-  const deadline = addBusinessDays(new Date(), cat.days)
-  const onText = (value: string) => {
-    setText(value)
-    if (!manualCategory && value.trim().length >= 5) setCategory(detectCategory(value))
-  }
+
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setFormError(null)
-    if (text.trim().length < 10) { setFormError(t("new.err.text")); return }
-    const parsed = parseFloat(amount.replace(",", "."))
-    if (category === "payment" && (!amount || Number.isNaN(parsed) || parsed <= 0)) { setFormError(t("new.err.amount")); return }
+    const digits = number.replace(/\D/g, "")
+    if (digits.length < 4) { setFormError(t("accnew.err.number")); return }
+    if (resident.trim().length < 3) { setFormError(t("accnew.err.resident")); return }
+    if (address.trim().length < 5) { setFormError(t("accnew.err.address")); return }
     setSaving(true)
     try {
-      const created = await api.resident.create({
-        category,
-        text,
-        paymentAmount: category === "payment" ? parsed : undefined,
-        paymentDate: category === "payment" ? payDate : undefined,
-        paymentMethod: category === "payment" ? method : undefined,
-        attachments
+      const vol = parseFloat(volume.replace(",", ".")) || 0
+      const bal = parseFloat(previousBalance.replace(",", ".")) || 0
+      await api.accounts.create({
+        number: digits,
+        resident,
+        address,
+        persons: parseInt(persons, 10) || 1,
+        meter: meter.trim() || "",
+        volume: vol,
+        meterPrev: 0,
+        meterCurr: vol,
+        previousBalance: bal
       })
-      navigate(`/my/appeals/${created.number}`)
+      navigate("/accounts")
     } catch (err) {
       setFormError(err instanceof Error ? err.message : t("new.err.create"))
       setSaving(false)
     }
   }
+
   return (
-    <div className="space-y-5">
-      <header>
-        <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">{t("nav.new")}</h1>
-        <p className="mt-1 text-sm text-slate-500">{t("my.newSubtitle")}</p>
-      </header>
-      <form onSubmit={submit} className="space-y-5">
-        <Card title={t("new.appealCard")}>
-          <div className="space-y-4">
-            <Field label={t("my.textLabel")}>
-              <textarea value={text} onChange={(e) => onText(e.target.value)} rows={5} className={inputCls} placeholder={t("new.textPlaceholder")} />
-            </Field>
-            <Field label={t("appeals.col.category")}>
-              <select value={category} onChange={(e) => { setCategory(e.target.value as CategoryId); setManualCategory(true) }} className={inputCls}>
-                {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{t(`cat.${c.id}`)}</option>)}
-              </select>
-            </Field>
-            <p className="flex items-start gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-800"><FiInfo className="mt-0.5 h-4 w-4 shrink-0" />{t("new.routeInfo", { dept: t(`dept.${cat.departmentId}`), days: cat.days, date: shortDate(deadline.toISOString()) })}</p>
+    <div>
+      <button type="button" onClick={() => navigate(-1)} className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-brand-700">
+        <FiArrowLeft className="h-4 w-4" />{t("common.backAccounts")}
+      </button>
+      <h1 className="text-2xl font-extrabold text-slate-900">{t("accnew.title")}</h1>
+      <p className="mt-1 text-sm text-slate-500">{t("accnew.subtitle")}</p>
+      <form onSubmit={submit} className="mt-6 max-w-3xl space-y-6">
+        <Card title={t("accnew.title")}>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field label={t("login.number")}><input value={number} onChange={(e) => setNumber(e.target.value)} className={inputCls} inputMode="numeric" placeholder="100009" /></Field>
+            <Field label={t("accnew.resident")}><input value={resident} onChange={(e) => setResident(e.target.value)} className={inputCls} placeholder={t("accnew.residentPlaceholder")} /></Field>
+            <Field label={t("print.address")}><input value={address} onChange={(e) => setAddress(e.target.value)} className={inputCls} placeholder={t("accnew.addressPlaceholder")} /></Field>
+            <Field label={t("accnew.persons")}><input value={persons} onChange={(e) => setPersons(e.target.value)} className={inputCls} inputMode="numeric" /></Field>
+            <Field label={t("accnew.meter")}><input value={meter} onChange={(e) => setMeter(e.target.value)} className={inputCls} placeholder={t("accnew.meterPlaceholder")} /></Field>
+            <Field label={t("accnew.volume")}><input value={volume} onChange={(e) => setVolume(e.target.value)} className={inputCls} inputMode="decimal" /></Field>
+            <Field label={t("accnew.balance")}><input value={previousBalance} onChange={(e) => setPreviousBalance(e.target.value)} className={inputCls} inputMode="decimal" /></Field>
           </div>
         </Card>
-        {category === "payment" && (
-          <Card title={t("new.paymentCard")}>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <Field label={t("new.amountLabel")}><input value={amount} onChange={(e) => setAmount(e.target.value)} className={inputCls} inputMode="decimal" placeholder="23,00" /></Field>
-              <Field label={t("new.dateLabel")}><input type="date" value={payDate} onChange={(e) => setPayDate(e.target.value)} className={inputCls} /></Field>
-              <Field label={t("new.methodLabel")}><select value={method} onChange={(e) => setMethod(e.target.value)} className={inputCls}>{METHODS.map((m) => <option key={m.value} value={m.value}>{t(m.key)}</option>)}</select></Field>
-            </div>
-            <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">{t("new.paymentNote")}</p>
-          </Card>
-        )}
-        <Card title={t("att.title")}>
-          <PhotoUpload value={attachments} onChange={setAttachments} />
-        </Card>
         {formError && <ErrorBox message={formError} />}
-        <div className="flex flex-wrap items-center gap-3">
-          <Btn type="submit" disabled={saving}>{saving ? <Spinner className="h-4 w-4" /> : <FiSend className="h-4 w-4" />}{t("my.submit")}</Btn>
+        <div className="flex flex-wrap gap-3">
+          <Btn type="submit" disabled={saving}>{saving ? <Spinner className="h-4 w-4" /> : <FiSend className="h-4 w-4" />}{t("accnew.submit")}</Btn>
           <Btn variant="secondary" onClick={() => navigate(-1)}>{t("common.cancel")}</Btn>
         </div>
       </form>
     </div>
   )
 }
---- FILE: src\pages\NewAppeal.tsx ---
-import { useEffect, useState } from "react"
+===== END FILE =====
+===== FILE: src\pages\Admin.tsx =====
+import { useState } from "react"
 import type { FormEvent } from "react"
-import { useNavigate, useSearchParams } from "react-router-dom"
-import { FiInfo, FiSearch, FiSend, FiX } from "react-icons/fi"
+import { FiClock, FiPhone, FiPlusCircle, FiTrash2 } from "react-icons/fi"
 import { api } from "../services/api"
 import { useAsync, usePageTitle } from "../lib/hooks"
 import { useI18n } from "../i18n"
-import { Btn, Card, ErrorBox, Field, Loader, PageHeader, Spinner, inputCls } from "../components/ui"
-import { addBusinessDays, shortDate } from "../lib/format"
-import { CATEGORIES, categoryById, detectCategory } from "../services/seed"
-import type { Account, Attachment, CategoryId } from "../services/types"
-import { PhotoUpload } from "../components/PhotoUpload"
+import { Btn, Card, ErrorBox, Field, Loader, PageHeader, inputCls } from "../components/ui"
 
-const CHANNELS = [
-  { value: "\u0422\u0435\u043b\u0435\u0444\u043e\u043d", key: "channel.phone" },
-  { value: "\u041b\u0438\u0447\u043d\u044b\u0439 \u043f\u0440\u0438\u0451\u043c", key: "channel.visit" },
-  { value: "\u0421\u0430\u0439\u0442", key: "channel.site" },
-  { value: "\u041f\u0438\u0441\u044c\u043c\u043e", key: "channel.letter" }
-]
-const METHODS = [
-  { value: "\u041f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u0431\u0430\u043d\u043a\u0430", key: "pm.app" },
-  { value: "\u041e\u0442\u0434\u0435\u043b\u0435\u043d\u0438\u0435 \u0431\u0430\u043d\u043a\u0430", key: "pm.bank" },
-  { value: "\u041f\u043b\u0430\u0442\u0451\u0436\u043d\u044b\u0439 \u0442\u0435\u0440\u043c\u0438\u043d\u0430\u043b", key: "pm.terminal" },
-  { value: "\u0411\u0430\u043d\u043a\u043e\u0432\u0441\u043a\u0438\u0439 \u043f\u0435\u0440\u0435\u0432\u043e\u0434", key: "pm.transfer" }
-]
-
-export const NewAppeal = () => {
+export const Admin = () => {
   const { t } = useI18n()
-  usePageTitle(t("nav.new"))
-  const navigate = useNavigate()
-  const [params] = useSearchParams()
-  const preId = params.get("account")
-  const preCategory = params.get("category")
-  const validPre = CATEGORIES.some((c) => c.id === preCategory) ? (preCategory as CategoryId) : null
-  const [account, setAccount] = useState<Account | null>(null)
-  const [accountQuery, setAccountQuery] = useState("")
-  const [category, setCategory] = useState<CategoryId>(validPre ?? "charges")
-  const [manualCategory, setManualCategory] = useState(validPre !== null)
-  const [text, setText] = useState("")
-  const [channel, setChannel] = useState(CHANNELS[0].value)
-  const [amount, setAmount] = useState("")
-  const [payDate, setPayDate] = useState(() => new Date().toISOString().slice(0, 10))
-  const [method, setMethod] = useState(METHODS[0].value)
-  const [saving, setSaving] = useState(false)
+  usePageTitle(t("nav.admin"))
+  const { data, loading, error, reload } = useAsync(() => api.reference.departments(), [])
+  const [name, setName] = useState("")
+  const [shortName, setShortName] = useState("")
+  const [phone, setPhone] = useState("")
+  const [hours, setHours] = useState("")
+  const [description, setDescription] = useState("")
+  const [busy, setBusy] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
-  const [attachments, setAttachments] = useState<Attachment[]>([])
-  const found = useAsync(() => api.accounts.list(accountQuery), [accountQuery])
-  useEffect(() => {
-    if (preId) api.accounts.get(preId).then(setAccount).catch(() => undefined)
-  }, [preId])
-  const cat = categoryById(category)
-  const deadline = addBusinessDays(new Date(), cat.days)
-  const onText = (value: string) => {
-    setText(value)
-    if (!manualCategory && value.trim().length >= 5) setCategory(detectCategory(value))
-  }
-  const submit = async (e: FormEvent<HTMLFormElement>) => {
+
+  const add = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setFormError(null)
-    if (!account) { setFormError(t("new.err.account")); return }
-    if (text.trim().length < 10) { setFormError(t("new.err.text")); return }
-    const parsed = parseFloat(amount.replace(",", "."))
-    if (category === "payment" && (!amount || Number.isNaN(parsed) || parsed <= 0)) { setFormError(t("new.err.amount")); return }
-    setSaving(true)
+    if (name.trim().length < 3) { setFormError(t("admin.deptName")); return }
+    setBusy(true)
     try {
-      const created = await api.appeals.create({
-        accountId: account.id,
-        category,
-        text,
-        channel,
-        paymentAmount: category === "payment" ? parsed : undefined,
-        paymentDate: category === "payment" ? payDate : undefined,
-        paymentMethod: category === "payment" ? method : undefined,
-        attachments
-      })
-      navigate(`/appeals/${created.number}`)
+      await api.departments.add({ name, shortName, description, phone, hours })
+      setName(""); setShortName(""); setPhone(""); setHours(""); setDescription("")
+      reload()
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : t("new.err.create"))
-      setSaving(false)
+      setFormError(err instanceof Error ? err.message : "error")
     }
+    setBusy(false)
   }
+
+  const remove = async (id: string) => {
+    if (!window.confirm(t("admin.confirmRemove"))) return
+    setBusy(true)
+    await api.departments.remove(id)
+    reload()
+    setBusy(false)
+  }
+
   return (
     <div>
-      <PageHeader title={t("nav.new")} subtitle={t("new.subtitle")} />
-      <form onSubmit={submit} className="space-y-6">
-        <Card title={t("accounts.title")}>
-          {account && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3">
-              <div>
-                <p className="font-bold text-slate-900">{t("new.selectedLine", { number: account.number, resident: account.resident })}</p>
-                <p className="text-sm text-slate-500">{account.address}</p>
-              </div>
-              <Btn variant="secondary" className="px-3 py-1.5 text-xs" onClick={() => { setAccount(null); setAccountQuery("") }}><FiX className="h-3.5 w-3.5" />{t("new.change")}</Btn>
-            </div>
-          )}
-          {!account && (
-            <div>
-              <div className="relative">
-                <FiSearch className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <input value={accountQuery} onChange={(e) => setAccountQuery(e.target.value)} className={`${inputCls} pl-10`} placeholder={t("new.searchPlaceholder")} aria-label={t("new.searchPlaceholder")} />
-              </div>
-              {accountQuery.trim().length > 0 && (
-                <div className="mt-3">
-                  {found.loading && <Loader text={t("common.searching")} />}
-                  {found.data && found.data.length === 0 && <p className="text-sm text-slate-400">{t("new.notFound")}</p>}
-                  {found.data && found.data.length > 0 && (
-                    <ul className="max-h-56 divide-y divide-slate-100 overflow-y-auto rounded-xl border border-slate-200">
-                      {found.data.map((a) => (
-                        <li key={a.id}>
-                          <Btn variant="ghost" className="w-full justify-start gap-3 rounded-none px-4 py-3 text-left font-normal" onClick={() => { setAccount(a); setAccountQuery(a.number) }}>
-                            <span className="font-bold text-brand-700">{a.number}</span>
-                            <span className="text-slate-600">{a.resident}</span>
-                            <span className="text-xs text-slate-400">{a.address}</span>
-                          </Btn>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-        </Card>
-        <Card title={t("new.appealCard")}>
-          <div className="space-y-4">
-            <Field label={t("new.textLabel")}>
-              <textarea value={text} onChange={(e) => onText(e.target.value)} rows={5} className={inputCls} placeholder={t("new.textPlaceholder")} />
-            </Field>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label={t("appeals.col.category")}>
-                <select value={category} onChange={(e) => { setCategory(e.target.value as CategoryId); setManualCategory(true) }} className={inputCls}>
-                  {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{t(`cat.${c.id}`)}</option>)}
-                </select>
-              </Field>
-              <Field label={t("new.channelLabel")}>
-                <select value={channel} onChange={(e) => setChannel(e.target.value)} className={inputCls}>
-                  {CHANNELS.map((c) => <option key={c.value} value={c.value}>{t(c.key)}</option>)}
-                </select>
-              </Field>
-            </div>
-            <p className="flex items-start gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-800"><FiInfo className="mt-0.5 h-4 w-4 shrink-0" />{t("new.routeInfo", { dept: t(`dept.${cat.departmentId}`), days: cat.days, date: shortDate(deadline.toISOString()) })}</p>
-          </div>
-        </Card>
-        {category === "payment" && (
-          <Card title={t("new.paymentCard")}>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <Field label={t("new.amountLabel")}><input value={amount} onChange={(e) => setAmount(e.target.value)} className={inputCls} inputMode="decimal" placeholder="23,00" /></Field>
-              <Field label={t("new.dateLabel")}><input type="date" value={payDate} onChange={(e) => setPayDate(e.target.value)} className={inputCls} /></Field>
-              <Field label={t("new.methodLabel")}><select value={method} onChange={(e) => setMethod(e.target.value)} className={inputCls}>{METHODS.map((m) => <option key={m.value} value={m.value}>{t(m.key)}</option>)}</select></Field>
-            </div>
-            <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">{t("new.paymentNote")}</p>
-          </Card>
-        )}
-        <Card title={t("att.title")}>
-          <PhotoUpload value={attachments} onChange={setAttachments} />
-        </Card>
-        {formError && <ErrorBox message={formError} />}
-        <div className="flex flex-wrap items-center gap-3">
-          <Btn type="submit" disabled={saving}>{saving ? <Spinner className="h-4 w-4" /> : <FiSend className="h-4 w-4" />}{t("acc.newAppeal")}</Btn>
-          <Btn variant="secondary" onClick={() => navigate(-1)}>{t("common.cancel")}</Btn>
-        </div>
-      </form>
-    </div>
-  )
-}
---- FILE: src\pages\PrintAccount.tsx ---
-import { Link, Navigate, useParams } from "react-router-dom"
-import { FiArrowLeft, FiDroplet, FiPrinter } from "react-icons/fi"
-import { api } from "../services/api"
-import { useAsync, usePageTitle } from "../lib/hooks"
-import { methodText, useI18n } from "../i18n"
-import { Btn, ErrorBox, Loader, PaymentBadge } from "../components/ui"
-import { dateTimeRu, money, num, shortDate } from "../lib/format"
-
-export const PrintAccount = () => {
-  const { t } = useI18n()
-  const { id = "" } = useParams()
-  const { data, loading, error } = useAsync(() => api.accounts.calculation(id), [id])
-  usePageTitle(t("print.docCalc"))
-  if (loading) return <Loader />
-  if (error) return <ErrorBox message={error} />
-  if (!data) return null
-  const session = api.auth.session()
-  if (!session) return <Navigate to="/login" replace />
-  if (session.role === "resident" && session.accountId !== data.account.id) return <Navigate to="/my" replace />
-  const c = data
-  const a = c.account
-  return (
-    <div className="min-h-screen bg-slate-200 py-8 print:bg-white print:py-0">
-      <div className="no-print mx-auto mb-4 flex max-w-[820px] flex-wrap items-center justify-between gap-3 px-4">
-        <Link to={`/accounts/${a.id}`} className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-brand-700"><FiArrowLeft className="h-4 w-4" />{t("print.back")}</Link>
-        <div className="flex items-center gap-3">
-          <p className="hidden text-xs text-slate-500 sm:block">{t("print.hint")}</p>
-          <Btn onClick={() => window.print()}><FiPrinter className="h-4 w-4" />{t("print.print")}</Btn>
-        </div>
-      </div>
-      <article className="mx-auto max-w-[820px] bg-white px-10 py-10 shadow-lg print:max-w-none print:px-0 print:py-0 print:shadow-none">
-        <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-brand-600 pb-5">
-          <div className="flex items-center gap-3">
-            <img src="/logo.png" alt={t("org.name")} className="h-11 w-11 rounded-xl object-contain" />
-            <div>
-              <p className="text-lg font-extrabold text-slate-900">{t("org.name")}</p>
-              <p className="text-xs text-slate-500">{t("org.tagline")}</p>
-            </div>
-          </div>
-          <div className="text-right text-xs text-slate-500">
-            <p>{t("print.phone")}</p>
-            <p className="mt-1">{t("print.generated")}: {dateTimeRu(new Date().toISOString())}</p>
-          </div>
-        </header>
-        <h1 className="mt-6 text-xl font-extrabold text-slate-900">{t("print.docCalc")}</h1>
-        <dl className="mt-4 space-y-1.5 text-sm">
-          <div className="flex gap-2"><dt className="w-44 shrink-0 text-slate-500">{t("dash.demo1.account")}</dt><dd className="font-bold">{a.number}</dd></div>
-          <div className="flex gap-2"><dt className="w-44 shrink-0 text-slate-500">{t("accounts.col.resident")}</dt><dd className="font-semibold">{a.resident}</dd></div>
-          <div className="flex gap-2"><dt className="w-44 shrink-0 text-slate-500">{t("print.address")}</dt><dd>{a.address}</dd></div>
-          <div className="flex gap-2"><dt className="w-44 shrink-0 text-slate-500">{t("print.period")}</dt><dd>{t("period.nov2026.cap")} · {t("acc.meter", { meter: a.meter })}</dd></div>
-        </dl>
-        <table className="mt-6 w-full text-sm">
-          <tbody className="divide-y divide-slate-200">
-            <tr><td className="py-2 text-slate-500">{t("acc.row.volume")}</td><td className="py-2 text-right font-semibold">{num(c.volume)} м³</td></tr>
-            <tr><td className="py-2 text-slate-500">{t("acc.row.tariff")}</td><td className="py-2 text-right font-semibold">{money(c.tariff)} {t("common.perM3")}</td></tr>
-            <tr><td className="py-2 text-slate-500">{t("acc.row.accrual")}</td><td className="py-2 text-right font-semibold">{money(c.accrual)}</td></tr>
-            <tr><td className="py-2 text-slate-500">{t("acc.row.balance")}</td><td className="py-2 text-right font-semibold">{money(c.previousBalance)}</td></tr>
-            <tr><td className="py-2 text-slate-500">{t("acc.row.paid")}</td><td className="py-2 text-right font-semibold">− {money(c.confirmedTotal)}</td></tr>
-            <tr className="border-t-2 border-slate-800"><td className="py-3 text-base font-extrabold">{c.due < 0 ? t("acc.row.overpay") : t("acc.row.total")}</td><td className="py-3 text-right text-lg font-extrabold text-brand-700">{money(Math.abs(c.due))}</td></tr>
-          </tbody>
-        </table>
-        {c.pendingTotal > 0 && <p className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-800">{t("acc.pendingNote", { sum: money(c.pendingTotal), rest: money(Math.max(c.dueAfterPending, 0)) })}</p>}
-        <h2 className="mt-6 text-sm font-bold uppercase tracking-wide text-slate-500">{t("acc.paymentsTitle")}</h2>
-        {a.payments.length > 0 && (
-          <table className="mt-2 w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-slate-300 text-xs uppercase text-slate-400">
-                <th className="py-2 pr-3 font-semibold">{t("acc.col.date")}</th>
-                <th className="py-2 pr-3 font-semibold">{t("acc.col.amount")}</th>
-                <th className="py-2 pr-3 font-semibold">{t("acc.col.method")}</th>
-                <th className="py-2 font-semibold">{t("acc.col.status")}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {a.payments.map((p) => (
-                <tr key={p.id}>
-                  <td className="py-2 pr-3">{shortDate(p.date)}</td>
-                  <td className="py-2 pr-3 font-semibold">{money(p.amount)}</td>
-                  <td className="py-2 pr-3">{methodText(t, p.method)}</td>
-                  <td className="py-2"><PaymentBadge status={p.status} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-        <h2 className="mt-6 text-sm font-bold uppercase tracking-wide text-slate-500">{t("acc.explainTitle")}</h2>
-        <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-slate-700">
-          {c.explanation.map((line, i) => <li key={i}>{line}</li>)}
-        </ol>
-        <footer className="mt-8 flex items-end justify-between gap-6 border-t border-slate-200 pt-5 text-sm">
-          <div>
-            <p className="text-slate-500">{t("print.signature")}</p>
-            <p className="mt-6 w-56 border-b border-slate-400" />
-          </div>
-          <p className="max-w-[260px] text-right text-xs text-slate-400">{t("print.demoNote")}</p>
-        </footer>
-      </article>
-    </div>
-  )
-}
---- FILE: src\pages\PrintAppeal.tsx ---
-import { Link, Navigate, useParams } from "react-router-dom"
-import { FiArrowLeft, FiDroplet, FiPrinter } from "react-icons/fi"
-import { api } from "../services/api"
-import { useAsync, usePageTitle } from "../lib/hooks"
-import { channelText, useI18n } from "../i18n"
-import { Btn, ErrorBox, Loader, PaymentBadge } from "../components/ui"
-import { dateTimeRu, money, num, shortDate } from "../lib/format"
-
-export const PrintAppeal = () => {
-  const { t } = useI18n()
-  const { number = "" } = useParams()
-  const { data, loading, error } = useAsync(() => api.appeals.get(number), [number])
-  usePageTitle(t("print.docAnswer"))
-  if (loading) return <Loader />
-  if (error) return <ErrorBox message={error} />
-  if (!data) return null
-  const session = api.auth.session()
-  if (!session) return <Navigate to="/login" replace />
-  if (session.role === "resident" && session.accountId !== data.account.id) return <Navigate to="/my" replace />
-  const { appeal, account, calculation } = data
-  const c = calculation
-  const payment = appeal.paymentId ? account.payments.find((p) => p.id === appeal.paymentId) : undefined
-  return (
-    <div className="min-h-screen bg-slate-200 py-8 print:bg-white print:py-0">
-      <div className="no-print mx-auto mb-4 flex max-w-[820px] flex-wrap items-center justify-between gap-3 px-4">
-        <Link to={`/appeals/${appeal.number}`} className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-brand-700"><FiArrowLeft className="h-4 w-4" />{t("print.back")}</Link>
-        <div className="flex items-center gap-3">
-          <p className="hidden text-xs text-slate-500 sm:block">{t("print.hint")}</p>
-          <Btn onClick={() => window.print()}><FiPrinter className="h-4 w-4" />{t("print.print")}</Btn>
-        </div>
-      </div>
-      <article className="mx-auto max-w-[820px] bg-white px-10 py-10 shadow-lg print:max-w-none print:px-0 print:py-0 print:shadow-none">
-        <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-brand-600 pb-5">
-          <div className="flex items-center gap-3">
-            <img src="/logo.png" alt={t("org.name")} className="h-11 w-11 rounded-xl object-contain" />
-            <div>
-              <p className="text-lg font-extrabold text-slate-900">{t("org.name")}</p>
-              <p className="text-xs text-slate-500">{t("org.tagline")}</p>
-            </div>
-          </div>
-          <div className="text-right text-xs text-slate-500">
-            <p>{t("print.phone")}</p>
-            <p className="mt-1">{t("print.generated")}: {dateTimeRu(new Date().toISOString())}</p>
-          </div>
-        </header>
-        <h1 className="mt-6 text-xl font-extrabold text-slate-900">{t("print.docAnswer")} № {appeal.number}</h1>
-        <dl className="mt-4 space-y-1.5 text-sm">
-          <div className="flex gap-2"><dt className="w-44 shrink-0 text-slate-500">{t("dash.demo1.account")}</dt><dd className="font-bold">{account.number} · {account.resident}</dd></div>
-          <div className="flex gap-2"><dt className="w-44 shrink-0 text-slate-500">{t("print.address")}</dt><dd>{account.address}</dd></div>
-          <div className="flex gap-2"><dt className="w-44 shrink-0 text-slate-500">{t("appeals.col.category")}</dt><dd>{t(`cat.${appeal.category}`)}</dd></div>
-          <div className="flex gap-2"><dt className="w-44 shrink-0 text-slate-500">{t("appeals.col.dept")}</dt><dd>{t(`dept.${appeal.departmentId}`)}</dd></div>
-          <div className="flex gap-2"><dt className="w-44 shrink-0 text-slate-500">{t("acc.col.date")}</dt><dd>{dateTimeRu(appeal.createdAt)} · {channelText(t, appeal.channel)}</dd></div>
-          <div className="flex gap-2"><dt className="w-44 shrink-0 text-slate-500">{t("appeals.col.due")}</dt><dd>{shortDate(appeal.dueDate)}</dd></div>
-          <div className="flex gap-2"><dt className="w-44 shrink-0 text-slate-500">{t("acc.col.status")}</dt><dd className="font-semibold">{t(`status.${appeal.status}`)}</dd></div>
-        </dl>
-        <h2 className="mt-6 text-sm font-bold uppercase tracking-wide text-slate-500">{t("ap.textTitle")}</h2>
-        <blockquote className="mt-2 border-l-4 border-brand-300 pl-4 text-sm leading-relaxed text-slate-700">{appeal.text}</blockquote>
-        {payment && (
-          <p className="mt-4 flex flex-wrap items-center gap-3 text-sm">
-            <span className="font-semibold">{t("ap.paymentTitle")}:</span>
-            <span className="font-bold">{money(payment.amount)}</span>
-            <span className="text-slate-500">{shortDate(payment.date)}</span>
-            <PaymentBadge status={payment.status} />
-          </p>
-        )}
-        {appeal.resolution && (
-          <section className="mt-6">
-            <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500">{t("ap.resolutionTitle")}</h2>
-            <div className="mt-2 rounded-xl border border-emerald-300 bg-emerald-50 p-4">
-              <p className="whitespace-pre-line text-sm leading-relaxed text-emerald-900">{appeal.resolution}</p>
-            </div>
-          </section>
-        )}
-        <h2 className="mt-6 text-sm font-bold uppercase tracking-wide text-slate-500">{t("acc.calcTitle", { period: t("period.nov2026") })}</h2>
-        <table className="mt-2 w-full text-sm">
-          <tbody className="divide-y divide-slate-200">
-            <tr><td className="py-2 text-slate-500">{t("acc.row.volume")}</td><td className="py-2 text-right font-semibold">{num(c.volume)} м³</td></tr>
-            <tr><td className="py-2 text-slate-500">{t("acc.row.tariff")}</td><td className="py-2 text-right font-semibold">{money(c.tariff)} {t("common.perM3")}</td></tr>
-            <tr><td className="py-2 text-slate-500">{t("acc.row.accrual")}</td><td className="py-2 text-right font-semibold">{money(c.accrual)}</td></tr>
-            <tr><td className="py-2 text-slate-500">{t("acc.row.balance")}</td><td className="py-2 text-right font-semibold">{money(c.previousBalance)}</td></tr>
-            <tr><td className="py-2 text-slate-500">{t("acc.row.paid")}</td><td className="py-2 text-right font-semibold">− {money(c.confirmedTotal)}</td></tr>
-            <tr className="border-t-2 border-slate-800"><td className="py-3 text-base font-extrabold">{c.due < 0 ? t("acc.row.overpay") : t("acc.row.total")}</td><td className="py-3 text-right text-lg font-extrabold text-brand-700">{money(Math.abs(c.due))}</td></tr>
-          </tbody>
-        </table>
-        {!appeal.resolution && (
-          <ol className="mt-4 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-slate-700">
-            {c.explanation.map((line, i) => <li key={i}>{line}</li>)}
-          </ol>
-        )}
-        <footer className="mt-8 flex items-end justify-between gap-6 border-t border-slate-200 pt-5 text-sm">
-          <div>
-            <p className="text-slate-500">{t("print.signature")}</p>
-            <p className="mt-6 w-56 border-b border-slate-400" />
-          </div>
-          <p className="max-w-[260px] text-right text-xs text-slate-400">{t("print.demoNote")}</p>
-        </footer>
-      </article>
-    </div>
-  )
-}
---- FILE: src\pages\Privacy.tsx ---
-import { useEffect } from "react"
-import { Link } from "react-router-dom"
-import { FiArrowLeft, FiDroplet } from "react-icons/fi"
-import { useI18n } from "../i18n"
-
-const RU = {
-  title: "Политика конфиденциальности личного кабинета физических лиц",
-  intro: "Настоящая Политика конфиденциальности устанавливает особенности сбора и обработки компанией ДУШАНБЕВОДОКАНАЛ данных физических лиц — пользователей Личного кабинета физических лиц (далее Сервис). Использование Сервиса означает безоговорочное согласие пользователя с настоящей Политикой и указанными в ней условиями обработки его персональной информации. В случае несогласия с этими условиями пользователь должен воздержаться от использования Сервиса.",
-  h1: "1. Цели обработки Ваших данных",
-  p1: "Время от времени мы можем использовать вашу персональную информацию в следующих целях:",
-  b1: ["для отправки важных уведомлений и сообщений;", "для связи с пользователем, в том числе для направления уведомлений, запросов и информации, касающихся использования сервисов, оказания услуг, а также для обработки запросов и заявок от пользователя;", "для отправки вам административных сообщений."],
-  p1b: "Мы также можем использовать персональную информацию для внутренних целей, таких как проведения аудита, анализа данных и различных исследований в целях улучшения услуг, предоставляемых нами, и предоставления Вам рекомендаций относительно наших услуг.",
-  h2: "2. Виды данных, собираемые компанией ДУШАНБЕВОДОКАНАЛ",
-  p2: "Под персональной информацией понимаются данные, которые могут быть использованы для идентификации определённого лица либо связи с ним. От вас может быть запрошено предоставление вашей персональной информации в любой момент, когда вы связываетесь с нами.",
-  p2b: "Данные, которые мы собираем и обрабатываем:",
-  b2: ["ваш номер лицевого счёта;", "пароль доступа к Сервису;", "адрес электронной почты."],
-  h3: "3. Использование, распространение и передача Ваших данных",
-  p3: "Организация может собирать, записывать, систематизировать, хранить, модифицировать, комбинировать, группировать, обезличивать, удалять, передавать их исполнителям услуг, необходимых пользователю мобильного приложения, изменять и использовать Ваши данные с другой информацией для обеспечения, управления и развития приложения.",
-  h4: "4. Хранение данных",
-  p4: "Данные хранятся либо в зависимости от срока, определённого стороной — исполнителем услуг, необходимых пользователю Сервиса, либо на срок, определённый на усмотрение разработчика.",
-  h5: "5. Иные обязанности сторон",
-  p5: "Вы являетесь ответственным за полноту и достоверность предоставляемых Вами данных. Предоставление Вами части данных в процессе регистрации не освобождает Вас от необходимости предоставить оставшуюся часть данных в дальнейшем.",
-  footer: "ДУШАНБЕ ВОДОКАНАЛ"
-}
-
-const TG = {
-  title: "Сиёсати махфияти кабинети шахсии шахсони воқеӣ",
-  intro: "Сиёсати мазкур хусусиятҳои ҷамъоварӣ ва коркарди маълумотҳои шахсони воқеиро аз ҷониби ширкати ДУШАНБЕВОДОКАНАЛ муқаррар мекунад — истифодабарандагони Кабинети шахсии шахсони воқеӣ (минбаъд Хизмат). Истифодаи Хизмат маънои розигии бечунучарои истифодабаранда бо Сиёсати мазкур ва шартҳои дар он зикршудаи коркарди маълумоти шахсии ӯ мебошад. Дар ҳолати розӣ набудан ба ин шартҳо истифодабаранда бояд аз истифодаи Хизмат худдорӣ кунад.",
-  h1: "1. Мақсадҳои коркарди маълумотҳои шумо",
-  p1: "Гоҳ-гоҳ мо метавонем маълумоти шахсии шуморо барои мақсадҳои зерин истифода барем:",
-  b1: ["барои фиристодани огоҳиҳо ва паёмҳои муҳим;", "барои тамос бо истифодабаранда, аз ҷумла барои равон кардани огоҳиҳо, дархостҳо ва маълумот оид ба истифодаи хизматҳо, расонидани хизматрасониҳо, инчунин барои коркарди дархостҳо ва аризаҳо аз истифодабаранда;", "барои фиристодани паёмҳои маъмурӣ."],
-  p1b: "Мо инчунин метавонем маълумоти шахсиро барои мақсадҳои дохилӣ, ба монанди гузаронидани аудит, таҳлили маълумот ва тадқиқотҳои гуногун барои беҳтар кардани хизматрасониҳои пешниҳодшаванда ва пешниҳоди тавсияҳо оид ба хизматрасониҳои мо истифода барем.",
-  h2: "2. Намудҳои маълумотҳое, ки ширкати ДУШАНБЕВОДОКАНАЛ ҷамъ мекунад",
-  p2: "Маълумоти шахсӣ маълумотҳое фаҳмида мешаванд, ки метавонанд барои муайян кардани шахси муайян ё тамос бо ӯ истифода шаванд. Аз шумо дар ҳар лаҳзае, ки бо мо тамос мегиред, метавон пешниҳоди маълумоти шахсӣ талаб карда шавад.",
-  p2b: "Маълумотҳое, ки мо ҷамъ ва коркард мекунем:",
-  b2: ["рақами ҳисоби шахсии шумо;", "рамзи дастрасӣ ба Хизмат;", "суроғаи почтаи электронӣ."],
-  h3: "3. Истифода, паҳнкунӣ ва интиқоли маълумотҳои шумо",
-  h4: "4. Нигоҳдории маълумот",
-  p4: "Маълумот ё вобаста ба муҳлате, ки тараф — иҷрокунандаи хизматҳо, барои истифодабарандаи Хизмат заруранд, муайян кардааст, нигоҳ дошта мешаванд, ё ба муҳлате, ки ба ихтиёри таҳиякунанда муайян шудааст.",
-  p3: "Ташкилот метавонад ҷамъоварӣ, сабт, ба низом даровардан, нигоҳдорӣ, тағйир, муттаҳидсозӣ, гурӯҳбандӣ, бешахсият, нест, ба иҷрокунандагони хизматҳо, ки барои истифодабарандаи замимаи мобилӣ заруранд, интиқол диҳад ва маълумотҳои шуморо бо дигар маълумот барои таъмин, идора ва рушди замима истифода барад.",
-  h5: "5. Вазифаҳои дигари тарафҳо",
-  p5: "Шумо барои пуррагӣ ва эътимоднокии маълумотҳои пешниҳодшаванда масъул мебошед. Пешниҳоди қисми маълумот дар раванди бақайдгирӣ шуморо аз зарурати пешниҳоди қисми боқимондаи маълумот дар оянда озод намекунад.",
-  footer: "ДУШАНБЕ ВОДОКАНАЛ"
-}
-
-export const Privacy = () => {
-  const { lang } = useI18n()
-  const t = lang === "tg" ? TG : RU
-  useEffect(() => { window.scrollTo(0, 0) }, [])
-  return (
-    <div className="min-h-screen bg-slate-100 px-4 py-8">
-      <div className="mx-auto w-full max-w-3xl">
-        <div className="mb-6 flex items-center justify-between">
-          <Link to="/login" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:underline"><FiArrowLeft className="h-4 w-4" />{lang === "tg" ? "Баргаштан ба вуруд" : "Вернуться ко входу"}</Link>
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white"><FiDroplet className="h-4 w-4" /></span>
-        </div>
-        <article className="rounded-2xl bg-white p-6 shadow-sm sm:p-8">
-          <p className="mb-4 inline-block rounded-xl bg-brand-50 px-3 py-1 text-xs font-bold uppercase tracking-wide text-brand-700">{t.footer}</p>
-          <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">{t.title}</h1>
-          <p className="mt-4 text-sm leading-relaxed text-slate-700">{t.intro}</p>
-          <section className="mt-6">
-            <h2 className="text-base font-extrabold text-slate-900">{t.h1}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-700">{t.p1}</p>
-            <ul className="mt-2 list-disc space-y-1 pl-6 text-sm leading-relaxed text-slate-700">{t.b1.map((x, i) => <li key={i}>{x}</li>)}</ul>
-            <p className="mt-3 text-sm leading-relaxed text-slate-700">{t.p1b}</p>
-          </section>
-          <section className="mt-6">
-            <h2 className="text-base font-extrabold text-slate-900">{t.h2}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-700">{t.p2}</p>
-            <p className="mt-2 text-sm leading-relaxed text-slate-700">{t.p2b}</p>
-            <ul className="mt-2 list-disc space-y-1 pl-6 text-sm leading-relaxed text-slate-700">{t.b2.map((x, i) => <li key={i}>{x}</li>)}</ul>
-          </section>
-          <section className="mt-6">
-            <h2 className="text-base font-extrabold text-slate-900">{t.h3}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-700">{t.p3}</p>
-          </section>
-          <section className="mt-6">
-            <h2 className="text-base font-extrabold text-slate-900">{t.h4}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-700">{t.p4}</p>
-          </section>
-          <section className="mt-6">
-            <h2 className="text-base font-extrabold text-slate-900">{t.h5}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-700">{t.p5}</p>
-          </section>
-          <p className="mt-8 border-t border-slate-200 pt-5 text-sm font-extrabold text-slate-900">{t.footer}</p>
-        </article>
-      </div>
-    </div>
-  )
-}
---- FILE: src\pages\Reference.tsx ---
-import { FiClock, FiInfo, FiPhone } from "react-icons/fi"
-import { api } from "../services/api"
-import { useAsync, usePageTitle } from "../lib/hooks"
-import { hoursText, useI18n } from "../i18n"
-import { Card, ErrorBox, Loader, PageHeader } from "../components/ui"
-import { money } from "../lib/format"
-
-export const Reference = () => {
-  const { t } = useI18n()
-  usePageTitle(t("nav.reference"))
-  const { data, loading, error } = useAsync(async () => ({
-    tariff: await api.reference.tariff(),
-    departments: await api.reference.departments(),
-    categories: await api.reference.categories()
-  }), [])
-  return (
-    <div>
-      <PageHeader title={t("nav.reference")} subtitle={t("ref.subtitle")} />
+      <PageHeader title={t("admin.title")} subtitle={t("admin.subtitle")} />
       {loading && <Loader />}
       {error && <ErrorBox message={error} />}
       {data && (
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <Card title={t("ref.tariffCard")}>
-              <p className="text-3xl font-extrabold text-slate-900">{money(data.tariff.value)} <span className="text-base font-semibold text-slate-400">{t("common.perM3")}</span></p>
-              <p className="mt-2 text-sm text-slate-600">{t("service.water")} · {t("ref.period", { period: t("period.nov2026.cap") })}</p>
-              <p className="mt-1 text-xs text-slate-400">{data.tariff.approvedBy}</p>
-            </Card>
-            <Card title={t("ref.formulaCard")}>
-              <ul className="space-y-2 text-sm text-slate-600">
-                <li className="rounded-xl bg-slate-50 px-4 py-3">{t("ref.formula1")}</li>
-                <li className="rounded-xl bg-slate-50 px-4 py-3">{t("ref.formula2")}</li>
-                <li className="rounded-xl bg-amber-50 px-4 py-3 text-amber-700">{t("ref.formula3")}</li>
-              </ul>
-            </Card>
-          </div>
-          <Card title={t("ref.catCard")}>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-left text-sm">
-                <thead>
-                  <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-400">
-                    <th className="pb-3 pr-4 font-semibold">{t("appeals.col.category")}</th>
-                    <th className="pb-3 pr-4 font-semibold">{t("ref.col.includes")}</th>
-                    <th className="pb-3 pr-4 font-semibold">{t("appeals.col.dept")}</th>
-                    <th className="pb-3 font-semibold">{t("appeals.col.due")}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {data.categories.map((c) => (
-                    <tr key={c.id}>
-                      <td className="py-3 pr-4 font-bold text-slate-800">{t(`cat.${c.id}`)}</td>
-                      <td className="py-3 pr-4 text-slate-500">{t(`cat.${c.id}.desc`)}</td>
-                      <td className="py-3 pr-4">{t(`dept.${c.departmentId}`)}</td>
-                      <td className="py-3 font-semibold text-brand-700">{t("ref.days", { n: c.days })}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <Card title={t("admin.departments")}>
+            <ul className="divide-y divide-slate-100">
+              {data.map((d) => (
+                <li key={d.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
+                  <div className="min-w-0">
+                    <p className="font-bold text-slate-800">{d.name}</p>
+                    <p className="text-xs text-slate-400">{d.description}</p>
+                    <p className="mt-1 flex flex-wrap gap-3 text-xs text-slate-500">
+                      <span className="inline-flex items-center gap-1"><FiPhone className="h-3 w-3" />{d.phone}</span>
+                      <span className="inline-flex items-center gap-1"><FiClock className="h-3 w-3" />{d.hours}</span>
+                    </p>
+                  </div>
+                  <Btn variant="danger" className="px-3 py-1.5 text-xs" disabled={busy} onClick={() => remove(d.id)}><FiTrash2 className="h-3.5 w-3.5" />{t("admin.remove")}</Btn>
+                </li>
+              ))}
+            </ul>
           </Card>
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            {data.departments.map((d) => (
-              <Card key={d.id} title={t(`dept.${d.id}.short`)}>
-                <p className="text-sm font-bold text-slate-800">{t(`dept.${d.id}`)}</p>
-                <p className="mt-2 text-sm leading-relaxed text-slate-500">{t(`dept.${d.id}.desc`)}</p>
-                <p className="mt-3 flex items-center gap-2 text-sm text-slate-600"><FiPhone className="h-4 w-4 text-brand-600" />{d.phone}</p>
-                <p className="mt-1 flex items-center gap-2 text-sm text-slate-600"><FiClock className="h-4 w-4 text-brand-600" />{hoursText(t, d.hours)}</p>
-              </Card>
-            ))}
-          </div>
-          <p className="flex items-start gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-800"><FiInfo className="mt-0.5 h-4 w-4 shrink-0" />{t("ref.note")}</p>
+          <Card title={t("admin.addDept")}>
+            <form onSubmit={add} className="space-y-3">
+              <Field label={t("admin.deptName")}><input value={name} onChange={(e) => setName(e.target.value)} className={inputCls} /></Field>
+              <Field label={t("admin.deptShort")}><input value={shortName} onChange={(e) => setShortName(e.target.value)} className={inputCls} /></Field>
+              <div className="grid grid-cols-2 gap-3">
+                <Field label={t("admin.deptPhone")}><input value={phone} onChange={(e) => setPhone(e.target.value)} className={inputCls} /></Field>
+                <Field label={t("admin.deptHours")}><input value={hours} onChange={(e) => setHours(e.target.value)} className={inputCls} /></Field>
+              </div>
+              <Field label={t("cat.charges.desc")}><textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className={inputCls} /></Field>
+              {formError && <ErrorBox message={formError} />}
+              <Btn type="submit" disabled={busy}><FiPlusCircle className="h-4 w-4" />{t("admin.add")}</Btn>
+            </form>
+          </Card>
         </div>
       )}
     </div>
   )
 }
---- FILE: src\services\api.ts ---
-import type { Account, Appeal, AppealStatus, Calculation, CategoryId, ChatMessage, Db, Department, NewAppealInput, Payment, ResidentUser, Role, Session, Stats } from "./types"
-import { CATEGORIES, PERIOD, TARIFF, categoryById } from "./seed"
-import { loadDb, resetDb, saveDb } from "./store"
-import { addBusinessDays, dateRu, money, num, round2 } from "../lib/format"
-const delay = (ms = 320) => new Promise<void>((r) => setTimeout(r, ms))
-const uid = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
-const norm = (v: string) => v.replace(/\D/g, "")
-const SESSION_KEY = "vodokanal-session"
-const STAFF_CREDS: Array<{ login: string; password: string; role: Role }> = [
-  { login: "admin", password: "123", role: "superadmin" },
-  { login: "operator", password: "123", role: "operator" }
-]
-const readSession = (): Session | null => { try { const raw = localStorage.getItem(SESSION_KEY); if (raw) return JSON.parse(raw) as Session } catch { return null } return null }
-const writeSession = (s: Session) => { localStorage.setItem(SESSION_KEY, JSON.stringify(s)) }
-const getResidents = (db: Db): ResidentUser[] => { if (!db.residents) db.residents = []; return db.residents }
-const reqRes = (): Session => { const s = readSession(); if (!s || s.role !== "resident") throw new Error("Auth required"); return s }
-export const departmentById = (id: string): Department => { const db = loadDb(); return db.departments.find((d) => d.id === id) ?? { id, name: id, shortName: id, description: "", phone: "", hours: "" } }
-export const calculate = (account: Account, periodLabel?: string): Calculation => {
-  const volume = (account.meterCurr != null && account.meterPrev != null) ? round2(account.meterCurr - account.meterPrev) : account.volume
-  const accrual = round2(volume * TARIFF.value)
-  const confirmedTotal = round2(account.payments.filter((p) => p.status === "confirmed").reduce((s, p) => s + p.amount, 0))
-  const pendingTotal = round2(account.payments.filter((p) => p.status === "pending").reduce((s, p) => s + p.amount, 0))
-  const due = round2(account.previousBalance + accrual - confirmedTotal)
-  const dueAfterPending = round2(due - pendingTotal)
-  const period = periodLabel ?? TARIFF.period.toLowerCase()
-  const explanation: string[] = []
-  if (account.meterPrev != null && account.meterCurr != null) {
-    explanation.push(`\u041f\u043e\u043a\u0430\u0437\u0430\u043d\u0438\u044f \u0441\u0447\u0451\u0442\u0447\u0438\u043a\u0430: ${num(account.meterPrev)} \u2192 ${num(account.meterCurr)} \u043c\u00b3 (\u043e\u0431\u044a\u0451\u043c ${num(volume)} \u043c\u04b3)`)
-  } else { explanation.push(`\u0420\u0430\u0441\u0447\u0451\u0442\u043d\u044b\u0439 \u043e\u0431\u044a\u0451\u043c: ${num(volume)} \u043c\u00b3`) }
-  explanation.push(`\u041d\u0430\u0447\u0438\u0441\u043b\u0435\u043d\u043e \u0437\u0430 ${period}: ${num(volume)} \u043c\u00b3 \u00d7 ${money(TARIFF.value)} = ${money(accrual)}`)
-  explanation.push(`\u041f\u0440\u0435\u0436\u043d\u0438\u0439 \u043e\u0441\u0442\u0430\u0442\u043e\u043a: ${money(account.previousBalance)}, \u0443\u0447\u0442\u0435\u043d\u043e \u043f\u043b\u0430\u0442\u0435\u0436\u0435\u0439: ${money(confirmedTotal)}, \u043a \u043e\u043f\u043b\u0430\u0442\u0435: ${money(due)}`)
-  if (pendingTotal > 0) explanation.push(`\u041d\u0435\u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043d\u043d\u044b\u0435 \u043f\u043b\u0430\u0442\u0435\u0436\u0438: ${money(pendingTotal)}; \u043e\u0440\u0438\u0435\u043d\u0442\u0438\u0440\u043e\u0432\u043e\u0447\u043d\u044b\u0439 \u043e\u0441\u0442\u0430\u0442\u043e\u043a \u043f\u043e\u0441\u043b\u0435 \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0438: ${money(Math.max(dueAfterPending, 0))}`)
-  return { account, period: periodLabel ?? TARIFF.period, tariff: TARIFF.value, volume, accrual, previousBalance: account.previousBalance, confirmedTotal, pendingTotal, due, dueAfterPending, explanation }
-}
-const reqAcc = (db: Db, id: string) => { const a = db.accounts.find((x) => x.id === id || x.number === norm(id)); if (!a) throw new Error("Account not found"); return a }
-const reqApp = (db: Db, id: string) => { const a = db.appeals.find((x) => x.id === id || x.number === id.trim()); if (!a) throw new Error("Appeal not found"); return a }
-const pushEv = (a: Appeal, title: string, text: string, author: string) => { a.events.push({ id: uid("ev"), date: new Date().toISOString(), title, text, author }) }
-const payRes = (account: Account, payment: Payment): string => { const c = calculate(account); return `\u041f\u043b\u0430\u0442\u0451\u0436 \u043e\u0442 ${dateRu(payment.date)} \u043d\u0430 \u0441\u0443\u043c\u043c\u0443 ${money(payment.amount)} (${payment.method}) \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043d \u0438 \u0437\u0430\u0447\u0451\u0442\u0435\u043d \u043f\u043e \u043b\u0438\u0446\u0435\u0432\u043e\u043c\u0443 \u0441\u0447\u0451\u0442\u0443 \u2116 ${account.number}. \u041d\u0430\u0447\u0438\u0441\u043b\u0435\u043d\u0438\u0435 \u0437\u0430 ${PERIOD.toLowerCase()}: ${money(c.accrual)}. \u0418\u0442\u043e\u0433\u043e \u043a \u043e\u043f\u043b\u0430\u0442\u0435: ${money(Math.max(c.due, 0))}.` }
-const sugRes = (db: Db, appeal: Appeal): string => { const acc = reqAcc(db, appeal.accountId); const c = calculate(acc); const dept = departmentById(appeal.departmentId); if (appeal.category === "payment") { const p = acc.payments.find((x) => x.id === appeal.paymentId); if (p && p.status === "confirmed") return payRes(acc, p); if (p) return `\u041f\u043b\u0430\u0442\u0451\u0436 ${money(p.amount)} \u043e\u0442 ${dateRu(p.date)} \u043f\u0440\u043e\u0432\u0435\u0440\u044f\u0435\u0442\u0441\u044f. \u041f\u043e\u0441\u043b\u0435 \u0437\u0430\u0447\u0451\u0442\u0430 \u043e\u0440\u0438\u0435\u043d\u0442\u0438\u0440\u043e\u0432\u043e\u0447\u043d\u0430\u044f \u0441\u0443\u043c\u043c\u0430 \u043a \u043e\u043f\u043b\u0430\u0442\u0435: ${money(Math.max(c.dueAfterPending, 0))} (\u0441\u0440\u043e\u043a \u0440\u0430\u0441\u0441\u043c\u043e\u0442\u0440\u0435\u043d\u0438\u044f \u0434\u043e ${categoryById("payment").days} \u0440\u0430\u0431. \u0434\u043d\u0435\u0439).` } return `\u041e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u0435 \u043f\u043e \u0430\u0434\u0440\u0435\u0441\u0443 ${acc.address} \u043f\u0435\u0440\u0435\u0434\u0430\u043d\u043e \u0432 \u043f\u043e\u0434\u0440\u0430\u0437\u0434\u0435\u043b\u0435\u043d\u0438\u0435 \u00ab${dept.name}\u00bb. \u0421\u043f\u0435\u0446\u0438\u0430\u043b\u0438\u0441\u0442\u044b \u043f\u0440\u043e\u0432\u0435\u0440\u044f\u0442 \u0441\u0438\u0442\u0443\u0430\u0446\u0438\u044e \u0438 \u043d\u0430\u043f\u0440\u0430\u0432\u044f\u0442 \u0438\u0442\u043e\u0433\u043e\u0432\u044b\u0439 \u043e\u0442\u0432\u0435\u0442 \u0432 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u043d\u044b\u0439 \u0441\u0440\u043e\u043a.` }
-const confirmPay = (db: Db, accountId: string, paymentId: string) => {
-  const account = reqAcc(db, accountId)
-  const payment = account.payments.find((p) => p.id === paymentId)
-  if (!payment) throw new Error("Payment not found")
-  if (payment.status === "confirmed") throw new Error("Already confirmed")
-  payment.status = "confirmed"
-  payment.note = "Confirmed"
-  for (const appeal of db.appeals.filter((a) => a.accountId === account.id && a.paymentId === paymentId)) {
-    pushEv(appeal, "Payment confirmed", `${money(payment.amount)} confirmed`, "Billing")
-    if (appeal.status !== "closed") { appeal.status = "resolved"; appeal.resolution = payRes(account, payment) }
+===== END FILE =====
+===== FILE: src\pages\AppealDetail.tsx =====
+import { useEffect, useState } from "react"
+import { Link, useParams } from "react-router-dom"
+import { FiArrowLeft, FiCheckCircle, FiInfo, FiSend, FiPrinter } from "react-icons/fi"
+import { api } from "../services/api"
+import { useAsync, usePageTitle } from "../lib/hooks"
+import { channelText, dueText, methodText, useI18n } from "../i18n"
+import { Btn, Card, CategoryBadge, CopyBtn, ErrorBox, Field, Loader, PageHeader, PaymentBadge, Spinner, StatusBadge, StatusStepper, inputCls } from "../components/ui"
+import { dateTimeRu, daysUntil, money, shortDate } from "../lib/format"
+import { DEPARTMENTS } from "../services/seed"
+
+export const AppealDetail = () => {
+  const { t } = useI18n()
+  const { number = "" } = useParams()
+  const { data, loading, error, reload } = useAsync(() => api.appeals.get(number), [number])
+  const [answer, setAnswer] = useState("")
+  const [busy, setBusy] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const [transferDept, setTransferDept] = useState("")
+  usePageTitle(t("ap.pageTitle", { number }))
+  useEffect(() => {
+    if (data && data.appeal.status === "in_progress" && !answer) {
+      api.appeals.suggest(data.appeal.id).then(setAnswer).catch(() => undefined)
+    }
+  }, [data])
+  const run = async (key: string, fn: () => Promise<unknown>) => {
+    setBusy(key)
+    setActionError(null)
+    try {
+      await fn()
+      reload()
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : t("ap.actionFail"))
+    }
+    setBusy(null)
   }
-  saveDb(db); return account
+  if (loading) return <Loader />
+  if (error) return <ErrorBox message={error} />
+  if (!data) return null
+  const { appeal, account, calculation, category } = data
+  const payment = appeal.paymentId ? account.payments.find((p) => p.id === appeal.paymentId) : undefined
+  const open = appeal.status === "new" || appeal.status === "in_progress"
+  const left = daysUntil(appeal.dueDate)
+  return (
+    <div>
+      <Link to="/appeals" className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-brand-700"><FiArrowLeft className="h-4 w-4" />{t("common.backAppeals")}</Link>
+      <PageHeader title={t("ap.title", { number: appeal.number })} subtitle={t("ap.subtitle", { date: dateTimeRu(appeal.createdAt), channel: channelText(t, appeal.channel) })} actions={<StatusBadge status={appeal.status} />} />
+      {actionError && <div className="mb-6"><ErrorBox message={actionError} /></div>}
+      <Card className="mb-6">
+        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t("dash.demo1.account")}</dt>
+            <dd className="mt-1"><Link to={`/accounts/${account.id}`} className="font-bold text-brand-700 hover:underline">{account.number}</Link><p className="text-xs text-slate-500">{account.resident}</p></dd>
+          </div>
+          <div>
+            <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t("appeals.col.category")}</dt>
+            <dd className="mt-1"><CategoryBadge id={appeal.category} /><p className="mt-1 text-xs text-slate-400">{t(`cat.${appeal.category}.desc`)}</p></dd>
+          </div>
+          <div>
+            <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t("appeals.col.dept")}</dt>
+            <dd className="mt-1 text-sm font-bold text-slate-800">{t(`dept.${appeal.departmentId}`)}</dd>
+            <p className="text-xs text-slate-500">{data.department.phone}</p>
+          </div>
+          <div>
+            <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t("appeals.col.due")}</dt>
+            <dd className="mt-1 text-sm font-bold text-slate-800">{shortDate(appeal.dueDate)}</dd>
+            <p className={`text-xs ${open && left < 0 ? "font-bold text-rose-600" : open && left === 0 ? "font-semibold text-amber-600" : "text-slate-400"}`}>{open ? dueText(t, appeal.dueDate) : t("due.done")} · {t("ap.norm", { n: category.days })}</p>
+          </div>
+        </dl>
+      </Card>
+      <div className="mb-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><StatusStepper status={appeal.status} /></div>
+      <Card title={t("ap.textTitle")} className="mb-6">
+        <blockquote className="border-l-4 border-brand-300 pl-4 text-sm leading-relaxed text-slate-700">{appeal.text}</blockquote>
+          {appeal.attachments && appeal.attachments.length > 0 && (
+            <div className="mt-4">
+              <p className="mb-2 text-sm font-bold text-slate-700">{t("att.gallery")}</p>
+              <div className="flex flex-wrap gap-2">
+                {appeal.attachments.map((a) => (
+                  <a key={a.id} href={a.dataUrl} target="_blank" rel="noreferrer" className="block h-20 w-20 overflow-hidden rounded-xl border border-slate-200">
+                    <img src={a.dataUrl} alt={a.name} className="h-full w-full object-cover" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+      </Card>
+      {payment && (
+        <Card title={t("ap.paymentTitle")} className="mb-6">
+          <div className="flex flex-wrap items-center gap-4">
+            <p className="text-lg font-extrabold text-slate-900">{money(payment.amount)}</p>
+            <p className="text-sm text-slate-500">{t("ap.paymentFrom", { date: shortDate(payment.date), method: methodText(t, payment.method) })}</p>
+            <PaymentBadge status={payment.status} />
+          </div>
+          {payment.status === "pending" && (
+            <div className="mt-4 space-y-4">
+              <div className="flex flex-wrap items-center gap-3 text-sm">
+                <span className="rounded-xl bg-slate-100 px-4 py-2 font-semibold text-slate-700">{t("ap.nowDue", { sum: money(Math.max(calculation.due, 0)) })}</span>
+                <FiSend className="h-4 w-4 text-slate-300" />
+                <span className="rounded-xl bg-emerald-50 px-4 py-2 font-semibold text-emerald-700">{t("ap.afterDue", { sum: money(Math.max(calculation.dueAfterPending, 0)) })}</span>
+              </div>
+              <p className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700"><FiInfo className="mt-0.5 h-4 w-4 shrink-0" />{t("ap.pendingInfo")}</p>
+              {open && <Btn variant="success" disabled={busy !== null} onClick={() => run("confirm", () => api.accounts.confirmPayment(account.id, payment.id))}>{busy === "confirm" ? <Spinner className="h-4 w-4" /> : <FiCheckCircle className="h-4 w-4" />}{t("ap.confirmBtn")}</Btn>}
+            </div>
+          )}
+          {payment.status === "confirmed" && <p className="mt-3 flex items-center gap-2 text-sm text-emerald-600"><FiCheckCircle className="h-4 w-4" />{t("ap.paymentConfirmed")}</p>}
+        </Card>
+      )}
+      {open && (
+        <Card title={t("ap.actionsTitle")} className="mb-6">
+          <div className="space-y-5">
+            {appeal.status === "new" && (
+              <div className="flex flex-wrap items-center gap-3">
+                <Btn disabled={busy !== null} onClick={() => run("start", () => api.appeals.start(appeal.id))}>{busy === "start" ? <Spinner className="h-4 w-4" /> : <FiSend className="h-4 w-4" />}{t("ap.startBtn", { dept: t(`dept.${appeal.departmentId}.short`) })}</Btn>
+                <p className="text-sm text-slate-500">{t("ap.startHint")}</p>
+              </div>
+            )}
+            {appeal.status === "in_progress" && (
+              <div className="space-y-3">
+                {appeal.category === "payment" && payment?.status === "pending" && <p className="text-sm text-slate-500">{t("ap.paymentHint")}</p>}
+                <Field label={t("ap.answerLabel")}>
+                  <textarea value={answer} onChange={(e) => setAnswer(e.target.value)} rows={6} className={inputCls} placeholder={t("ap.answerPlaceholder")} />
+                </Field>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Btn disabled={busy !== null || answer.trim().length < 10} onClick={() => run("resolve", () => api.appeals.resolve(appeal.id, answer))}>{busy === "resolve" ? <Spinner className="h-4 w-4" /> : <FiCheckCircle className="h-4 w-4" />}{t("ap.resolveBtn")}</Btn>
+                  <p className="text-xs text-slate-400">{t("ap.draftHint")}</p>
+                </div>
+              </div>
+            )}
+            <div className="border-t border-slate-100 pt-4">
+              <span className="mb-1.5 block text-sm font-semibold text-slate-600">{t("ap.transferLabel")}</span>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <select value={transferDept} onChange={(e) => setTransferDept(e.target.value)} className={`${inputCls} sm:max-w-xs`} aria-label={t("ap.transferLabel")}>
+                  <option value="">{t("ap.transferPlaceholder")}</option>
+                  {DEPARTMENTS.filter((d) => d.id !== appeal.departmentId).map((d) => <option key={d.id} value={d.id}>{t(`dept.${d.id}`)}</option>)}
+                </select>
+                <Btn variant="secondary" disabled={!transferDept || busy !== null} onClick={() => run("transfer", () => api.appeals.transfer(appeal.id, transferDept))}>{busy === "transfer" ? <Spinner className="h-4 w-4" /> : <FiSend className="h-4 w-4" />}{t("ap.transferBtn")}</Btn>
+              </div>
+            </div>
+          </div>
+        </Card>
+      )}
+      {appeal.status === "resolved" && (
+        <Card title={t("ap.finishTitle")} className="mb-6">
+          <div className="flex flex-wrap items-center gap-3">
+            <Btn variant="success" disabled={busy !== null} onClick={() => run("close", () => api.appeals.close(appeal.id))}>{busy === "close" ? <Spinner className="h-4 w-4" /> : <FiCheckCircle className="h-4 w-4" />}{t("ap.closeBtn")}</Btn>
+            <p className="text-sm text-slate-500">{t("ap.closeHint")}</p>
+          </div>
+        </Card>
+      )}
+      {appeal.resolution && (
+        <Card title={t("ap.resolutionTitle")} className="mb-6" action={<div className="flex items-center gap-2"><CopyBtn text={appeal.resolution} /><Link to={`/print/appeal/${appeal.number}`} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"><FiPrinter className="h-4 w-4" />{t("print.answerBtn")}</Link></div>}>
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+            <p className="whitespace-pre-line text-sm leading-relaxed text-emerald-900">{appeal.resolution}</p>
+          </div>
+          {appeal.status === "resolved" && <p className="mt-3 text-xs text-slate-400">{t("ap.channelNote", { channel: channelText(t, appeal.channel) })}</p>}
+        </Card>
+      )}
+      <Card title={t("ap.historyTitle")}>
+        <ol className="space-y-5">
+          {appeal.events.map((ev, i) => (
+            <li key={ev.id} className="relative flex gap-4">
+              <div className="flex flex-col items-center">
+                <span className={`mt-1 h-3 w-3 shrink-0 rounded-full ${i === appeal.events.length - 1 ? "bg-brand-600" : "bg-brand-200"}`} />
+                {i < appeal.events.length - 1 && <span className="w-px flex-1 bg-slate-200" />}
+              </div>
+              <div className="pb-1">
+                <p className="text-sm font-bold text-slate-800">{ev.title}</p>
+                <p className="text-xs text-slate-400">{dateTimeRu(ev.date)} · {ev.author}</p>
+                <p className="mt-1 text-sm text-slate-600">{ev.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </Card>
+    </div>
+  )
 }
-export const api = {
-  reference: { tariff: async () => { await delay(120); return TARIFF }, departments: async () => { await delay(120); return loadDb().departments }, categories: async () => { await delay(120); return CATEGORIES } },
-  departments: {
-    add: async (input: { name: string; shortName: string; description: string; phone: string; hours: string }) => { await delay(400); const db = loadDb(); const dept: Department = { id: `dep-${uid("d")}`, name: input.name.trim(), shortName: input.shortName.trim() || input.name.trim(), description: input.description.trim(), phone: input.phone.trim(), hours: input.hours.trim() }; db.departments.push(dept); saveDb(db); return dept },
-    remove: async (id: string) => { await delay(400); const db = loadDb(); db.departments = db.departments.filter((d) => d.id !== id); saveDb(db) }
-  },
-  accounts: {
-    list: async (query = "") => { await delay(); const db = loadDb(); const q = query.trim().toLowerCase(); if (!q) return db.accounts; const d = norm(q); return db.accounts.filter((a) => (d.length > 0 && a.number.includes(d)) || a.resident.toLowerCase().includes(q) || a.address.toLowerCase().includes(q)) },
-    create: async (input: { number: string; resident: string; address: string; persons: number; meter: string; volume: number; meterPrev: number; meterCurr: number; previousBalance: number }) => { await delay(500); const db = loadDb(); const d = norm(input.number); if (d.length < 4) throw new Error("Short number"); if (db.accounts.some((a) => a.number === d)) throw new Error("Exists"); const acc: Account = { id: `acc-${d}`, number: d, resident: input.resident.trim(), address: input.address.trim(), persons: input.persons, meter: input.meter.trim(), volume: input.meterCurr - input.meterPrev, meterPrev: input.meterPrev, meterCurr: input.meterCurr, previousBalance: input.previousBalance, payments: [] }; db.accounts.push(acc); saveDb(db); return acc },
-    get: async (id: string) => { await delay(); return reqAcc(loadDb(), id) },
-    calculation: async (id: string, periodLabel?: string) => { await delay(); return calculate(reqAcc(loadDb(), id), periodLabel) },
-    confirmPayment: async (accountId: string, paymentId: string) => { await delay(600); const db = loadDb(); return calculate(confirmPay(db, accountId, paymentId)) }
-  },
-  appeals: {
-    list: async (filters?: { status?: AppealStatus | "all"; category?: CategoryId | "all"; query?: string; accountId?: string; departmentId?: string }) => { await delay(); const db = loadDb(); let items = [...db.appeals]; if (filters?.accountId) { const acc = db.accounts.find((a) => a.id === filters.accountId || a.number === norm(filters.accountId ?? "")); items = items.filter((a) => a.accountId === (acc ? acc.id : filters.accountId)) } if (filters?.departmentId) items = items.filter((a) => a.departmentId === filters.departmentId); if (filters?.status && filters.status !== "all") items = items.filter((a) => a.status === filters.status); if (filters?.category && filters.category !== "all") items = items.filter((a) => a.category === filters.category); const q = filters?.query?.trim().toLowerCase() ?? ""; if (q) items = items.filter((a) => { const acc = db.accounts.find((x) => x.id === a.accountId); return a.number.includes(q) || a.text.toLowerCase().includes(q) || (acc ? acc.resident.toLowerCase().includes(q) || acc.number.includes(q) : false) }); return items.sort((a, b) => b.createdAt.localeCompare(a.createdAt)) },
-    get: async (number: string) => { await delay(); const db = loadDb(); const appeal = reqApp(db, number); const account = reqAcc(db, appeal.accountId); return { appeal, account, calculation: calculate(account), department: departmentById(appeal.departmentId), category: categoryById(appeal.category) } },
-    create: async (input: NewAppealInput) => { await delay(500); const db = loadDb(); const account = reqAcc(db, input.accountId); const category = categoryById(input.category); const now = new Date(); const number = `2026-${String(db.seq).padStart(4, "0")}`; db.seq += 1; let paymentId: string | undefined; if (input.category === "payment" && input.paymentAmount && input.paymentAmount > 0) { paymentId = uid("p"); account.payments.push({ id: paymentId, date: input.paymentDate ? new Date(`${input.paymentDate}T12:00:00`).toISOString() : now.toISOString(), amount: round2(input.paymentAmount), method: input.paymentMethod?.trim() || "Client", status: "pending", note: "Pending" }) } const appeal: Appeal = { id: number, number, createdAt: now.toISOString(), accountId: account.id, category: input.category, departmentId: category.departmentId, status: "new", dueDate: addBusinessDays(now, category.days).toISOString(), channel: input.channel, text: input.text.trim(), paymentId, attachments: input.attachments ?? [], events: [{ id: uid("ev"), date: now.toISOString(), title: "Created", text: `${departmentById(category.departmentId).name} (${category.days}d)`, author: "Operator" }] }; db.appeals.push(appeal); saveDb(db); return appeal },
-    start: async (id: string) => { await delay(400); const db = loadDb(); const a = reqApp(db, id); a.status = "in_progress"; pushEv(a, "Started", departmentById(a.departmentId).name, "Operator"); saveDb(db); return a },
-    transfer: async (id: string, departmentId: string) => { await delay(400); const db = loadDb(); const a = reqApp(db, id); a.departmentId = departmentId; a.status = "in_progress"; pushEv(a, "Transferred", departmentById(departmentId).name, "Operator"); saveDb(db); return a },
-    suggest: async (id: string) => { await delay(200); const db = loadDb(); return sugRes(db, reqApp(db, id)) },
-    resolve: async (id: string, resolution: string) => { await delay(500); const db = loadDb(); const a = reqApp(db, id); a.status = "resolved"; a.resolution = resolution.trim(); pushEv(a, "Resolved", a.resolution, departmentById(a.dep
+===== END FILE =====
+===== FILE: src\pages\Appeals.tsx =====
+import { useState } from "react"
+import { Link, useNavigate, useSearchParams } from "react-router-dom"
+import { FiPlusCircle, FiSearch } from "react-icons/fi"
+import { api } from "../services/api"
+import { useAsync, usePageTitle } from "../lib/hooks"
+import { useI18n, dueText } from "../i18n"
+import { Btn, Card, CategoryBadge, Empty, ErrorBox, Loader, PageHeader, StatusBadge, inputCls } from "../components/ui"
+import { appealStatusMeta, daysUntil, shortDate } from "../lib/format"
+import { CATEGORIES } from "../services/seed"
+import type { AppealStatus, CategoryId } from "../services/types"
+
+export const Appeals = () => {
+  const { t } = useI18n()
+  usePageTitle(t("nav.appeals"))
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const deptFilter: string | undefined = undefined
+  const canCreate = !deptFilter
+
+  const [status, setStatus] = useState<AppealStatus | "all">("all")
+  const [category, setCategory] = useState<CategoryId | "all">("all")
+  const [query, setQuery] = useState(params.get("q") ?? "")
+  const { data, loading, error } = useAsync(() => api.appeals.list({ status, category, query, departmentId: deptFilter }), [status, category, query, deptFilter])
+  const accounts = useAsync(() => api.accounts.list(), [])
+
+  const accountName = (accountId: string) => {
+    const account = accounts.data?.find((a) => a.id === accountId)
+    return account ? t("appeals.residentLine", { name: account.resident, number: account.number }) : accountId
+  }
+
+  return (
+    <div>
+      <PageHeader title={t("appeals.title")} subtitle={t("appeals.subtitle")} actions={canCreate ? <Btn onClick={() => navigate("/appeals/new")}><FiPlusCircle className="h-4 w-4" />{t("nav.new")}</Btn> : undefined} />
+      <Card className="mb-6">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
+          <div className="relative md:col-span-2">
+            <FiSearch className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} className={`${inputCls} pl-10`} placeholder={t("appeals.searchPlaceholder")} aria-label={t("appeals.searchPlaceholder")} />
+          </div>
+          <select value={status} onChange={(e) => setStatus(e.target.value as AppealStatus | "all")} className={inputCls}>
+            <option value="all">{t("appeals.allStatuses")}</option>
+            {(Object.keys(appealStatusMeta) as AppealStatus[]).map((s) => <option key={s} value={s}>{t(`status.${s}`)}</option>)}
+          </select>
+          <select value={category} onChange={(e) => setCategory(e.target.value as CategoryId | "all")} className={inputCls}>
+            <option value="all">{t("appeals.allCategories")}</option>
+            {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{t(`cat.${c.id}`)}</option>)}
+          </select>
+        </div>
+      </Card>
+      {loading && <Loader />}
+      {error && <ErrorBox message={error} />}
+      {data && data.length === 0 && <Card><Empty title={t("appeals.emptyTitle")} text={t("appeals.emptyText")} /></Card>}
+      {data && data.length > 0 && (
+        <Card title={t("appeals.count", { n: data.length })}>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[900px] text-left text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-400">
+                  <th className="pb-3 pr-4 font-semibold">{t("appeals.col.num")}</th>
+                  <th className="pb-3 pr-4 font-semibold">{t("acc.col.date")}</th>
+                  <th className="pb-3 pr-4 font-semibold">{t("accounts.col.resident")}</th>
+                  <th className="pb-3 pr-4 font-semibold">{t("appeals.col.category")}</th>
+                  <th className="pb-3 pr-4 font-semibold">{t("appeals.col.dept")}</th>
+                  <th className="pb-3 pr-4 font-semibold">{t("appeals.col.due")}</th>
+                  <th className="pb-3 font-semibold">{t("acc.col.status")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {data.map((a) => {
+                  const open = a.status === "new" || a.status === "in_progress"
+                  const left = daysUntil(a.dueDate)
+                  return (
+                    <tr key={a.id} className="cursor-pointer transition hover:bg-slate-50" onClick={() => navigate(`/appeals/${a.number}`)}>
+                      <td className="py-3 pr-4"><Link to={`/appeals/${a.number}`} className="font-bold text-brand-700 hover:underline">{a.number}</Link></td>
+                      <td className="py-3 pr-4 text-slate-500">{shortDate(a.createdAt)}</td>
+                      <td className="py-3 pr-4 text-xs text-slate-500">{accountName(a.accountId)}</td>
+                      <td className="py-3 pr-4"><CategoryBadge id={a.category} /></td>
+                      <td className="py-3 pr-4 text-xs text-slate-500">{t(`dept.${a.departmentId}.short`)}</td>
+                      <td className="py-3 pr-4">
+                        <p>{shortDate(a.dueDate)}</p>
+                        <p className={`text-xs ${open && left < 0 ? "font-bold text-rose-600" : open && left === 0 ? "font-semibold text-amber-600" : "text-slate-400"}`}>{open ? dueText(t, a.dueDate) : t("due.done")}</p>
+                      </td>
+                      <td className="py-3"><StatusBadge status={a.status} /></td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
+    </div>
+  )
+}
+===== END FILE =====
+===== FILE: src\pages\Dashboard.tsx =====
+import { useState } from "react"
+import type { FormEvent } from "react"
+import { Link, useNavigate } from "react-router-dom"
+import { FiAlertTriangle, FiArrowRight, FiClock, FiCreditCard, FiDroplet, FiSearch, FiTool } from "react-icons/fi"
+import { api } from "../services/api"
+import { useAsync, usePageTitle } from "../lib/hooks"
+import { useI18n } from "../i18n"
+import { Btn, Card, CategoryBadge, ErrorBox, Loader, PageHeader, StatCard, StatusBadge, inputCls } from "../components/ui"
+import { money, shortDate } from "../lib/format"
+
+export const Dashboard = () => {
+  const { t } = useI18n()
+  usePageTitle(t("dash.title"))
+  const navigate = useNavigate()
+  const [query, setQuery] = useState("")
+  const stats = useAsync(() => api.stats(), [])
+  const recent = useAsync(() => api.appeals.list(), [])
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    navigate(`/accounts?q=${encodeURIComponent(query.trim())}`)
+  }
+  return (
+    <div>
+      <PageHeader title={t("dash.title")} subtitle={t("dash.subtitle", { period: t("period.nov2026") })} />
+      <Card className="mb-6">
+        <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row">
+          <div className="relative flex-1">
+            <FiSearch className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} className={`${inputCls} pl-10`} placeholder={t("dash.searchPlaceholder")} aria-label={t("dash.searchPlaceholder")} />
+          </div>
+          <Btn type="submit"><FiSearch className="h-4 w-4" />{t("dash.searchBtn")}</Btn>
+        </form>
+      </Card>
+      {stats.error && <ErrorBox message={stats.error} />}
+      {!stats.data && !stats.error && <Loader />}
+      {stats.data && (
+        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard icon={<FiClock className="h-4 w-4" />} label={t("dash.stat.open")} value={String(stats.data.open)} hint={t("dash.stat.openHint", { n: stats.data.appeals })} tone="bg-amber-50 text-amber-600" />
+          <StatCard icon={<FiAlertTriangle className="h-4 w-4" />} label={t("dash.stat.overdue")} value={String(stats.data.overdue)} hint={t("dash.stat.overdueHint")} tone="bg-rose-50 text-rose-600" />
+          <StatCard icon={<FiCreditCard className="h-4 w-4" />} label={t("dash.stat.pending")} value={String(stats.data.pendingPayments)} hint={t("dash.stat.pendingHint", { sum: money(stats.data.pendingAmount) })} tone="bg-violet-50 text-violet-600" />
+          <StatCard icon={<FiDroplet className="h-4 w-4" />} label={t("dash.stat.due")} value={money(stats.data.dueTotal)} hint={t("dash.stat.dueHint", { n: stats.data.accounts })} />
+        </div>
+      )}
+      <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <article className="rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-50 to-white p-5 shadow-sm">
+          <div className="flex items-center gap-2 text-brand-700"><FiCreditCard className="h-5 w-5" /><h2 className="font-bold">{t("dash.demo1.title")}</h2></div>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">{t("dash.demo1.text")}</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link to="/appeals/2026-0002" className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700">{t("dash.demo1.link")}<FiArrowRight className="h-4 w-4" /></Link>
+            <Link to="/accounts/acc-100003" className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">{t("dash.demo1.account")}</Link>
+          </div>
+        </article>
+        <article className="rounded-2xl border border-cyan-200 bg-gradient-to-br from-cyan-50 to-white p-5 shadow-sm">
+          <div className="flex items-center gap-2 text-cyan-700"><FiTool className="h-5 w-5" /><h2 className="font-bold">{t("dash.demo2.title")}</h2></div>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">{t("dash.demo2.text")}</p>
+          <div className="mt-4">
+            <Link to="/appeals/2026-0003" className="inline-flex items-center gap-2 rounded-xl bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-cyan-700">{t("dash.demo2.link")}<FiArrowRight className="h-4 w-4" /></Link>
+          </div>
+        </article>
+      </div>
+      <Card title={t("dash.recent")} action={<Link to="/appeals" className="text-sm font-semibold text-brand-700 hover:underline">{t("common.allAppeals")}</Link>}>
+        {recent.loading && <Loader />}
+        {recent.error && <ErrorBox message={recent.error} />}
+        {recent.data && (
+          <ul className="divide-y divide-slate-100">
+            {recent.data.slice(0, 6).map((a) => (
+              <li key={a.id}>
+                <Link to={`/appeals/${a.number}`} className="flex flex-wrap items-center gap-3 py-3 transition hover:bg-slate-50">
+                  <span className="font-bold text-brand-700">{"\u2116"} {a.number}</span>
+                  <CategoryBadge id={a.category} />
+                  <span className="min-w-0 flex-1 truncate text-sm text-slate-500">{a.text}</span>
+                  <span className="text-xs text-slate-400">{shortDate(a.createdAt)}</span>
+                  <StatusBadge status={a.status} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+    </div>
+  )
+}
+===== END FILE =====
+===== FILE: src\pages\Login.tsx =====
+import { useState } from "react"
+import type { FormEvent } from "react"
+import { Navigate, useNavigate } from "react-router-dom"
+import { FiArrowLeft, FiArrowRight, FiKey, FiLogIn, FiUser, FiUserPlus, FiUsers, FiX } from "react-icons/fi"
+import { api } from "../services/api"
+import { usePageTitle } from "../lib/hooks"
+import { useI18n } from "../i18n"
+import { LangSwitcher } from "../components/Layout"
+import { Btn, ErrorBox, Field, Spinner, inputCls } from "../components/ui"
+
+const STAFF_LOGINS = new Set(["admin", "operator"])
+
+export const Login = () => {
+  const { t } = useI18n()
+  usePageTitle(t("login.title"))
+  const navigate = useNavigate()
+  const session = api.auth.session()
+  if (session && session.role && window.location.pathname === "/login") {
+    return <Navigate to={session.role === "resident" ? "/my" : "/"} replace />
+  }
+
+  const [mode, setMode] = useState<"login" | "register">("login")
+  const [loginVal, setLoginVal] = useState("")
+  const [passVal, setPassVal] = useState("")
+  const [regName, setRegName] = useState("")
+  const [regLogin, setRegLogin] = useState("")
+  const [regPass, setRegPass] = useState("")
+
+  const [demoOpen, setDemoOpen] = useState(false)
+  const [busy, setBusy] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const openDemo = () => {
+    setError(null)
+    setDemoOpen(true)
+  }
+
+  const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    setError(null)
+    const clean = loginVal.trim()
+    if (!clean) { setError(t("login.err.loginRequired")); return }
+    if (!passVal.trim()) { setError(t("login.err.passwordRequired")); return }
+    setBusy("login")
+    try {
+      if (STAFF_LOGINS.has(clean.toLowerCase())) {
+        await api.auth.loginStaff(clean, passVal)
+        navigate("/")
+      } else {
+        await api.auth.loginResidentAccount(clean, passVal)
+        navigate("/my")
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("common.unknownError"))
+      setBusy(null)
+    }
+  }
+
+  const handleRegister = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    setError(null)
+    setBusy("register")
+    try {
+      await api.auth.registerResidentAccount({ name: regName, login: regLogin, password: regPass })
+      navigate("/my")
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("common.unknownError"))
+      setBusy(null)
+    }
+  }
+
+  const demoStaff = async () => {
+    setBusy("operator")
+    setError(null)
+    try {
+      await api.auth.loginRole("operator")
+      navigate("/")
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t("common.unknownError"))
+      setBusy(null)
+    }
+  }
+
+  const demoResident = async (accNum: string, keyId: string) => {
+    setBusy(keyId)
+    setError(null)
+    try {
+      await api.auth.loginResidentAccount(accNum, "1234")
+      navigate("/my")
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("common.unknownError"))
+      setBusy(null)
+    }
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col bg-gradient-to-br from-brand-700 via-brand-600 to-cyan-500 px-4 py-5 sm:py-8">
+      <header className="mx-auto flex w-full max-w-4xl items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5 text-white">
+          <img src="/logo.png" alt={t("org.name")} className="h-10 w-10 shrink-0 rounded-xl bg-white object-contain sm:h-11 sm:w-11" />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-extrabold sm:text-base">{t("org.name")}</p>
+            <p className="truncate text-xs text-white/75">{t("app.subtitle")}</p>
+          </div>
+        </div>
+        <div className="shrink-0">
+          <LangSwitcher compact />
+        </div>
+      </header>
+
+      <main className="mx-auto my-auto w-full max-w-md py-6">
+        <div className="rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
+          <div className="text-center">
+            <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">
+              {mode === "login" ? t("login.title") : t("login.registerTitle")}
+            </h1>
+            <p className="mt-1 text-xs text-slate-400 sm:text-sm">
+              {mode === "login" ? t("login.loginSubtitle") : t("login.registerSubtitle")}
+            </p>
+          </div>
+
+          {error && <div className="mt-4"><ErrorBox message={error} /></div>}
+
+          {mode === "login" ? (
+            <form onSubmit={handleLogin} className="mt-5 space-y-3.5">
+              <Field label={t("login.loginOrAccount")}>
+                <input
+                  value={loginVal}
+                  onChange={(e) => setLoginVal(e.target.value)}
+                  className={inputCls}
+                  placeholder="100006 / operator"
+                  autoComplete="username"
+                />
+              </Field>
+              <Field label={t("login.passwordOrPin")}>
+                <input
+                  value={passVal}
+                  onChange={(e) => setPassVal(e.target.value)}
+                  className={inputCls}
+                  type="password"
+                  placeholder="1234"
+                  autoComplete="current-password"
+                />
+              </Field>
+
+              <div className="grid grid-cols-2 gap-2.5 pt-1">
+                <Btn type="submit" className="w-full" disabled={busy !== null}>
+                  {busy === "login" ? <Spinner className="h-4 w-4" /> : <FiLogIn className="h-4 w-4" />}
+                  {t("login.signIn")}
+                </Btn>
+                <Btn
+                  type="button"
+                  variant="secondary"
+                  className="w-full"
+                  disabled={busy !== null}
+                  onClick={() => { setMode("register"); setError(null) }}
+                >
+                  <FiUserPlus className="h-4 w-4" />
+                  {t("login.signUp")}
+        

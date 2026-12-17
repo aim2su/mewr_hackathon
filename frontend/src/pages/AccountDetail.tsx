@@ -46,11 +46,11 @@ export const AccountDetail = () => {
       <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-5">
         <Card title={t("acc.calcTitle", { period: t("period.nov2026") })} className="lg:col-span-3">
           <dl className="space-y-3 text-sm">
-            <div className="flex items-center justify-between"><dt className="text-slate-500">{t("acc.row.volume")}</dt><dd className="font-semibold">{num(c.volume)} \u043c\u00b3</dd></div>
+            <div className="flex items-center justify-between"><dt className="text-slate-500">{t("acc.row.volume")}</dt><dd className="font-semibold">{num(c.volume)} м³</dd></div>
             <div className="flex items-center justify-between"><dt className="text-slate-500">{t("acc.row.tariff")}</dt><dd className="font-semibold">{money(c.tariff)} {t("common.perM3")}</dd></div>
             <div className="flex items-center justify-between"><dt className="text-slate-500">{t("acc.row.accrual")}</dt><dd className="font-semibold">{money(c.accrual)}</dd></div>
             <div className="flex items-center justify-between"><dt className="text-slate-500">{t("acc.row.balance")} {c.previousBalance > 0 ? t("acc.row.debt") : c.previousBalance < 0 ? t("acc.row.overpayMark") : ""}</dt><dd className={`font-semibold ${c.previousBalance > 0 ? "text-rose-600" : c.previousBalance < 0 ? "text-emerald-600" : "text-slate-400"}`}>{money(c.previousBalance)}</dd></div>
-            <div className="flex items-center justify-between"><dt className="text-slate-500">{t("acc.row.paid")}</dt><dd className="font-semibold text-emerald-600">\u2212 {money(c.confirmedTotal)}</dd></div>
+            <div className="flex items-center justify-between"><dt className="text-slate-500">{t("acc.row.paid")}</dt><dd className="font-semibold text-emerald-600">− {money(c.confirmedTotal)}</dd></div>
             <div className="flex items-center justify-between border-t border-slate-200 pt-4 text-base"><dt className="font-bold text-slate-900">{c.due < 0 ? t("acc.row.overpay") : t("acc.row.total")}</dt><dd className={`text-xl font-extrabold ${c.due > 0 ? "text-brand-700" : "text-emerald-600"}`}>{money(Math.abs(c.due))}</dd></div>
           </dl>
           {c.pendingTotal > 0 && (
@@ -111,7 +111,7 @@ export const AccountDetail = () => {
             {appeals.data.map((item) => (
               <li key={item.id}>
                 <Link to={`/appeals/${item.number}`} className="flex flex-wrap items-center gap-3 py-3 transition hover:bg-slate-50">
-                  <span className="font-bold text-brand-700">{"\u2116"} {item.number}</span>
+                  <span className="font-bold text-brand-700">{"№"} {item.number}</span>
                   <CategoryBadge id={item.category} />
                   <span className="min-w-0 flex-1 truncate text-sm text-slate-500">{item.text}</span>
                   <span className="text-xs text-slate-400">{shortDate(item.createdAt)}</span>

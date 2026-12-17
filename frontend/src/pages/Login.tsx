@@ -1,7 +1,7 @@
 import { useState } from "react"
 import type { FormEvent } from "react"
 import { Navigate, useNavigate } from "react-router-dom"
-import { FiArrowLeft, FiArrowRight, FiChevronRight, FiKey, FiLogIn, FiUser, FiUserPlus, FiUsers, FiX } from "react-icons/fi"
+import { FiArrowLeft, FiArrowRight, FiKey, FiLogIn, FiUser, FiUserPlus, FiUsers, FiX } from "react-icons/fi"
 import { api } from "../services/api"
 import { usePageTitle } from "../lib/hooks"
 import { useI18n } from "../i18n"
@@ -27,13 +27,11 @@ export const Login = () => {
   const [regPass, setRegPass] = useState("")
 
   const [demoOpen, setDemoOpen] = useState(false)
-  const [demoStep, setDemoStep] = useState<"type" | "resident">("type")
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const openDemo = () => {
     setError(null)
-    setDemoStep("type")
     setDemoOpen(true)
   }
 
@@ -130,7 +128,7 @@ export const Login = () => {
                   value={loginVal}
                   onChange={(e) => setLoginVal(e.target.value)}
                   className={inputCls}
-                  placeholder="100003 / operator"
+                  placeholder="100006 / operator"
                   autoComplete="username"
                 />
               </Field>
@@ -229,25 +227,9 @@ export const Login = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
           <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
-              <div className="flex items-center gap-2">
-                {demoStep === "resident" && (
-                  <button
-                    type="button"
-                    onClick={() => { setDemoStep("type"); setError(null) }}
-                    className="rounded-xl border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50"
-                    aria-label={t("common.back")}
-                  >
-                    <FiArrowLeft className="h-4 w-4" />
-                  </button>
-                )}
-                <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-brand-600">
-                    {demoStep === "type" ? t("login.demoEyebrow") : t("login.demoEyebrowAccount")}
-                  </p>
-                  <h2 className="text-base font-extrabold text-slate-900 sm:text-lg">
-                    {demoStep === "type" ? t("login.demoWho") : t("login.demoChooseAccount")}
-                  </h2>
-                </div>
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-brand-600">{t("login.demoEyebrow")}</p>
+                <h2 className="text-base font-extrabold text-slate-900 sm:text-lg">{t("login.demoWho")}</h2>
               </div>
               <button
                 type="button"
@@ -259,76 +241,47 @@ export const Login = () => {
               </button>
             </div>
 
-            {demoStep === "type" ? (
-              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <button
-                  type="button"
-                  onClick={() => setDemoStep("resident")}
-                  className="group flex flex-col justify-between rounded-2xl border-2 border-slate-200 p-5 text-left transition hover:border-cyan-500 hover:bg-cyan-50/40"
-                >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-50 text-cyan-600 transition group-hover:bg-cyan-500 group-hover:text-white">
-                    <FiUser className="h-5 w-5" />
-                  </span>
-                  <div className="mt-4">
-                    <p className="flex items-center justify-between text-base font-extrabold text-slate-900">
-                      {t("login.demoConsumer")}
-                      <FiChevronRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-cyan-600" />
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                      {t("login.demoConsumerDesc")}
-                    </p>
-                  </div>
-                </button>
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                disabled={busy !== null}
+                onClick={() => demoResident("100006", "demo-100006")}
+                className="group flex flex-col justify-between rounded-2xl border-2 border-slate-200 p-5 text-left transition hover:border-cyan-500 hover:bg-cyan-50/40 disabled:opacity-60"
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-50 text-cyan-600 transition group-hover:bg-cyan-500 group-hover:text-white">
+                  <FiUser className="h-5 w-5" />
+                </span>
+                <div className="mt-4">
+                  <p className="flex items-center justify-between text-base font-extrabold text-slate-900">
+                    <span className="flex-1 pr-2 break-words">{t("login.demoConsumer")}</span>
+                    {busy === "demo-100006" ? <Spinner className="h-4 w-4 text-cyan-600 shrink-0" /> : <FiArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-cyan-600 shrink-0" />}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                    {t("login.demoConsumerDesc")}
+                  </p>
+                </div>
+              </button>
 
-                <button
-                  type="button"
-                  disabled={busy !== null}
-                  onClick={demoStaff}
-                  className="group flex flex-col justify-between rounded-2xl border-2 border-slate-200 p-5 text-left transition hover:border-brand-600 hover:bg-brand-50/40 disabled:opacity-60"
-                >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white">
-                    <FiUsers className="h-5 w-5" />
-                  </span>
-                  <div className="mt-4">
-                    <p className="flex items-center justify-between text-base font-extrabold text-slate-900">
-                      {t("login.demoStaff")}
-                      {busy === "operator" ? <Spinner className="h-4 w-4 text-brand-600" /> : <FiArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-brand-600" />}
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                      {t("login.demoStaffDesc")}
-                    </p>
-                  </div>
-                </button>
-              </div>
-            ) : (
-              <div className="mt-4 space-y-2.5">
-                <button
-                  type="button"
-                  disabled={busy !== null}
-                  onClick={() => demoResident("100003", "demo-100003")}
-                  className="flex w-full items-center justify-between rounded-2xl border border-slate-200 p-4 text-left transition hover:border-cyan-500 hover:bg-cyan-50/40 disabled:opacity-60"
-                >
-                  <div>
-                    <p className="text-sm font-extrabold text-slate-900">{t("login.demoAccount100003")}</p>
-                    <p className="text-xs text-slate-500">{t("login.demoAccount100003Desc")}</p>
-                  </div>
-                  {busy === "demo-100003" ? <Spinner className="h-4 w-4 text-cyan-600" /> : <FiArrowRight className="h-4 w-4 text-cyan-600" />}
-                </button>
-
-                <button
-                  type="button"
-                  disabled={busy !== null}
-                  onClick={() => demoResident("100005", "demo-100005")}
-                  className="flex w-full items-center justify-between rounded-2xl border border-slate-200 p-4 text-left transition hover:border-cyan-500 hover:bg-cyan-50/40 disabled:opacity-60"
-                >
-                  <div>
-                    <p className="text-sm font-extrabold text-slate-900">{t("login.demoAccount100005")}</p>
-                    <p className="text-xs text-slate-500">{t("login.demoAccount100005Desc")}</p>
-                  </div>
-                  {busy === "demo-100005" ? <Spinner className="h-4 w-4 text-cyan-600" /> : <FiArrowRight className="h-4 w-4 text-cyan-600" />}
-                </button>
-              </div>
-            )}
+              <button
+                type="button"
+                disabled={busy !== null}
+                onClick={demoStaff}
+                className="group flex flex-col justify-between rounded-2xl border-2 border-slate-200 p-5 text-left transition hover:border-brand-600 hover:bg-brand-50/40 disabled:opacity-60"
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white">
+                  <FiUsers className="h-5 w-5" />
+                </span>
+                <div className="mt-4">
+                  <p className="flex items-center justify-between text-base font-extrabold text-slate-900">
+                    <span className="flex-1 pr-2 break-words">{t("login.demoStaff")}</span>
+                    {busy === "operator" ? <Spinner className="h-4 w-4 text-brand-600 shrink-0" /> : <FiArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-brand-600 shrink-0" />}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                    {t("login.demoStaffDesc")}
+                  </p>
+                </div>
+              </button>
+            </div>
           </div>
         </div>
       )}

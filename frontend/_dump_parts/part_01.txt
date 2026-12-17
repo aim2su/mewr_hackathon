@@ -1,61 +1,25 @@
-=== PROJECT TREE ===
-audit_report.txt
-index.html
-package.json
-package-lock.json
-public
-public\logo.png
-public\logo.svg
-src
-src\App.tsx
-src\components
-src\components\Guards.tsx
-src\components\Layout.tsx
-src\components\PhotoUpload.tsx
-src\components\ResidentLayout.tsx
-src\components\ui.tsx
-src\i18n
-src\i18n\index.tsx
-src\i18n\ru.ts
-src\i18n\tg.ts
-src\index.css
-src\lib
-src\lib\format.ts
-src\lib\geo.ts
-src\lib\hooks.ts
-src\lib\seed.ts
-src\lib\types.ts
-src\main.tsx
-src\pages
-src\pages\AccountDetail.tsx
-src\pages\Accounts.tsx
-src\pages\AccountsNew.tsx
-src\pages\Admin.tsx
-src\pages\AppealDetail.tsx
-src\pages\Appeals.tsx
-src\pages\Dashboard.tsx
-src\pages\Login.tsx
-src\pages\MapPage.tsx
-src\pages\MyAppealDetail.tsx
-src\pages\MyAppeals.tsx
-src\pages\MyHome.tsx
-src\pages\MyNew.tsx
-src\pages\NewAppeal.tsx
-src\pages\PrintAccount.tsx
-src\pages\PrintAppeal.tsx
-src\pages\Privacy.tsx
-src\pages\Reference.tsx
-src\services
-src\services\api.ts
-src\services\seed.ts
-src\services\store.ts
-src\services\types.ts
-tsconfig.json
-vercel.json
-vite.config.ts
-
-=== ROOT CONFIG FILES ===
---- FILE: package.json ---
+===== FILE: index.html =====
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#257ceb" />
+    <link rel="icon" type="image/png" href="/logo.png?v=2" />
+    <link rel="shortcut icon" type="image/png" href="/logo.png?v=2" />
+    <link rel="apple-touch-icon" href="/logo.png?v=2" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <title>Vodokanal</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+===== END FILE =====
+===== FILE: package.json =====
 {
   "name": "vodokanal-abonent-frontend",
   "private": true,
@@ -86,27 +50,8 @@ vite.config.ts
   }
 }
 
---- FILE: index.html ---
-<!doctype html>
-<html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#257ceb" />
-    <link rel="icon" type="image/png" href="/logo.png?v=2" />
-    <link rel="shortcut icon" type="image/png" href="/logo.png?v=2" />
-    <link rel="apple-touch-icon" href="/logo.png?v=2" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <title>Vodokanal</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
---- FILE: tsconfig.json ---
+===== END FILE =====
+===== FILE: tsconfig.json =====
 {
   "compilerOptions": {
     "target": "ES2020",
@@ -128,7 +73,8 @@ vite.config.ts
   },
   "include": ["src", "vite.config.ts"]
 }
---- FILE: vite.config.ts ---
+===== END FILE =====
+===== FILE: vite.config.ts =====
 import { defineConfig } from "vite"
 import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
@@ -137,11 +83,11 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: { port: 5173 }
 })
---- FILE: vercel.json ---
+===== END FILE =====
+===== FILE: vercel.json =====
 {"rewrites":[{"source":"/(.*)","destination":"/index.html"}]}
-
-=== SRC FILES ===
---- FILE: src\App.tsx ---
+===== END FILE =====
+===== FILE: src\App.tsx =====
 import { useEffect } from "react"
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom"
 import { Layout } from "./components/Layout"
@@ -214,7 +160,64 @@ export const App = () => (
     </Routes>
   </BrowserRouter>
 )
---- FILE: src\components\Guards.tsx ---
+===== END FILE =====
+===== FILE: src\index.css =====
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  --color-brand-50: #eff8ff;
+  --color-brand-100: #dbeffe;
+  --color-brand-200: #bfe3fe;
+  --color-brand-300: #93d2fd;
+  --color-brand-400: #60b7fa;
+  --color-brand-500: #3b9af6;
+  --color-brand-600: #257ceb;
+  --color-brand-700: #1d65d8;
+  --color-brand-800: #1e52af;
+  --color-brand-900: #1e478a;
+  --color-brand-950: #172c54;
+}
+
+@layer base {
+  body {
+    @apply bg-slate-100 text-slate-800 antialiased;
+  }
+  ::selection {
+    @apply bg-brand-200 text-brand-900;
+  }
+}
+
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+}
+===== END FILE =====
+===== FILE: src\main.tsx =====
+import { StrictMode } from "react"
+import { createRoot } from "react-dom/client"
+import { App } from "./App"
+import { I18nProvider } from "./i18n"
+import "./index.css"
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <I18nProvider>
+      <App />
+    </I18nProvider>
+  </StrictMode>
+)
+===== END FILE =====
+===== FILE: src\components\Guards.tsx =====
 import { Navigate, useLocation } from "react-router-dom"
 import { api } from "../services/api"
 import type { Role } from "../services/types"
@@ -242,7 +245,8 @@ export const RequireResident = ({ children }: { children: React.ReactNode }) => 
   }
   return <>{children}</>
 }
---- FILE: src\components\Layout.tsx ---
+===== END FILE =====
+===== FILE: src\components\Layout.tsx =====
 import { useState } from "react"
 import { Link, NavLink, Outlet } from "react-router-dom"
 import { FiBookOpen, FiHome, FiLogOut, FiMap, FiMessageSquare, FiPlusCircle, FiRefreshCw, FiShield, FiUsers } from "react-icons/fi"
@@ -299,7 +303,7 @@ export const Layout = () => {
         </div>
         {session && (
           <div className="mx-3 mb-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{session.role}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{t(`role.${session.role}`)}</p>
             <p className="truncate text-xs font-bold text-slate-700">{session.name}</p>
           </div>
         )}
@@ -382,7 +386,8 @@ export const Layout = () => {
     </div>
   )
 }
---- FILE: src\components\PhotoUpload.tsx ---
+===== END FILE =====
+===== FILE: src\components\PhotoUpload.tsx =====
 import { useRef, useState } from "react"
 import { FiCamera, FiImage, FiX } from "react-icons/fi"
 import { useI18n } from "../i18n"
@@ -474,7 +479,8 @@ export const PhotoUpload = ({ value, onChange }: { value: Attachment[]; onChange
     </div>
   )
 }
---- FILE: src\components\ResidentLayout.tsx ---
+===== END FILE =====
+===== FILE: src\components\ResidentLayout.tsx =====
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom"
 import { FiHome, FiLogOut, FiMessageSquare, FiPlusCircle } from "react-icons/fi"
 import { api } from "../services/api"
@@ -490,16 +496,17 @@ export const ResidentLayout = () => {
   const navigate = useNavigate()
   const session = api.auth.session()
   const logout = () => { api.auth.logout(); navigate("/login") }
-  const accLabel = session?.accountNumber ? `${t("dash.demo1.account")} ${session.accountNumber}` : "No account"
+  const accLabel = session?.accountNumber ? `${t("dash.demo1.account")} ${session.accountNumber}` : t("my.noAccount")
   return (
     <div className="min-h-screen bg-slate-100">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur"><div className="mx-auto flex max-w-4xl flex-wrap items-center gap-3 px-4 py-3"><img src="/logo.png" alt={t("org.name")} className="h-9 w-9 shrink-0 rounded-xl bg-white object-contain" /><div className="min-w-0 flex-1"><p className="truncate text-sm font-extrabold text-slate-900">{t("my.title")}</p><p className="truncate text-xs text-slate-400">{accLabel} / {session?.name} [resident]</p></div><nav className="hidden items-center gap-1 md:flex" aria-label={t("my.title")}>{tabs.map((tab) => (<NavLink key={tab.to} to={tab.to} end={tab.end} className={({ isActive }) => `rounded-xl px-3 py-2 text-sm font-semibold transition ${isActive ? "bg-brand-50 text-brand-700" : "text-slate-500 hover:bg-slate-50"}`}>{t(tab.key)}</NavLink>))}</nav><LangSwitcher compact /><button type="button" onClick={logout} className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition hover:bg-slate-50" aria-label={t("common.logout")}><FiLogOut className="h-4 w-4" /></button></div></header>
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur"><div className="mx-auto flex max-w-4xl flex-wrap items-center gap-3 px-4 py-3"><img src="/logo.png" alt={t("org.name")} className="h-9 w-9 shrink-0 rounded-xl bg-white object-contain" /><div className="min-w-0 flex-1"><p className="truncate text-sm font-extrabold text-slate-900">{t("my.title")}</p><p className="truncate text-xs text-slate-400">{accLabel} / {session?.name} [{t("role.resident")}]</p></div><nav className="hidden items-center gap-1 md:flex" aria-label={t("my.title")}>{tabs.map((tab) => (<NavLink key={tab.to} to={tab.to} end={tab.end} className={({ isActive }) => `rounded-xl px-3 py-2 text-sm font-semibold transition ${isActive ? "bg-brand-50 text-brand-700" : "text-slate-500 hover:bg-slate-50"}`}>{t(tab.key)}</NavLink>))}</nav><LangSwitcher compact /><button type="button" onClick={logout} className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition hover:bg-slate-50" aria-label={t("common.logout")}><FiLogOut className="h-4 w-4" /></button></div></header>
       <main className="mx-auto w-full max-w-4xl px-4 pb-32 pt-6 md:pb-10"><Outlet /><footer className="mt-8 border-t border-slate-200 pt-4 text-center text-xs text-slate-400"><Link to="/privacy" className="underline-offset-2 hover:underline">{t("privacy.link")}</Link></footer></main>
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 backdrop-blur md:hidden" aria-label={t("my.title")}><div className="mx-auto grid max-w-4xl grid-cols-3">{tabs.map((tab) => (<NavLink key={tab.to} to={tab.to} end={tab.end} className={({ isActive }) => `flex flex-col items-center gap-1 px-2 py-2.5 text-xs font-semibold transition ${isActive ? "text-brand-700" : "text-slate-400"}`}><tab.icon className="h-5 w-5" /><span className="truncate">{t(tab.key)}</span></NavLink>))}</div></nav>
     </div>
   )
 }
---- FILE: src\components\ui.tsx ---
+===== END FILE =====
+===== FILE: src\components\ui.tsx =====
 import { useState } from "react"
 import type { ButtonHTMLAttributes, ReactNode } from "react"
 import { FiAlertTriangle, FiCheck, FiCopy, FiInbox } from "react-icons/fi"
@@ -650,7 +657,8 @@ export const StatusStepper = ({ status }: { status: AppealStatus }) => {
 export const Input = ({ value, onChange, placeholder = "", type = "text", className = "" }: { value: string; onChange: (v: string) => void; placeholder?: string; type?: string; className?: string }) => (
   <input type={type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={`w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-200 ${className}`} />
 )
---- FILE: src\i18n\index.tsx ---
+===== END FILE =====
+===== FILE: src\i18n\index.tsx =====
 import { createContext, useContext, useEffect, useState } from "react"
 import type { ReactNode } from "react"
 import { ru } from "./ru"
@@ -739,7 +747,8 @@ export const hoursText = (t: TFunc, value: string) => {
   if (value === "Круглосуточно") return t("hours.247")
   return t("hours.weekday")
 }
---- FILE: src\i18n\ru.ts ---
+===== END FILE =====
+===== FILE: src\i18n\ru.ts =====
 export const ru: Record<string, string> = {
   "app.name": "ГУП Душанбе Водоканал",
   "app.subtitle": "Абонентский сервис · Душанбе",
@@ -819,7 +828,7 @@ export const ru: Record<string, string> = {
   "dash.stat.due": "К оплате по счетам",
   "dash.stat.dueHint": "по {n} лицевым счетам",
   "dash.demo1.title": "Демо: платёж не виден в счёте",
-  "dash.demo1.text": "Счёт 100003: жительница оплатила 23,00 с., но платёж на проверке. Подтвердите платёж в обращении — расчёт и ответ жителю обновятся автоматически.",
+  "dash.demo1.text": "Счёт 100003: жительница оплатила 18,00 смн, но платёж на проверке. Подтвердите платёж в обращении — расчёт и ответ жителю обновятся автоматически.",
   "dash.demo1.link": "Обращение 2026-0002",
   "dash.demo1.account": "Лицевой счёт",
   "dash.demo2.title": "Демо: слабый напор вечером",
@@ -901,401 +910,4 @@ export const ru: Record<string, string> = {
   "ap.startBtn": "Принять и передать: {dept}",
   "ap.startHint": "Обращение будет передано ответственному подразделению.",
   "ap.paymentHint": "Подтвердите платёж в блоке выше — ответ сформируется автоматически. Или отредактируйте текст вручную.",
-  "ap.answerLabel": "Итоговый ответ жителю (простыми словами)",
-  "ap.answerPlaceholder": "Сформулируйте понятный ответ без специальных терминов",
-  "ap.resolveBtn": "Сохранить итоговый ответ",
-  "ap.draftHint": "Черновик подготовлен автоматически, его можно отредактировать.",
-  "ap.transferLabel": "Передать в другое подразделение",
-  "ap.transferPlaceholder": "Выберите подразделение",
-  "ap.transferBtn": "Передать",
-  "ap.finishTitle": "Завершение",
-  "ap.closeBtn": "Ответ отправлен — закрыть обращение",
-  "ap.closeHint": "Ответ подготовлен и будет направлен жителю по каналу обращения.",
-  "ap.resolutionTitle": "Итоговый ответ жителю",
-  "ap.channelNote": "Канал направления ответа: {channel}",
-  "ap.historyTitle": "История обработки",
-  "ap.actionFail": "Не удалось выполнить действие",
-  "new.subtitle": "Категория, ответственное подразделение и срок ответа определяются автоматически",
-  "new.selectedLine": "Счёт {number} · {resident}",
-  "new.change": "Изменить",
-  "new.searchPlaceholder": "Введите номер счёта, фамилию или адрес",
-  "new.notFound": "Ничего не найдено. Проверьте номер счёта.",
-  "new.appealCard": "Обращение",
-  "new.textLabel": "Текст обращения (со слов жителя)",
-  "new.textPlaceholder": "Например: оплатила через приложение банка, но платёж не отображается в квитанции",
-  "new.channelLabel": "Канал обращения",
-  "new.routeInfo": "Ответственный: {dept} · срок ответа: {days} раб. дн. · ответ до {date}. Категория предложена по тексту, её можно изменить.",
-  "new.paymentCard": "Заявленный платёж",
-  "new.amountLabel": "Сумма, с.",
-  "new.dateLabel": "Дата платежа",
-  "new.methodLabel": "Способ оплаты",
-  "new.paymentNote": "Платёж будет добавлен в счёт со статусом «На проверке». После подтверждения сумма к оплате пересчитается, а ответ жителю обновится.",
-  "new.err.account": "Выберите лицевой счёт из списка.",
-  "new.err.text": "Опишите ситуацию подробнее — не менее 10 символов.",
-  "new.err.amount": "Укажите сумму заявленного платежа.",
-  "new.err.create": "Не удалось зарегистрировать обращение",
-  "ref.subtitle": "Тариф, категории обращений, подразделения и учебные сроки ответов",
-  "ref.tariffCard": "Условный тариф",
-  "ref.period": "период: {period}",
-  "ref.formulaCard": "Формула расчёта",
-  "ref.formula1": "Начисление за период = объём воды (м³) × тариф",
-  "ref.formula2": "К оплате = прежний остаток + начисление − учтённые платежи",
-  "ref.formula3": "Платежи «на проверке» не уменьшают сумму, пока не подтверждены",
-  "ref.catCard": "Категории обращений и сроки",
-  "ref.col.includes": "Что входит",
-  "ref.days": "{n} раб. дн.",
-  "ref.note": "Все данные учебные и вымышлены. Сроки ответов считаются в рабочих днях от даты регистрации обращения."
-,
-  "org.name": "ГУП Душанбе Водоканал",
-  "org.tagline": "Абонентская служба · учебный прототип",
-  "print.answerBtn": "Печать ответа",
-  "print.calcBtn": "Печать расчёта",
-  "print.docAnswer": "Ответ на обращение",
-  "print.docCalc": "Расчёт платы за воду",
-  "print.address": "Адрес",
-  "print.period": "Расчётный период",
-  "print.generated": "Документ сформирован",
-  "print.demoNote": "Учебный документ. Все данные вымышлены.",
-  "print.signature": "Оператор абонентской службы",
-  "print.back": "Назад",
-  "print.print": "Печать / PDF",
-  "print.hint": "В диалоге печати можно выбрать «Сохранить как PDF».",
-  "print.phone": "Справочная: доб. 201 · Диспетчерская: доб. 301",
-  "print.appealNo": "Обращение №"
-,
-  "login.title": "Вход в сервис",
-  "login.subtitle": "Учебный прототип · выберите роль",
-  "login.staff": "Сотрудник",
-  "login.staffDesc": "Абонентская служба: счета, обращения, расчёты",
-  "login.staffBtn": "Войти как сотрудник",
-  "login.resident": "Житель",
-  "login.residentDesc": "Личный кабинет: счёт, платежи, обращения",
-  "login.number": "Номер лицевого счёта",
-  "login.pin": "PIN-код",
-  "login.residentBtn": "Войти в кабинет",
-  "login.hint": "Учебный PIN: 1234 · демо-счета: 100003 (платёж), 100005 (напор)",
-  "login.demo1": "Демо: 100003 · платёж",
-  "login.demo2": "Демо: 100005 · напор",
-  "login.err.number": "Введите номер счёта",
-  "login.err.pin": "Введите PIN",
-  "common.logout": "Выйти",
-  "privacy.link": "Политика конфиденциальности",
-  "channel.cabinet": "Личный кабинет",
-  "my.title": "Личный кабинет",
-  "my.greeting": "Здравствуйте, {name}",
-  "my.dueZero": "Задолженности нет",
-  "my.appeals": "Мои обращения",
-  "my.searchStatus": "Проверка статуса по номеру",
-  "my.searchPlaceholder": "№ обращения, например 2026-0002",
-  "my.searchBtn": "Проверить",
-  "my.notFound": "Обращение не найдено или относится к другому счёту",
-  "my.payHint": "Оплатили, но платёж не отображается? Сообщите нам — проверим и учтём.",
-  "my.answerPending": "Ответ готовится. Срок ответа: {date}",
-  "my.createdAt": "Подано",
-  "my.newSubtitle": "Опишите вопрос — ответ появится в кабинете",
-  "my.textLabel": "Ваш вопрос или сообщение",
-  "my.submit": "Отправить обращение",
-  "my.nav.home": "Главная",
-  "my.demoNote": "Учебный кабинет. Все данные вымышлены."
-,
-  "nav.map": "Карта",
-  "map.title": "Карта диспетчера",
-  "map.subtitle": "Автоматическая привязка лицевых счетов по адресу (учебное геокодирование по улицам Душанбе)",
-  "map.filter.all": "Все счета",
-  "map.filter.debt": "С долгом",
-  "map.filter.pending": "Платёж на проверке",
-  "map.legend.ok": "Без долга",
-  "map.legend.debt": "С долгом",
-  "map.legend.pending": "Платёж на проверке",
-  "map.open": "Открыть счёт",
-  "accnew.title": "Новый лицевой счёт",
-  "accnew.subtitle": "Добавление жителя: счёт автоматически появится на карте диспетчера",
-  "accnew.resident": "ФИО жителя",
-  "accnew.persons": "Проживает, чел.",
-  "accnew.meter": "Счётчик (модель и номер)",
-  "accnew.volume": "Объём за период, м³",
-  "accnew.balance": "Прежний остаток, с.",
-  "accnew.submit": "Создать лицевой счёт",
-  "accnew.err.number": "Укажите номер счёта (минимум 4 цифры)",
-  "accnew.err.resident": "Укажите ФИО жителя",
-  "accnew.err.address": "Укажите адрес",
-  "accounts.addBtn": "Добавить жильца",
-  "att.title": "Фотографии",
-  "att.hint": "JPEG, PNG, WEBP, HEIC · до 3 фото · с телефона (камера или галерея) · сжимаются автоматически",
-  "att.add": "Добавить фото",
-  "att.err.count": "Максимум 3 фотографии",
-  "att.err.big": "Не удалось обработать файл: слишком большой или неподдерживаемый формат",
-  "att.gallery": "Приложенные фото"
-}
---- FILE: src\i18n\tg.ts ---
-export const tg: Record<string, string> = {
-  "app.name": "КВД Обу Корези Душанбе",
-  "app.subtitle": "Хизматрасонии абонентӣ · Душанбе",
-  "app.titleSuffix": "КВД Обу Корези Душанбе — хизматрасонии абонентӣ",
-  "lang.label": "Забони интерфейс",
-  "lang.dataNote": "Матнҳои сокинон, ҷавобҳо ва таърихи коркард — маълумоти сервери таълимӣ, ҳоло бо русӣ.",
-  "nav.dashboard": "Панел",
-  "nav.accounts": "Ҳисобҳои шахсӣ",
-  "nav.appeals": "Муроҷиатҳо",
-  "nav.new": "Муроҷиати нав",
-  "nav.reference": "Маълумотнома",
-  "layout.demoNote": "Прототипи таълимӣ. Ҳамаи маълумот хаёлӣ, ҳисобҳо намоишӣ мебошанд.",
-  "layout.reset": "Барқарор кардани маълумоти намоишӣ",
-  "common.loading": "Боркунии маълумот…",
-  "common.searching": "Ҷустуҷӯи ҳисобҳо…",
-  "common.copy": "Нусхабардорӣ",
-  "common.copied": "Нусха бардошта шуд",
-  "common.cancel": "Бекор кардан",
-  "common.unknownError": "Хатогии номаълум",
-  "common.notFoundPage": "Саҳифа ёфт нашуд",
-  "common.notFoundPageText": "Суроғаро санҷед ё ба панел баргардед.",
-  "common.backAccounts": "Ҳамаи ҳисобҳои шахсӣ",
-  "common.backAppeals": "Ҳамаи муроҷиатҳо",
-  "common.allAppeals": "Ҳамаи муроҷиатҳо",
-  "common.perM3": "барои м³",
-  "status.new": "Ба қайд гирифта шуд",
-  "status.in_progress": "Дар кор",
-  "status.resolved": "Ҷавоб омода шуд",
-  "status.closed": "Пӯшида шуд",
-  "paystatus.pending": "Дар санҷиш",
-  "paystatus.confirmed": "Ба ҳисоб гирифта шуд",
-  "paystatus.rejected": "Рад шуд",
-  "due.overdue": "муҳлат {n} рӯз гузашт",
-  "due.today": "муҳлат имрӯз",
-  "due.left": "{n} рӯз монд",
-  "due.done": "анҷом ёфт",
-  "cat.charges": "Шарҳи ҳисобкунӣ",
-  "cat.payment": "Пардохт ба ҳисоб гирифта нашудааст",
-  "cat.quality": "Сифати хизматрасонӣ",
-  "cat.other": "Саволҳои дигар",
-  "cat.charges.desc": "Саволҳо оид ба маблағи қабз: ҳаҷм, тариф, бақияи пешина, пардохтҳои баҳисобгирифта.",
-  "cat.payment.desc": "Сокин пардохт кард, вале пардохт дар ҳисоб инъикос нашудааст. Муқоиса бо бонк ва тасдиқ.",
-  "cat.quality.desc": "Фишори паст, қатъшавӣ, ранг ё бӯи об. Санҷиши шабака ва баромади бригада.",
-  "cat.other.desc": "Маълумотномаҳо, супоридани нишондодҳо, тартиби кор ва ҳама чизе, ки ба гурӯҳҳои дигар дохил нашуд.",
-  "dept.dep-abon": "Шуъбаи абонентӣ",
-  "dept.dep-pay": "Шуъбаи баҳисобгирии пардохтҳо",
-  "dept.dep-tech": "Шуъбаи техникӣ",
-  "dept.dep-abon.short": "Шуъбаи абонентӣ",
-  "dept.dep-pay.short": "Шуъбаи пардохтҳо",
-  "dept.dep-tech.short": "Шуъбаи техникӣ",
-  "dept.dep-abon.desc": "Ҳисобҳои шахсӣ, ҳисобкунӣ, аз нав ҳисобкунӣ ва шарҳҳо оид ба қабзҳо.",
-  "dept.dep-pay.desc": "Муқоисаи воридот бо бонкҳо ва агентҳои пардохтӣ, ҷустуҷӯ ва тасдиқи пардохтҳо.",
-  "dept.dep-tech.desc": "Истифодабарии шабакаҳо: фишор, шикастани қубурҳо, сифати об, баромади бригадаҳои авариявӣ.",
-  "hours.weekday": "Дш–Ҷм 8:00–17:00",
-  "hours.247": "Шабонарӯзӣ",
-  "channel.phone": "Телефон",
-  "channel.visit": "Қабули шахсӣ",
-  "channel.site": "Сомона",
-  "channel.letter": "Мактуб",
-  "pm.app": "Замимаи бонк",
-  "pm.bank": "Шуъбаи бонк",
-  "pm.terminal": "Терминали пардохт",
-  "pm.transfer": "Интиқоли бонкӣ",
-  "service.water": "Таъминоти оби хунук",
-  "period.nov2026": "ноябри 2026",
-  "period.nov2026.cap": "Ноябри 2026",
-  "dash.title": "Панели корманд",
-  "dash.subtitle": "Хизмати абонентии водоканал · давраи ҳисоб: {period} · маълумоти таълимӣ",
-  "dash.searchPlaceholder": "Ҷустуҷӯ аз рӯи рақами ҳисоб, масалан 100003",
-  "dash.searchBtn": "Ёфтани ҳисоб",
-  "dash.stat.open": "Муроҷиатҳои дар кор",
-  "dash.stat.openHint": "ҳамагӣ муроҷиатҳо: {n}",
-  "dash.stat.overdue": "Муҳлат гузашта",
-  "dash.stat.overdueHint": "муҳлати ҷавоб гузашт",
-  "dash.stat.pending": "Пардохтҳо дар санҷиш",
-  "dash.stat.pendingHint": "ба маблағи {sum}",
-  "dash.stat.due": "Барои пардохт аз рӯи ҳисобҳо",
-  "dash.stat.dueHint": "аз рӯи {n} ҳисоби шахсӣ",
-  "dash.demo1.title": "Намоиш: пардохт дар ҳисоб дида намешавад",
-  "dash.demo1.text": "Ҳисоби 100003: сокин 23,00 с. пардохт кард, вале пардохт дар санҷиш аст. Пардохтро дар муроҷиат тасдиқ кунед — ҳисоб ва ҷавоб ба сокин худкор нав мешаванд.",
-  "dash.demo1.link": "Муроҷиати 2026-0002",
-  "dash.demo1.account": "Ҳисоби шахсӣ",
-  "dash.demo2.title": "Намоиш: фишори пасти об бегоҳӣ",
-  "dash.demo2.text": "Муроҷиати 2026-0003 ба қайд гирифта шуда, интизори супоридан ба шуъбаи техникӣ аст. Онро аз рӯи масир гузаронед: супоридан → санҷиш → ҷавоби ниҳоӣ → пӯшидан.",
-  "dash.demo2.link": "Муроҷиати 2026-0003",
-  "dash.recent": "Муроҷиатҳои охирин",
-  "accounts.title": "Ҳисобҳои шахсӣ",
-  "accounts.subtitle": "Давра: {period} · тариф {tariff} барои м³ · {service}",
-  "accounts.searchPlaceholder": "Рақами ҳисоб, насаби сокин ё суроға",
-  "accounts.emptyTitle": "Чизе ёфт нашуд",
-  "accounts.emptyText": "Рақами ҳисобро санҷед ё дархостро иваз кунед.",
-  "accounts.found": "Ҳисобҳо ёфт шуд: {n}",
-  "accounts.col.number": "№ ҳисоб",
-  "accounts.col.resident": "Сокин",
-  "accounts.col.volume": "Ҳаҷм, м³",
-  "accounts.col.accrual": "Ҳисобкунӣ",
-  "accounts.col.balance": "Бақияи пешина",
-  "accounts.col.paid": "Пардохтҳои баҳисобгирифта",
-  "accounts.col.due": "Барои пардохт",
-  "accounts.pendingPlus": "+ {sum} дар санҷиш",
-  "acc.title": "Ҳисоби шахсии {number}",
-  "acc.pageTitle": "Ҳисоби {number}",
-  "acc.persons": "истикомат: {n} нафар",
-  "acc.meter": "ҳисобкунак {meter}",
-  "acc.newAppeal": "Бақайдгирии муроҷиат",
-  "acc.confirmedNotice": "Пардохт тасдиқ ва дар ҳисоб ба ҳисоб гирифта шуд. Муроҷиати вобаста ҷавоби навшударо ба сокин гирифт.",
-  "acc.confirmFail": "Пардохтро тасдиқ карда нашуд",
-  "acc.calcTitle": "Ҳисоб барои {period}",
-  "acc.row.volume": "Ҳаҷми об аз рӯи ҳисобкунак",
-  "acc.row.tariff": "Тариф",
-  "acc.row.accrual": "Ҳисобкунӣ барои давра",
-  "acc.row.balance": "Бақияи пешина",
-  "acc.row.debt": "(қарз)",
-  "acc.row.overpayMark": "(зиёдапардохт)",
-  "acc.row.paid": "Пардохтҳои баҳисобгирифта",
-  "acc.row.total": "Ҷамъ барои пардохт",
-  "acc.row.overpay": "Зиёдапардохт",
-  "acc.pendingNote": "Дар санҷиш {sum} — ҳоло ба ҳисоб гирифта нашудааст. Пас аз тасдиқ барои пардохт {rest} мемонад.",
-  "acc.explainTitle": "Шарҳ барои сокин",
-  "acc.paymentsTitle": "Пардохтҳо аз рӯи ҳисоб",
-  "acc.reportPayment": "Хабар дар бораи пардохти баҳисобнагирифта",
-  "acc.noPayments": "Ҳоло пардохт нест",
-  "acc.noPaymentsText": "Агар сокин дар бораи пардохт хабар диҳад, муроҷиатро барои санҷиш ба қайд гиред.",
-  "acc.col.date": "Сана",
-  "acc.col.amount": "Маблағ",
-  "acc.col.method": "Тарз",
-  "acc.col.status": "Ҳолат",
-  "acc.col.note": "Эзоҳ",
-  "acc.col.action": "Амал",
-  "acc.confirmBtn": "Тасдиқи пардохт",
-  "acc.appealsTitle": "Муроҷиатҳо аз рӯи ин ҳисоб",
-  "acc.noAppeals": "Ҳоло муроҷиат нест",
-  "appeals.title": "Муроҷиатҳои сокинон",
-  "appeals.subtitle": "Бақайдгирӣ, равонкунӣ ба шуъбаҳо ва назорати муҳлати ҷавоб",
-  "appeals.searchPlaceholder": "№ муроҷиат, матн ё насаб",
-  "appeals.allStatuses": "Ҳамаи ҳолатҳо",
-  "appeals.allCategories": "Ҳамаи гурӯҳҳо",
-  "appeals.emptyTitle": "Муроҷиат ёфт нашуд",
-  "appeals.emptyText": "Филтрҳоро иваз кунед ё муроҷиати нав ба қайд гиред.",
-  "appeals.count": "Муроҷиатҳо: {n}",
-  "appeals.col.num": "№",
-  "appeals.col.category": "Гурӯҳ",
-  "appeals.col.dept": "Шуъба",
-  "appeals.col.due": "Муҳлати ҷавоб",
-  "appeals.residentLine": "{name} · ҳисоб {number}",
-  "ap.title": "Муроҷиати № {number}",
-  "ap.pageTitle": "Муроҷиати {number}",
-  "ap.subtitle": "Ба қайд гирифта шуд {date} · канал: {channel}",
-  "ap.norm": "меъёр {n} рӯзи корӣ",
-  "ap.textTitle": "Моҳияти муроҷиат",
-  "ap.paymentTitle": "Пардохт аз рӯи муроҷиат",
-  "ap.paymentFrom": "аз {date} · {method}",
-  "ap.nowDue": "Ҳоло барои пардохт: {sum}",
-  "ap.afterDue": "Пас аз тасдиқ: {sum}",
-  "ap.pendingInfo": "Пардохтро сокин эълон кардааст ва ҳоло ба ҳисоб гирифта нашудааст. Тасдиқ муқоиса бо иқтибоси бонкро тақлид мекунад: маблағ аз нав ҳисоб мешавад ва ҷавоб ба сокин худкор нав мешавад.",
-  "ap.confirmBtn": "Тасдиқи пардохт ва навсозии ҷавоб",
-  "ap.paymentConfirmed": "Пардохт дар ҳисоби шахсӣ ба ҳисоб гирифта шуд.",
-  "ap.actionsTitle": "Амалҳо аз рӯи муроҷиат",
-  "ap.startBtn": "Қабул ва супоридан: {dept}",
-  "ap.startHint": "Муроҷиат ба шуъбаи масъул супорида мешавад.",
-  "ap.paymentHint": "Пардохтро дар блоки боло тасдиқ кунед — ҷавоб худкор ташаккул меёбад. Ё матнро дастӣ таҳрир кунед.",
-  "ap.answerLabel": "Ҷавоби ниҳоӣ ба сокин (бо забони сода)",
-  "ap.answerPlaceholder": "Ҷавоби фаҳмо бе истилоҳоти махсус нависед",
-  "ap.resolveBtn": "Захираи ҷавоби ниҳоӣ",
-  "ap.draftHint": "Пешнавис худкор омода шуд, онро таҳрир кардан мумкин аст.",
-  "ap.transferLabel": "Супоридан ба шуъбаи дигар",
-  "ap.transferPlaceholder": "Шуъбаро интихоб кунед",
-  "ap.transferBtn": "Супоридан",
-  "ap.finishTitle": "Анҷом",
-  "ap.closeBtn": "Ҷавоб фиристода шуд — пӯшидани муроҷиат",
-  "ap.closeHint": "Ҷавоб омода шуд ва ба сокин тавассути канали муроҷиат фиристода мешавад.",
-  "ap.resolutionTitle": "Ҷавоби ниҳоӣ ба сокин",
-  "ap.channelNote": "Канали фиристодани ҷавоб: {channel}",
-  "ap.historyTitle": "Таърихи коркард",
-  "ap.actionFail": "Амалро иҷро карда нашуд",
-  "new.subtitle": "Гурӯҳ, шуъбаи масъул ва муҳлати ҷавоб худкор муайян мешаванд",
-  "new.selectedLine": "Ҳисоб {number} · {resident}",
-  "new.change": "Иваз кардан",
-  "new.searchPlaceholder": "Рақами ҳисоб, насаб ё суроғаро ворид кунед",
-  "new.notFound": "Чизе ёфт нашуд. Рақами ҳисобро санҷед.",
-  "new.appealCard": "Муроҷиат",
-  "new.textLabel": "Матни муроҷиат (аз забони сокин)",
-  "new.textPlaceholder": "Масалан: тавассути замимаи бонк пардохт кардам, вале пардохт дар қабз намудор нест",
-  "new.channelLabel": "Канали муроҷиат",
-  "new.routeInfo": "Масъул: {dept} · муҳлати ҷавоб: {days} рӯзи корӣ · ҷавоб то {date}. Гурӯҳ аз рӯи матн пешниҳод шуд, онро иваз кардан мумкин аст.",
-  "new.paymentCard": "Пардохти эълоншуда",
-  "new.amountLabel": "Маблағ, с.",
-  "new.dateLabel": "Санаи пардохт",
-  "new.methodLabel": "Тарзи пардохт",
-  "new.paymentNote": "Пардохт ба ҳисоб бо ҳолати «Дар санҷиш» илова мешавад. Пас аз тасдиқ маблағи пардохт аз нав ҳисоб мешавад ва ҷавоб ба сокин нав мешавад.",
-  "new.err.account": "Ҳисоби шахсиро аз рӯйхат интихоб кунед.",
-  "new.err.text": "Вазъиятро муфассалтар нависед — на камтар аз 10 аломат.",
-  "new.err.amount": "Маблағи пардохти эълоншударо нишон диҳед.",
-  "new.err.create": "Муроҷиатро ба қайд гирифта нашуд",
-  "ref.subtitle": "Тариф, гурӯҳҳои муроҷиатҳо, шуъбаҳо ва муҳлатҳои таълимии ҷавоб",
-  "ref.tariffCard": "Тарифи шартӣ",
-  "ref.period": "давра: {period}",
-  "ref.formulaCard": "Формулаи ҳисоб",
-  "ref.formula1": "Ҳисобкунӣ барои давра = ҳаҷми об (м³) × тариф",
-  "ref.formula2": "Барои пардохт = бақияи пешина + ҳисобкунӣ − пардохтҳои баҳисобгирифта",
-  "ref.formula3": "Пардохтҳои «дар санҷиш» то тасдиқ маблағро кам намекунанд",
-  "ref.catCard": "Гурӯҳҳои муроҷиатҳо ва муҳлатҳо",
-  "ref.col.includes": "Чӣ дохил мешавад",
-  "ref.days": "{n} рӯзи корӣ",
-  "ref.note": "Ҳамаи маълумот таълимӣ ва хаёлӣ мебошанд. Муҳлатҳои ҷавоб бо рӯзҳои корӣ аз санаи бақайдгирии муроҷиат ҳисоб мешаванд."
-,
-  "org.name": "КВД Обу Корези Душанбе",
-  "org.tagline": "Хизмати абонентӣ · прототипи таълимӣ",
-  "print.answerBtn": "Чопи ҷавоб",
-  "print.calcBtn": "Чопи ҳисоб",
-  "print.docAnswer": "Ҷавоб ба муроҷиат",
-  "print.docCalc": "Ҳисоби ҳаққи об",
-  "print.address": "Суроға",
-  "print.period": "Давраи ҳисоб",
-  "print.generated": "Ҳуҷҷат таҳия шуд",
-  "print.demoNote": "Ҳуҷҷати таълимӣ. Ҳамаи маълумот хаёлӣ аст.",
-  "print.signature": "Оператори хизмати абонентӣ",
-  "print.back": "Бозгашт",
-  "print.print": "Чоп / PDF",
-  "print.hint": "Дар равзанаи чоп метавонед «Ҳамчун PDF захира кардан»-ро интихоб кунед.",
-  "print.phone": "Маълумот: илова 201 · Диспетчерӣ: илова 301",
-  "print.appealNo": "Муроҷиати №"
-,
-  "login.title": "Вуруд ба хизмат",
-  "login.subtitle": "Прототипи таълимӣ · нақшро интихоб кунед",
-  "login.staff": "Корманд",
-  "login.staffDesc": "Хизмати абонентӣ: ҳисобҳо, муроҷиатҳо, ҳисобкуниҳо",
-  "login.staffBtn": "Ҳамчун корманд ворид шудан",
-  "login.resident": "Сокин",
-  "login.residentDesc": "Кабинети шахсӣ: ҳисоб, пардохтҳо, муроҷиатҳо",
-  "login.number": "Рақами ҳисоби шахсӣ",
-  "login.pin": "PIN-код",
-  "login.residentBtn": "Ворид шудан ба кабинет",
-  "login.hint": "PIN-и таълимӣ: 1234 · ҳисобҳои намоишӣ: 100003 (пардохт), 100005 (фишор)",
-  "login.demo1": "Намоиш: 100003 · пардохт",
-  "login.demo2": "Намоиш: 100005 · фишор",
-  "login.err.number": "Рақами ҳисобро ворид кунед",
-  "login.err.pin": "PIN-ро ворид кунед",
-  "common.logout": "Баромадан",
-  "privacy.link": "Сиёсати махфият",
-  "channel.cabinet": "Кабинети шахсӣ",
-  "my.title": "Кабинети шахсӣ",
-  "my.greeting": "Салом, {name}",
-  "my.dueZero": "Қарз нест",
-  "my.appeals": "Муроҷиатҳои ман",
-  "my.searchStatus": "Санҷиши ҳолат аз рӯи рақам",
-  "my.searchPlaceholder": "№ муроҷиат, масалан 2026-0002",
-  "my.searchBtn": "Санҷидан",
-  "my.notFound": "Муроҷиат ёфт нашуд ё ба ҳисоби дигар тааллуқ дорад",
-  "my.payHint": "Пардохт кардед, вале пардохт намудор нест? Хабар диҳед — месанҷем ва ба ҳисоб мегирем.",
-  "my.answerPending": "Ҷавоб омода шуда истодааст. Муҳлати ҷавоб: {date}",
-  "my.createdAt": "Пешниҳод шуд",
-  "my.newSubtitle": "Саволро нависед — ҷавоб дар кабинет пайдо мешавад",
-  "my.textLabel": "Савол ё паёми шумо",
-  "my.submit": "Фиристодани муроҷиат",
-  "my.nav.home": "Асосӣ",
-  "my.demoNote": "Кабинети таълимӣ. Ҳамаи маълумот хаёлӣ аст."
-,
-  "nav.map": "Харита",
-  "map.title": "Харитаи диспетчер",
-  "map.subtitle": "Пайвасти худкори ҳисобҳои шахсӣ аз рӯи суроға (геокодинги таълимӣ аз рӯи кӯчаҳои Душанбе)",
-  "map.filter.all": "Ҳамаи ҳисобҳо",
-  "map.filter.debt": "Бо қарз",
-  "map.filter.pending": "Пардохт дар санҷиш",
-  "map.legend.ok": "Бе қарз",
-  "map.legend.debt": "Бо қарз",
-  "map.legend.pending": "Пардохт дар санҷиш",
-  "map.open": "Кушодани ҳисоб",
-  "accnew.title": "Ҳисоби шахсии нав",
-  "accnew.subtitle": "Иловаи сокин: ҳисоб худкор дар харитаи диспетчер пайдо мешавад",
-  "a
+ 

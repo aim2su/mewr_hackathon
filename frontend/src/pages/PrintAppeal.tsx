@@ -74,7 +74,7 @@ export const PrintAppeal = () => {
         <h2 className="mt-6 text-sm font-bold uppercase tracking-wide text-slate-500">{t("acc.calcTitle", { period: t("period.nov2026") })}</h2>
         <table className="mt-2 w-full text-sm">
           <tbody className="divide-y divide-slate-200">
-            <tr><td className="py-2 text-slate-500">{t("acc.row.volume")}</td><td className="py-2 text-right font-semibold">{num(c.volume)} м³</td></tr>
+            <tr><td className="py-2 text-slate-500">{t("acc.row.volume")}</td><td className="py-2 text-right font-semibold">{num(c.volume)} {t("common.m3")}</td></tr>
             <tr><td className="py-2 text-slate-500">{t("acc.row.tariff")}</td><td className="py-2 text-right font-semibold">{money(c.tariff)} {t("common.perM3")}</td></tr>
             <tr><td className="py-2 text-slate-500">{t("acc.row.accrual")}</td><td className="py-2 text-right font-semibold">{money(c.accrual)}</td></tr>
             <tr><td className="py-2 text-slate-500">{t("acc.row.balance")}</td><td className="py-2 text-right font-semibold">{money(c.previousBalance)}</td></tr>

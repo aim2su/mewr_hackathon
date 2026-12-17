@@ -1,0 +1,554 @@
+("new.notFound")}</p>}
+                  {found.data && found.data.length > 0 && (
+                    <ul className="max-h-56 divide-y divide-slate-100 overflow-y-auto rounded-xl border border-slate-200">
+                      {found.data.map((a) => (
+                        <li key={a.id}>
+                          <Btn variant="ghost" className="w-full justify-start gap-3 rounded-none px-4 py-3 text-left font-normal" onClick={() => { setAccount(a); setAccountQuery(a.number) }}>
+                            <span className="font-bold text-brand-700">{a.number}</span>
+                            <span className="text-slate-600">{a.resident}</span>
+                            <span className="text-xs text-slate-400">{a.address}</span>
+                          </Btn>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </Card>
+        <Card title={t("new.appealCard")}>
+          <div className="space-y-4">
+            <Field label={t("new.textLabel")}>
+              <textarea value={text} onChange={(e) => onText(e.target.value)} rows={5} className={inputCls} placeholder={t("new.textPlaceholder")} />
+            </Field>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field label={t("appeals.col.category")}>
+                <select value={category} onChange={(e) => { setCategory(e.target.value as CategoryId); setManualCategory(true) }} className={inputCls}>
+                  {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{t(`cat.${c.id}`)}</option>)}
+                </select>
+              </Field>
+              <Field label={t("new.channelLabel")}>
+                <select value={channel} onChange={(e) => setChannel(e.target.value)} className={inputCls}>
+                  {CHANNELS.map((c) => <option key={c.value} value={c.value}>{t(c.key)}</option>)}
+                </select>
+              </Field>
+            </div>
+            <p className="flex items-start gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-800"><FiInfo className="mt-0.5 h-4 w-4 shrink-0" />{t("new.routeInfo", { dept: t(`dept.${cat.departmentId}`), days: cat.days, date: shortDate(deadline.toISOString()) })}</p>
+          </div>
+        </Card>
+        {category === "payment" && (
+          <Card title={t("new.paymentCard")}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <Field label={t("new.amountLabel")}><input value={amount} onChange={(e) => setAmount(e.target.value)} className={inputCls} inputMode="decimal" placeholder="23,00" /></Field>
+              <Field label={t("new.dateLabel")}><input type="date" value={payDate} onChange={(e) => setPayDate(e.target.value)} className={inputCls} /></Field>
+              <Field label={t("new.methodLabel")}><select value={method} onChange={(e) => setMethod(e.target.value)} className={inputCls}>{METHODS.map((m) => <option key={m.value} value={m.value}>{t(m.key)}</option>)}</select></Field>
+            </div>
+            <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">{t("new.paymentNote")}</p>
+          </Card>
+        )}
+        <Card title={t("att.title")}>
+          <PhotoUpload value={attachments} onChange={setAttachments} />
+        </Card>
+        {formError && <ErrorBox message={formError} />}
+        <div className="flex flex-wrap items-center gap-3">
+          <Btn type="submit" disabled={saving}>{saving ? <Spinner className="h-4 w-4" /> : <FiSend className="h-4 w-4" />}{t("acc.newAppeal")}</Btn>
+          <Btn variant="secondary" onClick={() => navigate(-1)}>{t("common.cancel")}</Btn>
+        </div>
+      </form>
+    </div>
+  )
+}
+===== END FILE =====
+===== FILE: src\pages\PrintAccount.tsx =====
+import { Link, Navigate, useParams } from "react-router-dom"
+import { FiArrowLeft, FiDroplet, FiPrinter } from "react-icons/fi"
+import { api } from "../services/api"
+import { useAsync, usePageTitle } from "../lib/hooks"
+import { methodText, useI18n } from "../i18n"
+import { Btn, ErrorBox, Loader, PaymentBadge } from "../components/ui"
+import { dateTimeRu, money, num, shortDate } from "../lib/format"
+
+export const PrintAccount = () => {
+  const { t } = useI18n()
+  const { id = "" } = useParams()
+  const { data, loading, error } = useAsync(() => api.accounts.calculation(id), [id])
+  usePageTitle(t("print.docCalc"))
+  if (loading) return <Loader />
+  if (error) return <ErrorBox message={error} />
+  if (!data) return null
+  const session = api.auth.session()
+  if (!session) return <Navigate to="/login" replace />
+  if (session.role === "resident" && session.accountId !== data.account.id) return <Navigate to="/my" replace />
+  const c = data
+  const a = c.account
+  return (
+    <div className="min-h-screen bg-slate-200 py-8 print:bg-white print:py-0">
+      <div className="no-print mx-auto mb-4 flex max-w-[820px] flex-wrap items-center justify-between gap-3 px-4">
+        <Link to={`/accounts/${a.id}`} className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-brand-700"><FiArrowLeft className="h-4 w-4" />{t("print.back")}</Link>
+        <div className="flex items-center gap-3">
+          <p className="hidden text-xs text-slate-500 sm:block">{t("print.hint")}</p>
+          <Btn onClick={() => window.print()}><FiPrinter className="h-4 w-4" />{t("print.print")}</Btn>
+        </div>
+      </div>
+      <article className="mx-auto max-w-[820px] bg-white px-10 py-10 shadow-lg print:max-w-none print:px-0 print:py-0 print:shadow-none">
+        <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-brand-600 pb-5">
+          <div className="flex items-center gap-3">
+            <img src="/logo.png" alt={t("org.name")} className="h-11 w-11 rounded-xl object-contain" />
+            <div>
+              <p className="text-lg font-extrabold text-slate-900">{t("org.name")}</p>
+              <p className="text-xs text-slate-500">{t("org.tagline")}</p>
+            </div>
+          </div>
+          <div className="text-right text-xs text-slate-500">
+            <p>{t("print.phone")}</p>
+            <p className="mt-1">{t("print.generated")}: {dateTimeRu(new Date().toISOString())}</p>
+          </div>
+        </header>
+        <h1 className="mt-6 text-xl font-extrabold text-slate-900">{t("print.docCalc")}</h1>
+        <dl className="mt-4 space-y-1.5 text-sm">
+          <div className="flex gap-2"><dt className="w-44 shrink-0 text-slate-500">{t("dash.demo1.account")}</dt><dd className="font-bold">{a.number}</dd></div>
+          <div className="flex gap-2"><dt className="w-44 shrink-0 text-slate-500">{t("accounts.col.resident")}</dt><dd className="font-semibold">{a.resident}</dd></div>
+          <div className="flex gap-2"><dt className="w-44 shrink-0 text-slate-500">{t("print.address")}</dt><dd>{a.address}</dd></div>
+          <div className="flex gap-2"><dt className="w-44 shrink-0 text-slate-500">{t("print.period")}</dt><dd>{t("period.nov2026.cap")} · {t("acc.meter", { meter: a.meter })}</dd></div>
+        </dl>
+        <table className="mt-6 w-full text-sm">
+          <tbody className="divide-y divide-slate-200">
+            <tr><td className="py-2 text-slate-500">{t("acc.row.volume")}</td><td className="py-2 text-right font-semibold">{num(c.volume)} {t("common.m3")}</td></tr>
+            <tr><td className="py-2 text-slate-500">{t("acc.row.tariff")}</td><td className="py-2 text-right font-semibold">{money(c.tariff)} {t("common.perM3")}</td></tr>
+            <tr><td className="py-2 text-slate-500">{t("acc.row.accrual")}</td><td className="py-2 text-right font-semibold">{money(c.accrual)}</td></tr>
+            <tr><td className="py-2 text-slate-500">{t("acc.row.balance")}</td><td className="py-2 text-right font-semibold">{money(c.previousBalance)}</td></tr>
+            <tr><td className="py-2 text-slate-500">{t("acc.row.paid")}</td><td className="py-2 text-right font-semibold">− {money(c.confirmedTotal)}</td></tr>
+            <tr className="border-t-2 border-slate-800"><td className="py-3 text-base font-extrabold">{c.due < 0 ? t("acc.row.overpay") : t("acc.row.total")}</td><td className="py-3 text-right text-lg font-extrabold text-brand-700">{money(Math.abs(c.due))}</td></tr>
+          </tbody>
+        </table>
+        {c.pendingTotal > 0 && <p className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-800">{t("acc.pendingNote", { sum: money(c.pendingTotal), rest: money(Math.max(c.dueAfterPending, 0)) })}</p>}
+        <h2 className="mt-6 text-sm font-bold uppercase tracking-wide text-slate-500">{t("acc.paymentsTitle")}</h2>
+        {a.payments.length > 0 && (
+          <table className="mt-2 w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-slate-300 text-xs uppercase text-slate-400">
+                <th className="py-2 pr-3 font-semibold">{t("acc.col.date")}</th>
+                <th className="py-2 pr-3 font-semibold">{t("acc.col.amount")}</th>
+                <th className="py-2 pr-3 font-semibold">{t("acc.col.method")}</th>
+                <th className="py-2 font-semibold">{t("acc.col.status")}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {a.payments.map((p) => (
+                <tr key={p.id}>
+                  <td className="py-2 pr-3">{shortDate(p.date)}</td>
+                  <td className="py-2 pr-3 font-semibold">{money(p.amount)}</td>
+                  <td className="py-2 pr-3">{methodText(t, p.method)}</td>
+                  <td className="py-2"><PaymentBadge status={p.status} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        <h2 className="mt-6 text-sm font-bold uppercase tracking-wide text-slate-500">{t("acc.explainTitle")}</h2>
+        <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-slate-700">
+          {c.explanation.map((line, i) => <li key={i}>{line}</li>)}
+        </ol>
+        <footer className="mt-8 flex items-end justify-between gap-6 border-t border-slate-200 pt-5 text-sm">
+          <div>
+            <p className="text-slate-500">{t("print.signature")}</p>
+            <p className="mt-6 w-56 border-b border-slate-400" />
+          </div>
+          <p className="max-w-[260px] text-right text-xs text-slate-400">{t("print.demoNote")}</p>
+        </footer>
+      </article>
+    </div>
+  )
+}
+===== END FILE =====
+===== FILE: src\pages\PrintAppeal.tsx =====
+import { Link, Navigate, useParams } from "react-router-dom"
+import { FiArrowLeft, FiDroplet, FiPrinter } from "react-icons/fi"
+import { api } from "../services/api"
+import { useAsync, usePageTitle } from "../lib/hooks"
+import { channelText, useI18n } from "../i18n"
+import { Btn, ErrorBox, Loader, PaymentBadge } from "../components/ui"
+import { dateTimeRu, money, num, shortDate } from "../lib/format"
+
+export const PrintAppeal = () => {
+  const { t } = useI18n()
+  const { number = "" } = useParams()
+  const { data, loading, error } = useAsync(() => api.appeals.get(number), [number])
+  usePageTitle(t("print.docAnswer"))
+  if (loading) return <Loader />
+  if (error) return <ErrorBox message={error} />
+  if (!data) return null
+  const session = api.auth.session()
+  if (!session) return <Navigate to="/login" replace />
+  if (session.role === "resident" && session.accountId !== data.account.id) return <Navigate to="/my" replace />
+  const { appeal, account, calculation } = data
+  const c = calculation
+  const payment = appeal.paymentId ? account.payments.find((p) => p.id === appeal.paymentId) : undefined
+  return (
+    <div className="min-h-screen bg-slate-200 py-8 print:bg-white print:py-0">
+      <div className="no-print mx-auto mb-4 flex max-w-[820px] flex-wrap items-center justify-between gap-3 px-4">
+        <Link to={`/appeals/${appeal.number}`} className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-brand-700"><FiArrowLeft className="h-4 w-4" />{t("print.back")}</Link>
+        <div className="flex items-center gap-3">
+          <p className="hidden text-xs text-slate-500 sm:block">{t("print.hint")}</p>
+          <Btn onClick={() => window.print()}><FiPrinter className="h-4 w-4" />{t("print.print")}</Btn>
+        </div>
+      </div>
+      <article className="mx-auto max-w-[820px] bg-white px-10 py-10 shadow-lg print:max-w-none print:px-0 print:py-0 print:shadow-none">
+        <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-brand-600 pb-5">
+          <div className="flex items-center gap-3">
+            <img src="/logo.png" alt={t("org.name")} className="h-11 w-11 rounded-xl object-contain" />
+            <div>
+              <p className="text-lg font-extrabold text-slate-900">{t("org.name")}</p>
+              <p className="text-xs text-slate-500">{t("org.tagline")}</p>
+            </div>
+          </div>
+          <div className="text-right text-xs text-slate-500">
+            <p>{t("print.phone")}</p>
+            <p className="mt-1">{t("print.generated")}: {dateTimeRu(new Date().toISOString())}</p>
+          </div>
+        </header>
+        <h1 className="mt-6 text-xl font-extrabold text-slate-900">{t("print.docAnswer")} № {appeal.number}</h1>
+        <dl className="mt-4 space-y-1.5 text-sm">
+          <div className="flex gap-2"><dt className="w-44 shrink-0 text-slate-500">{t("dash.demo1.account")}</dt><dd className="font-bold">{account.number} · {account.resident}</dd></div>
+          <div className="flex gap-2"><dt className="w-44 shrink-0 text-slate-500">{t("print.address")}</dt><dd>{account.address}</dd></div>
+          <div className="flex gap-2"><dt className="w-44 shrink-0 text-slate-500">{t("appeals.col.category")}</dt><dd>{t(`cat.${appeal.category}`)}</dd></div>
+          <div className="flex gap-2"><dt className="w-44 shrink-0 text-slate-500">{t("appeals.col.dept")}</dt><dd>{t(`dept.${appeal.departmentId}`)}</dd></div>
+          <div className="flex gap-2"><dt className="w-44 shrink-0 text-slate-500">{t("acc.col.date")}</dt><dd>{dateTimeRu(appeal.createdAt)} · {channelText(t, appeal.channel)}</dd></div>
+          <div className="flex gap-2"><dt className="w-44 shrink-0 text-slate-500">{t("appeals.col.due")}</dt><dd>{shortDate(appeal.dueDate)}</dd></div>
+          <div className="flex gap-2"><dt className="w-44 shrink-0 text-slate-500">{t("acc.col.status")}</dt><dd className="font-semibold">{t(`status.${appeal.status}`)}</dd></div>
+        </dl>
+        <h2 className="mt-6 text-sm font-bold uppercase tracking-wide text-slate-500">{t("ap.textTitle")}</h2>
+        <blockquote className="mt-2 border-l-4 border-brand-300 pl-4 text-sm leading-relaxed text-slate-700">{appeal.text}</blockquote>
+        {payment && (
+          <p className="mt-4 flex flex-wrap items-center gap-3 text-sm">
+            <span className="font-semibold">{t("ap.paymentTitle")}:</span>
+            <span className="font-bold">{money(payment.amount)}</span>
+            <span className="text-slate-500">{shortDate(payment.date)}</span>
+            <PaymentBadge status={payment.status} />
+          </p>
+        )}
+        {appeal.resolution && (
+          <section className="mt-6">
+            <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500">{t("ap.resolutionTitle")}</h2>
+            <div className="mt-2 rounded-xl border border-emerald-300 bg-emerald-50 p-4">
+              <p className="whitespace-pre-line text-sm leading-relaxed text-emerald-900">{appeal.resolution}</p>
+            </div>
+          </section>
+        )}
+        <h2 className="mt-6 text-sm font-bold uppercase tracking-wide text-slate-500">{t("acc.calcTitle", { period: t("period.nov2026") })}</h2>
+        <table className="mt-2 w-full text-sm">
+          <tbody className="divide-y divide-slate-200">
+            <tr><td className="py-2 text-slate-500">{t("acc.row.volume")}</td><td className="py-2 text-right font-semibold">{num(c.volume)} {t("common.m3")}</td></tr>
+            <tr><td className="py-2 text-slate-500">{t("acc.row.tariff")}</td><td className="py-2 text-right font-semibold">{money(c.tariff)} {t("common.perM3")}</td></tr>
+            <tr><td className="py-2 text-slate-500">{t("acc.row.accrual")}</td><td className="py-2 text-right font-semibold">{money(c.accrual)}</td></tr>
+            <tr><td className="py-2 text-slate-500">{t("acc.row.balance")}</td><td className="py-2 text-right font-semibold">{money(c.previousBalance)}</td></tr>
+            <tr><td className="py-2 text-slate-500">{t("acc.row.paid")}</td><td className="py-2 text-right font-semibold">− {money(c.confirmedTotal)}</td></tr>
+            <tr className="border-t-2 border-slate-800"><td className="py-3 text-base font-extrabold">{c.due < 0 ? t("acc.row.overpay") : t("acc.row.total")}</td><td className="py-3 text-right text-lg font-extrabold text-brand-700">{money(Math.abs(c.due))}</td></tr>
+          </tbody>
+        </table>
+        {!appeal.resolution && (
+          <ol className="mt-4 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-slate-700">
+            {c.explanation.map((line, i) => <li key={i}>{line}</li>)}
+          </ol>
+        )}
+        <footer className="mt-8 flex items-end justify-between gap-6 border-t border-slate-200 pt-5 text-sm">
+          <div>
+            <p className="text-slate-500">{t("print.signature")}</p>
+            <p className="mt-6 w-56 border-b border-slate-400" />
+          </div>
+          <p className="max-w-[260px] text-right text-xs text-slate-400">{t("print.demoNote")}</p>
+        </footer>
+      </article>
+    </div>
+  )
+}
+===== END FILE =====
+===== FILE: src\pages\Privacy.tsx =====
+import { useEffect } from "react"
+import { Link } from "react-router-dom"
+import { FiArrowLeft, FiDroplet } from "react-icons/fi"
+import { useI18n } from "../i18n"
+
+const RU = {
+  title: "Политика конфиденциальности личного кабинета физических лиц",
+  intro: "Настоящая Политика конфиденциальности устанавливает особенности сбора и обработки компанией ДУШАНБЕВОДОКАНАЛ данных физических лиц — пользователей Личного кабинета физических лиц (далее Сервис). Использование Сервиса означает безоговорочное согласие пользователя с настоящей Политикой и указанными в ней условиями обработки его персональной информации. В случае несогласия с этими условиями пользователь должен воздержаться от использования Сервиса.",
+  h1: "1. Цели обработки Ваших данных",
+  p1: "Время от времени мы можем использовать вашу персональную информацию в следующих целях:",
+  b1: ["для отправки важных уведомлений и сообщений;", "для связи с пользователем, в том числе для направления уведомлений, запросов и информации, касающихся использования сервисов, оказания услуг, а также для обработки запросов и заявок от пользователя;", "для отправки вам административных сообщений."],
+  p1b: "Мы также можем использовать персональную информацию для внутренних целей, таких как проведения аудита, анализа данных и различных исследований в целях улучшения услуг, предоставляемых нами, и предоставления Вам рекомендаций относительно наших услуг.",
+  h2: "2. Виды данных, собираемые компанией ДУШАНБЕВОДОКАНАЛ",
+  p2: "Под персональной информацией понимаются данные, которые могут быть использованы для идентификации определённого лица либо связи с ним. От вас может быть запрошено предоставление вашей персональной информации в любой момент, когда вы связываетесь с нами.",
+  p2b: "Данные, которые мы собираем и обрабатываем:",
+  b2: ["ваш номер лицевого счёта;", "пароль доступа к Сервису;", "адрес электронной почты."],
+  h3: "3. Использование, распространение и передача Ваших данных",
+  p3: "Организация может собирать, записывать, систематизировать, хранить, модифицировать, комбинировать, группировать, обезличивать, удалять, передавать их исполнителям услуг, необходимых пользователю мобильного приложения, изменять и использовать Ваши данные с другой информацией для обеспечения, управления и развития приложения.",
+  h4: "4. Хранение данных",
+  p4: "Данные хранятся либо в зависимости от срока, определённого стороной — исполнителем услуг, необходимых пользователю Сервиса, либо на срок, определённый на усмотрение разработчика.",
+  h5: "5. Иные обязанности сторон",
+  p5: "Вы являетесь ответственным за полноту и достоверность предоставляемых Вами данных. Предоставление Вами части данных в процессе регистрации не освобождает Вас от необходимости предоставить оставшуюся часть данных в дальнейшем.",
+  footer: "ДУШАНБЕ ВОДОКАНАЛ"
+}
+
+const TG = {
+  title: "Сиёсати махфияти кабинети шахсии шахсони воқеӣ",
+  intro: "Сиёсати мазкур хусусиятҳои ҷамъоварӣ ва коркарди маълумотҳои шахсони воқеиро аз ҷониби ширкати ДУШАНБЕВОДОКАНАЛ муқаррар мекунад — истифодабарандагони Кабинети шахсии шахсони воқеӣ (минбаъд Хизмат). Истифодаи Хизмат маънои розигии бечунучарои истифодабаранда бо Сиёсати мазкур ва шартҳои дар он зикршудаи коркарди маълумоти шахсии ӯ мебошад. Дар ҳолати розӣ набудан ба ин шартҳо истифодабаранда бояд аз истифодаи Хизмат худдорӣ кунад.",
+  h1: "1. Мақсадҳои коркарди маълумотҳои шумо",
+  p1: "Гоҳ-гоҳ мо метавонем маълумоти шахсии шуморо барои мақсадҳои зерин истифода барем:",
+  b1: ["барои фиристодани огоҳиҳо ва паёмҳои муҳим;", "барои тамос бо истифодабаранда, аз ҷумла барои равон кардани огоҳиҳо, дархостҳо ва маълумот оид ба истифодаи хизматҳо, расонидани хизматрасониҳо, инчунин барои коркарди дархостҳо ва аризаҳо аз истифодабаранда;", "барои фиристодани паёмҳои маъмурӣ."],
+  p1b: "Мо инчунин метавонем маълумоти шахсиро барои мақсадҳои дохилӣ, ба монанди гузаронидани аудит, таҳлили маълумот ва тадқиқотҳои гуногун барои беҳтар кардани хизматрасониҳои пешниҳодшаванда ва пешниҳоди тавсияҳо оид ба хизматрасониҳои мо истифода барем.",
+  h2: "2. Намудҳои маълумотҳое, ки ширкати ДУШАНБЕВОДОКАНАЛ ҷамъ мекунад",
+  p2: "Маълумоти шахсӣ маълумотҳое фаҳмида мешаванд, ки метавонанд барои муайян кардани шахси муайян ё тамос бо ӯ истифода шаванд. Аз шумо дар ҳар лаҳзае, ки бо мо тамос мегиред, метавон пешниҳоди маълумоти шахсӣ талаб карда шавад.",
+  p2b: "Маълумотҳое, ки мо ҷамъ ва коркард мекунем:",
+  b2: ["рақами ҳисоби шахсии шумо;", "рамзи дастрасӣ ба Хизмат;", "суроғаи почтаи электронӣ."],
+  h3: "3. Истифода, паҳнкунӣ ва интиқоли маълумотҳои шумо",
+  p3: "Ташкилот метавонад ҷамъоварӣ, сабт, ба низом даровардан, нигоҳдорӣ, тағйир, муттаҳидсозӣ, гурӯҳбандӣ, бешахсият, нест, ба иҷрокунандагони хизматҳо, ки барои истифодабарандаи замимаи мобилӣ заруранд, интиқол диҳад ва маълумотҳои шуморо бо дигар маълумот барои таъмин, идора ва рушди замима истифода барад.",
+  h4: "4. Нигоҳдории маълумот",
+  p4: "Маълумот ё вобаста ба муҳлате, ки тараф — иҷрокунандаи хизматҳо, барои истифодабарандаи Хизмат заруранд, муайян кардааст, нигоҳ дошта мешаванд, ё ба муҳлате, ки ба ихтиёри таҳиякунанда муайян шудааст.",
+  h5: "5. Вазифаҳои дигари тарафҳо",
+  p5: "Шумо барои пуррагӣ ва эътимоднокии маълумотҳои пешниҳодшаванда масъул мебошед. Пешниҳоди қисми маълумот дар раванди бақайдгирӣ шуморо аз зарурати пешниҳоди қисми боқимондаи маълумот дар оянда озод намекунад.",
+  footer: "ДУШАНБЕ ВОДОКАНАЛ"
+}
+
+const EN = {
+  title: "Privacy policy of the personal cabinet for individuals",
+  intro: "This Privacy Policy sets out how DUSHANBEVODOKANAL collects and processes the data of individuals who use the Personal Cabinet for individuals (the Service). Using the Service means the user unconditionally agrees to this Policy and the processing terms stated herein. If the user does not agree with these terms, they must refrain from using the Service.",
+  h1: "1. Purposes of processing your data",
+  p1: "From time to time we may use your personal information for the following purposes:",
+  b1: ["to send important notices and messages;", "to contact the user, including sending notices, requests and information related to the use of services and service delivery, and to process user requests and applications;", "to send you administrative messages."],
+  p1b: "We may also use personal information for internal purposes such as auditing, data analysis and various studies to improve the services we provide and to offer you recommendations about our services.",
+  h2: "2. Types of data collected by DUSHANBEVODOKANAL",
+  p2: "Personal information means data that can be used to identify a specific person or to contact them. You may be asked to provide your personal information at any time you contact us.",
+  p2b: "Data we collect and process:",
+  b2: ["your account number;", "your Service access password;", "your email address."],
+  h3: "3. Use, distribution and transfer of your data",
+  p3: "The organization may collect, record, organize, store, modify, combine, group, anonymize, delete and transfer your data to service providers required by the mobile application user, and may change and use your data together with other information to ensure, manage and develop the application.",
+  h4: "4. Data retention",
+  p4: "Data is stored either for the period defined by the party providing the services required by the Service user, or for a period determined at the developer's discretion.",
+  h5: "5. Other obligations of the parties",
+  p5: "You are responsible for the completeness and accuracy of the data you provide. Providing part of the data during registration does not release you from the need to provide the remaining data later.",
+  footer: "DUSHANBE VODOKANAL"
+}
+
+export const Privacy = () => {
+  const { lang } = useI18n()
+  const t = lang === "tg" ? TG : lang === "en" ? EN : RU
+  const backLabel = lang === "tg" ? "Баргаштан ба вуруд" : lang === "en" ? "Back to sign-in" : "Вернуться ко входу"
+  useEffect(() => { window.scrollTo(0, 0) }, [])
+  return (
+    <div className="min-h-screen bg-slate-100 px-4 py-8">
+      <div className="mx-auto w-full max-w-3xl">
+        <div className="mb-6 flex items-center justify-between">
+          <Link to="/login" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:underline"><FiArrowLeft className="h-4 w-4" />{backLabel}</Link>
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white"><FiDroplet className="h-4 w-4" /></span>
+        </div>
+        <article className="rounded-2xl bg-white p-6 shadow-sm sm:p-8">
+          <p className="mb-4 inline-block rounded-xl bg-brand-50 px-3 py-1 text-xs font-bold uppercase tracking-wide text-brand-700">{t.footer}</p>
+          <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">{t.title}</h1>
+          <p className="mt-4 text-sm leading-relaxed text-slate-700">{t.intro}</p>
+          <section className="mt-6">
+            <h2 className="text-base font-extrabold text-slate-900">{t.h1}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-700">{t.p1}</p>
+            <ul className="mt-2 list-disc space-y-1 pl-6 text-sm leading-relaxed text-slate-700">{t.b1.map((x, i) => <li key={i}>{x}</li>)}</ul>
+            <p className="mt-3 text-sm leading-relaxed text-slate-700">{t.p1b}</p>
+          </section>
+          <section className="mt-6">
+            <h2 className="text-base font-extrabold text-slate-900">{t.h2}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-700">{t.p2}</p>
+            <p className="mt-2 text-sm leading-relaxed text-slate-700">{t.p2b}</p>
+            <ul className="mt-2 list-disc space-y-1 pl-6 text-sm leading-relaxed text-slate-700">{t.b2.map((x, i) => <li key={i}>{x}</li>)}</ul>
+          </section>
+          <section className="mt-6">
+            <h2 className="text-base font-extrabold text-slate-900">{t.h3}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-700">{t.p3}</p>
+          </section>
+          <section className="mt-6">
+            <h2 className="text-base font-extrabold text-slate-900">{t.h4}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-700">{t.p4}</p>
+          </section>
+          <section className="mt-6">
+            <h2 className="text-base font-extrabold text-slate-900">{t.h5}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-700">{t.p5}</p>
+          </section>
+          <p className="mt-8 border-t border-slate-200 pt-5 text-sm font-extrabold text-slate-900">{t.footer}</p>
+        </article>
+      </div>
+    </div>
+  )
+}
+===== END FILE =====
+===== FILE: src\pages\Reference.tsx =====
+import { FiClock, FiInfo, FiPhone } from "react-icons/fi"
+import { api } from "../services/api"
+import { useAsync, usePageTitle } from "../lib/hooks"
+import { hoursText, useI18n } from "../i18n"
+import { Card, ErrorBox, Loader, PageHeader } from "../components/ui"
+import { money } from "../lib/format"
+
+export const Reference = () => {
+  const { t } = useI18n()
+  usePageTitle(t("nav.reference"))
+  const { data, loading, error } = useAsync(async () => ({
+    tariff: await api.reference.tariff(),
+    departments: await api.reference.departments(),
+    categories: await api.reference.categories()
+  }), [])
+  return (
+    <div>
+      <PageHeader title={t("nav.reference")} subtitle={t("ref.subtitle")} />
+      {loading && <Loader />}
+      {error && <ErrorBox message={error} />}
+      {data && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <Card title={t("ref.tariffCard")}>
+              <p className="text-3xl font-extrabold text-slate-900">{money(data.tariff.value)} <span className="text-base font-semibold text-slate-400">{t("common.perM3")}</span></p>
+              <p className="mt-2 text-sm text-slate-600">{t("service.water")} · {t("ref.period", { period: t("period.nov2026.cap") })}</p>
+              <p className="mt-1 text-xs text-slate-400">{data.tariff.approvedBy}</p>
+            </Card>
+            <Card title={t("ref.formulaCard")}>
+              <ul className="space-y-2 text-sm text-slate-600">
+                <li className="rounded-xl bg-slate-50 px-4 py-3">{t("ref.formula1")}</li>
+                <li className="rounded-xl bg-slate-50 px-4 py-3">{t("ref.formula2")}</li>
+                <li className="rounded-xl bg-amber-50 px-4 py-3 text-amber-700">{t("ref.formula3")}</li>
+              </ul>
+            </Card>
+          </div>
+          <Card title={t("ref.catCard")}>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[760px] text-left text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-400">
+                    <th className="pb-3 pr-4 font-semibold">{t("appeals.col.category")}</th>
+                    <th className="pb-3 pr-4 font-semibold">{t("ref.col.includes")}</th>
+                    <th className="pb-3 pr-4 font-semibold">{t("appeals.col.dept")}</th>
+                    <th className="pb-3 font-semibold">{t("appeals.col.due")}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {data.categories.map((c) => (
+                    <tr key={c.id}>
+                      <td className="py-3 pr-4 font-bold text-slate-800">{t(`cat.${c.id}`)}</td>
+                      <td className="py-3 pr-4 text-slate-500">{t(`cat.${c.id}.desc`)}</td>
+                      <td className="py-3 pr-4">{t(`dept.${c.departmentId}`)}</td>
+                      <td className="py-3 font-semibold text-brand-700">{t("ref.days", { n: c.days })}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            {data.departments.map((d) => (
+              <Card key={d.id} title={t(`dept.${d.id}.short`)}>
+                <p className="text-sm font-bold text-slate-800">{t(`dept.${d.id}`)}</p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-500">{t(`dept.${d.id}.desc`)}</p>
+                <p className="mt-3 flex items-center gap-2 text-sm text-slate-600"><FiPhone className="h-4 w-4 text-brand-600" />{d.phone}</p>
+                <p className="mt-1 flex items-center gap-2 text-sm text-slate-600"><FiClock className="h-4 w-4 text-brand-600" />{hoursText(t, d.hours)}</p>
+              </Card>
+            ))}
+          </div>
+          <p className="flex items-start gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-800"><FiInfo className="mt-0.5 h-4 w-4 shrink-0" />{t("ref.note")}</p>
+        </div>
+      )}
+    </div>
+  )
+}
+===== END FILE =====
+===== FILE: src\services\api.ts =====
+import type { Account, Appeal, AppealStatus, Calculation, CategoryId, ChatMessage, Db, Department, NewAppealInput, Payment, ResidentUser, Role, Session, Stats } from "./types"
+import { CATEGORIES, PERIOD, TARIFF, categoryById } from "./seed"
+import { loadDb, resetDb, saveDb } from "./store"
+import { addBusinessDays, dateRu, money, num, round2 } from "../lib/format"
+
+const delay = (ms = 320) => new Promise<void>((r) => setTimeout(r, ms))
+const uid = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
+const norm = (v: string) => v.replace(/\D/g, "")
+const SESSION_KEY = "vodokanal-session"
+const STAFF_CREDS: Array<{ login: string; password: string; role: Role }> = [
+  { login: "admin", password: "123", role: "superadmin" },
+  { login: "operator", password: "123", role: "operator" }
+]
+const readSession = (): Session | null => { try { const raw = localStorage.getItem(SESSION_KEY); if (raw) return JSON.parse(raw) as Session } catch { return null } return null }
+const writeSession = (s: Session) => { localStorage.setItem(SESSION_KEY, JSON.stringify(s)) }
+const getResidents = (db: Db): ResidentUser[] => { if (!db.residents) db.residents = []; return db.residents }
+const reqRes = (): Session => { const s = readSession(); if (!s || s.role !== "resident") throw new Error("Auth required"); return s }
+export const departmentById = (id: string): Department => { const db = loadDb(); return db.departments.find((d) => d.id === id) ?? { id, name: id, shortName: id, description: "", phone: "", hours: "" } }
+
+const getLang = () => (typeof window !== "undefined" ? localStorage.getItem("vodokanal-lang") : null) || "ru"
+
+const tCalc = {
+  ru: {
+    meter: (p: any) => `Показания счётчика: ${p.prev} → ${p.curr} м³ (объём ${p.vol} м³)`,
+    calcVol: (p: any) => `Расчётный объём: ${p.vol} м³`,
+    accrual: (p: any) => `Начислено за ${p.period}: ${p.vol} м³ × ${p.tariff} = ${p.accrual}`,
+    balance: (p: any) => `Прежний остаток: ${p.balance}, учтено платежей: ${p.paid}, к оплате: ${p.due}`,
+    pending: (p: any) => `Неподтверждённые платежи: ${p.pending}; ориентировочный остаток после проверки: ${p.dueAfter}`
+  },
+  tg: {
+    meter: (p: any) => `Нишондиҳандаи ҳисобкунак: ${p.prev} → ${p.curr} м³ (ҳаҷм ${p.vol} м³)`,
+    calcVol: (p: any) => `Ҳаҷми ҳисобшуда: ${p.vol} м³`,
+    accrual: (p: any) => `Ҳисобшуда барои ${p.period}: ${p.vol} м³ × ${p.tariff} = ${p.accrual}`,
+    balance: (p: any) => `Бақияи пешина: ${p.balance}, пардохтҳои баҳисобгирифта: ${p.paid}, барои пардохт: ${p.due}`,
+    pending: (p: any) => `Пардохтҳои тасдиқнашуда: ${p.pending}; бақияи тахминӣ пас аз санҷиш: ${p.dueAfter}`
+  },
+  en: {
+    meter: (p: any) => `Meter readings: ${p.prev} → ${p.curr} m³ (volume ${p.vol} m³)`,
+    calcVol: (p: any) => `Calculated volume: ${p.vol} m³`,
+    accrual: (p: any) => `Accrued for ${p.period}: ${p.vol} m³ × ${p.tariff} = ${p.accrual}`,
+    balance: (p: any) => `Previous balance: ${p.balance}, credited payments: ${p.paid}, to pay: ${p.due}`,
+    pending: (p: any) => `Unconfirmed payments: ${p.pending}; estimated balance after verification: ${p.dueAfter}`
+  }
+}
+
+export const calculate = (account: Account, periodLabel?: string): Calculation => {
+  const volume = (account.meterCurr != null && account.meterPrev != null) ? round2(account.meterCurr - account.meterPrev) : account.volume
+  const accrual = round2(volume * TARIFF.value)
+  const confirmedTotal = round2(account.payments.filter((p) => p.status === "confirmed").reduce((s, p) => s + p.amount, 0))
+  const pendingTotal = round2(account.payments.filter((p) => p.status === "pending").reduce((s, p) => s + p.amount, 0))
+  const due = round2(account.previousBalance + accrual - confirmedTotal)
+  const dueAfterPending = round2(due - pendingTotal)
+  const period = periodLabel ?? TARIFF.period.toLowerCase()
+  const explanation: string[] = []
+  const lang = getLang()
+  const t = tCalc[lang as keyof typeof tCalc] || tCalc.ru
+  const m = (v: number) => money(v)
+  const n = (v: number) => num(v)
+
+  if (account.meterPrev != null && account.meterCurr != null) {
+    explanation.push(t.meter({ prev: n(account.meterPrev), curr: n(account.meterCurr), vol: n(volume) }))
+  } else {
+    explanation.push(t.calcVol({ vol: n(volume) }))
+  }
+  explanation.push(t.accrual({ period, vol: n(volume), tariff: m(TARIFF.value), accrual: m(accrual) }))
+  explanation.push(t.balance({ balance: m(account.previousBalance), paid: m(confirmedTotal), due: m(due) }))
+  if (pendingTotal > 0) {
+    explanation.push(t.pending({ pending: m(pendingTotal), dueAfter: m(Math.max(dueAfterPending, 0)) }))
+  }
+  return { account, period: periodLabel ?? TARIFF.period, tariff: TARIFF.value, volume, accrual, previousBalance: account.previousBalance, confirmedTotal, pendingTotal, due, dueAfterPending, explanation }
+}
+
+const reqAcc = (db: Db, id: string) => { const a = db.accounts.find((x) => x.id === id || x.number === norm(id)); if (!a) throw new Error("Account not found"); return a }
+const reqApp = (db: Db, id: string) => { const a = db.appeals.find((x) => x.id === id || x.number === id.trim()); if (!a) throw new Error("Appeal not found"); return a }
+const pushEv = (a: Appeal, title: string, text: string, author: string) => { a.events.push({ id: uid("ev"), date: new Date().toISOString(), title, text, author }) }
+
+const tPay = {
+  ru: (p: Payment, acc: Account, c: Calculation) => `Платёж от ${dateRu(p.date)} на сумму ${money(p.amount)} (${p.method}) подтверждён и зачтён по лицевому счёту № ${acc.number}. Начисление за ${PERIOD.toLowerCase()}: ${money(c.accrual)}. Итого к оплате: ${money(Math.max(c.due, 0))}.`,
+  tg: (p: Payment, acc: Account, c: Calculation) => `Пардохт аз ${dateRu(p.date)} ба маблағи ${money(p.amount)} (${p.method}) тасдиқ ва ба ҳисоби шахсии № ${acc.number} баҳисоб гирифта шуд. Ҳисобкунӣ барои ${PERIOD.toLowerCase()}: ${money(c.accrual)}. Ҷамъ барои пардохт: ${money(Math.max(c.due, 0))}.`,
+  en: (p: Payment, acc: Account, c: Calculation) => `Payment from ${dateRu(p.date)} in the amount of ${money(p.amount)} (${p.method}) has been confirmed and credited to account № ${acc.number}. Charge for ${PERIOD.toLowerCase()}: ${money(c.accrual)}. Total due: ${money(Math.max(c.due, 0))}.`
+}
+
+const payRes = (account: Account, payment: Payment): string => {
+  const c = calculate(account)
+  const lang = getLang()
+  const t = tPay[lang as keyof typeof tPay] || tPay.ru
+  return t(payment, account, c)
+}
+
+const tSug = {
+  ru: (acc: Account, c: Calculation, dept: Department, p?: Payment) => p 
+    ? `Платёж ${money(p.amount)} от ${dateRu(p.date)} проверяется. После зачёта ориентировочная сумма к оплате: ${money(Math.max(c.dueAfterPending, 0))} (срок рассмотрения до ${categoryById("payment").days} раб. дней).`
+    : `Обращение по адресу ${acc.address} передано в подразделение «${dept.name}». Специалисты проверят ситуацию и направят итоговый ответ в установленный срок.`,
+  tg: (acc: Account, c: Calculation, dept: Department, p?: Payment) => p
+    ? `Пардохти ${money(p.amount)} аз ${dateRu(p.date)} санҷида мешавад. Пас аз баҳисобгирӣ маблағи тахминӣ барои пардохт: ${money(Math.max(c.dueAfterPending, 0))} (муҳлати баррасӣ то ${categoryById("payment").days} рӯзи корӣ).`
+    : `Муроҷиат аз рӯи суроғаи ${acc.address} ба шӯъбаи «${dept.name}» интиқол дода шуд. Мутахассисон 

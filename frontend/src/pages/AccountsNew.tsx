@@ -37,7 +37,7 @@ export const AccountsNew = () => {
         resident,
         address,
         persons: parseInt(persons, 10) || 1,
-        meter: meter.trim() || "СВ-15 № 000000",
+        meter: meter.trim() || "",
         volume: vol,
         meterPrev: 0,
         meterCurr: vol,

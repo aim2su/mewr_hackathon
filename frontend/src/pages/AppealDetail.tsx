@@ -16,11 +16,13 @@ export const AppealDetail = () => {
   const [busy, setBusy] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [transferDept, setTransferDept] = useState("")
+  const [updateCrit, setUpdateCrit] = useState<"high" | "medium" | "low">("medium")
   usePageTitle(t("ap.pageTitle", { number }))
   useEffect(() => {
     if (data && data.appeal.status === "in_progress" && !answer) {
       api.appeals.suggest(data.appeal.id).then(setAnswer).catch(() => undefined)
     }
+    if (data) setUpdateCrit(data.appeal.criticality)
   }, [data])
   const run = async (key: string, fn: () => Promise<unknown>) => {
     setBusy(key)
@@ -126,14 +128,25 @@ export const AppealDetail = () => {
               </div>
             )}
             <div className="border-t border-slate-100 pt-4">
-              <span className="mb-1.5 block text-sm font-semibold text-slate-600">{t("ap.transferLabel")}</span>
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <select value={transferDept} onChange={(e) => setTransferDept(e.target.value)} className={`${inputCls} sm:max-w-xs`} aria-label={t("ap.transferLabel")}>
-                  <option value="">{t("ap.transferPlaceholder")}</option>
-                  {DEPARTMENTS.filter((d) => d.id !== appeal.departmentId).map((d) => <option key={d.id} value={d.id}>{t(`dept.${d.id}`)}</option>)}
-                </select>
-                <Btn variant="secondary" disabled={!transferDept || busy !== null} onClick={() => run("transfer", () => api.appeals.transfer(appeal.id, transferDept))}>{busy === "transfer" ? <Spinner className="h-4 w-4" /> : <FiSend className="h-4 w-4" />}{t("ap.transferBtn")}</Btn>
+              <span className="mb-1.5 block text-sm font-semibold text-slate-600">{t("ap.updateLabel")}</span>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <Field label={t("ap.criticalityLabel")}>
+                  <select value={updateCrit} onChange={(e) => setUpdateCrit(e.target.value as "high" | "medium" | "low")} className={inputCls}>
+                    <option value="high">{t("crit.high")}</option>
+                    <option value="medium">{t("crit.medium")}</option>
+                    <option value="low">{t("crit.low")}</option>
+                  </select>
+                </Field>
+                <Field label={t("ap.transferLabel")}>
+                  <select value={transferDept} onChange={(e) => setTransferDept(e.target.value)} className={inputCls} aria-label={t("ap.transferLabel")}>
+                    <option value="">{t("ap.transferPlaceholder")}</option>
+                    {DEPARTMENTS.map((d) => <option key={d.id} value={d.id}>{t(`dept.${d.id}`)}</option>)}
+                  </select>
+                </Field>
               </div>
+              <Btn variant="secondary" className="mt-2 w-full sm:w-auto" disabled={busy !== null} onClick={() => run("update", () => api.appeals.update(appeal.id, { departmentId: transferDept || appeal.departmentId, criticality: updateCrit }))}>
+                {busy === "update" ? <Spinner className="h-4 w-4" /> : <FiSend className="h-4 w-4" />}{t("ap.updateBtn")}
+              </Btn>
             </div>
           </div>
         </Card>

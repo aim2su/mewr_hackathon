@@ -1,200 +1,626 @@
-artmentId).name); saveDb(db); return a },
-    close: async (id: string) => { await delay(400); const db = loadDb(); const a = reqApp(db, id); a.status = "closed"; pushEv(a, "Closed", "Closed", "Operator"); saveDb(db); return a }
-  },
-  chat: {
-    list: async (appealId: string) => { await delay(150); return loadDb().chats.filter((c) => c.appealId === appealId).sort((a, b) => a.date.localeCompare(b.date)) },
-    send: async (appealId: string, author: "resident" | "staff", authorName: string, text: string) => { await delay(200); const db = loadDb(); const msg: ChatMessage = { id: uid("msg"), appealId, author, authorName, text: text.trim(), date: new Date().toISOString() }; db.chats.push(msg); saveDb(db); return msg }
-  },
-  stats: async (): Promise<Stats> => { await delay(); const db = loadDb(); const open = db.appeals.filter((a) => a.status === "new" || a.status === "in_progress").length; const now = new Date(); const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(); const overdue = db.appeals.filter((a) => (a.status === "new" || a.status === "in_progress") && new Date(a.dueDate).getTime() < today).length; const pending = db.accounts.flatMap((a) => a.payments).filter((p) => p.status === "pending"); const dueTotal = round2(db.accounts.reduce((s, a) => s + Math.max(calculate(a).due, 0), 0)); return { accounts: db.accounts.length, appeals: db.appeals.length, open, overdue, pendingPayments: pending.length, pendingAmount: round2(pending.reduce((s, p) => s + p.amount, 0)), dueTotal } },
-  auth: {
-    session: () => readSession(),
-    loginRole: async (role: Role) => { await delay(300); const name = role === "superadmin" ? "Superadmin" : "Operator"; const s: Session = { role, login: role, name }; writeSession(s); return s },
-    loginStaff: async (login: string, password: string) => { await delay(350); const clean = login.trim().toLowerCase(); if (!clean || !password.trim()) throw new Error("Login and password required"); const m = STAFF_CREDS.find((c) => c.login === clean && c.password === password.trim()); if (!m) throw new Error("Invalid staff credentials (demo password: 123)"); const name = m.role === "superadmin" ? "Superadmin" : "Operator"; const s: Session = { role: m.role, login: m.login, name }; writeSession(s); return s },
-    registerResidentAccount: async (input: { name: string; login: string; password: string }) => { await delay(400); const cleanName = input.name.trim(); const cleanLogin = input.login.trim().toLowerCase(); if (cleanName.length < 2) throw new Error("Name required"); if (cleanLogin.length < 3) throw new Error("Login min 3 chars"); if (input.password.trim().length < 4) throw new Error("Password min 4 chars"); const db = loadDb(); const list = getResidents(db); if (list.some((r) => r.login === cleanLogin)) throw new Error("Login exists"); const user: ResidentUser = { id: uid("res"), name: cleanName, login: cleanLogin, password: input.password.trim() }; list.push(user); saveDb(db); const s: Session = { role: "resident", login: user.login, name: user.name }; writeSession(s); return s },
-    loginResidentAccount: async (loginOrAccount: string, secret: string) => { await delay(400); const raw = loginOrAccount.trim(); if (!raw || !secret.trim()) throw new Error("Login/account and password/PIN required"); const db = loadDb(); const list = getResidents(db); const u = list.find((r) => r.login === raw.toLowerCase() && r.password === secret.trim()); if (u) { const acc = u.accountId ? db.accounts.find((a) => a.id === u.accountId) : undefined; const s: Session = { role: "resident", login: u.login, name: u.name, accountId: acc?.id, accountNumber: acc?.number }; writeSession(s); return s } const d = norm(raw); const acc = d ? db.accounts.find((a) => a.number === d) : undefined; if (!acc) throw new Error("Account not found"); if (secret.trim() !== "1234") throw new Error("Invalid PIN (demo PIN: 1234)"); const s: Session = { role: "resident", login: acc.number, accountId: acc.id, accountNumber: acc.number, name: acc.resident }; writeSession(s); return s },
-    loginResident: async (number: string, pin: string) => api.auth.loginResidentAccount(number, pin),
-    logout: () => { localStorage.removeItem(SESSION_KEY) }
-  },
-  resident: {
-    overview: async () => { await delay(); const s = reqRes(); const db = loadDb(); if (!s.accountId) return { needsAccount: true as const, session: s, availableAccounts: db.accounts }; const account = reqAcc(db, s.accountId); const appeals = db.appeals.filter((a) => a.accountId === account.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)); return { needsAccount: false as const, session: s, account, calculation: calculate(account), appeals, availableAccounts: db.accounts } },
-    linkAccount: async (accountNumber: string) => { await delay(400); const s = reqRes(); const d = norm(accountNumber); if (d.length < 4) throw new Error("Invalid account number"); const db = loadDb(); const acc = db.accounts.find((a) => a.number === d); if (!acc) throw new Error("Account not found"); const u = getResidents(db).find((r) => r.login === s.login); if (u) { u.accountId = acc.id; u.accountNumber = acc.number; saveDb(db) } const updated: Session = { ...s, accountId: acc.id, accountNumber: acc.number, name: u?.name || s.name }; writeSession(updated); return updated },
-    openNewAccount: async (input: { number?: string; address: string; persons?: number; meter?: string; volume?: number; previousBalance?: number }) => { await delay(450); const s = reqRes(); if (input.address.trim().length < 5) throw new Error("Address required"); const db = loadDb(); const d = norm(input.number ?? "") || String(100010 + db.accounts.length); if (db.accounts.some((a) => a.number === d)) throw new Error("Account exists"); const vol = Math.max(0, input.volume ?? 8); const acc: Account = { id: `acc-${d}`, number: d, resident: s.name, address: input.address.trim(), persons: Math.max(1, input.persons ?? 3), meter: input.meter?.trim() || "SV-15", volume: vol, meterPrev: 0, meterCurr: vol, previousBalance: input.previousBalance ?? 0, payments: [] }; db.accounts.push(acc); const u = getResidents(db).find((r) => r.login === s.login); if (u) { u.accountId = acc.id; u.accountNumber = acc.number } saveDb(db); const updated: Session = { ...s, accountId: acc.id, accountNumber: acc.number, name: s.name }; writeSession(updated); return updated },
-    appeal: async (number: string) => { await delay(); const s = reqRes(); if (!s.accountId) throw new Error("Link account first"); const db = loadDb(); const appeal = reqApp(db, number); if (appeal.accountId !== s.accountId) throw new Error("Other account"); const account = reqAcc(db, appeal.accountId); return { appeal, account, calculation: calculate(account), department: departmentById(appeal.departmentId), category: categoryById(appeal.category) } },
-    create: async (input: { category: CategoryId; text: string; paymentAmount?: number; paymentDate?: string; paymentMethod?: string; attachments?: NewAppealInput["attachments"] }) => { const s = reqRes(); if (!s.accountId) throw new Error("Link account first"); return api.appeals.create({ accountId: s.accountId, category: input.category, text: input.text, channel: "Cabinet", paymentAmount: input.paymentAmount, paymentDate: input.paymentDate, paymentMethod: input.paymentMethod, attachments: input.attachments }) }
-  },
-  demo: { reset: async () => { await delay(300); resetDb() } }
+        </Btn>
+              </div>
+            </form>
+          ) : (
+            <form onSubmit={handleRegister} className="mt-5 space-y-3.5">
+              <Field label={t("login.fullName")}>
+                <input
+                  value={regName}
+                  onChange={(e) => setRegName(e.target.value)}
+                  className={inputCls}
+                  placeholder={t("login.namePlaceholder")}
+                />
+              </Field>
+              <Field label={t("login.loginField")}>
+                <input
+                  value={regLogin}
+                  onChange={(e) => setRegLogin(e.target.value)}
+                  className={inputCls}
+                  placeholder="rustam2026"
+                  autoComplete="username"
+                />
+              </Field>
+              <Field label={t("login.passwordField")}>
+                <input
+                  value={regPass}
+                  onChange={(e) => setRegPass(e.target.value)}
+                  className={inputCls}
+                  type="password"
+                  placeholder={t("login.passMinPlaceholder")}
+                  autoComplete="new-password"
+                />
+              </Field>
+
+              <div className="grid grid-cols-2 gap-2.5 pt-1">
+                <Btn type="submit" className="w-full" disabled={busy !== null}>
+                  {busy === "register" ? <Spinner className="h-4 w-4" /> : <FiUserPlus className="h-4 w-4" />}
+                  {t("login.create")}
+                </Btn>
+                <Btn
+                  type="button"
+                  variant="secondary"
+                  className="w-full"
+                  disabled={busy !== null}
+                  onClick={() => { setMode("login"); setError(null) }}
+                >
+                  <FiArrowLeft className="h-4 w-4" />
+                  {t("login.toLogin")}
+                </Btn>
+              </div>
+            </form>
+          )}
+
+          <div className="mt-5 border-t border-slate-100 pt-4">
+            <button
+              type="button"
+              onClick={openDemo}
+              disabled={busy !== null}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-brand-200 bg-brand-50/70 px-4 py-2.5 text-sm font-bold text-brand-700 transition hover:bg-brand-100/80 disabled:opacity-60"
+            >
+              <FiKey className="h-4 w-4" />
+              {t("login.demoMode")}
+            </button>
+          </div>
+        </div>
+      </main>
+
+      {demoOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-brand-600">{t("login.demoEyebrow")}</p>
+                <h2 className="text-base font-extrabold text-slate-900 sm:text-lg">{t("login.demoWho")}</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDemoOpen(false)}
+                className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                aria-label={t("common.close")}
+              >
+                <FiX className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                disabled={busy !== null}
+                onClick={() => demoResident("100006", "demo-100006")}
+                className="group flex flex-col justify-between rounded-2xl border-2 border-slate-200 p-5 text-left transition hover:border-cyan-500 hover:bg-cyan-50/40 disabled:opacity-60"
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-50 text-cyan-600 transition group-hover:bg-cyan-500 group-hover:text-white">
+                  <FiUser className="h-5 w-5" />
+                </span>
+                <div className="mt-4">
+                  <p className="flex items-center justify-between text-base font-extrabold text-slate-900">
+                    {t("login.demoConsumer")}
+                    {busy === "demo-100006" ? <Spinner className="h-4 w-4 text-cyan-600" /> : <FiArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-cyan-600" />}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                    {t("login.demoConsumerDesc")}
+                  </p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                disabled={busy !== null}
+                onClick={demoStaff}
+                className="group flex flex-col justify-between rounded-2xl border-2 border-slate-200 p-5 text-left transition hover:border-brand-600 hover:bg-brand-50/40 disabled:opacity-60"
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white">
+                  <FiUsers className="h-5 w-5" />
+                </span>
+                <div className="mt-4">
+                  <p className="flex items-center justify-between text-base font-extrabold text-slate-900">
+                    {t("login.demoStaff")}
+                    {busy === "operator" ? <Spinner className="h-4 w-4 text-brand-600" /> : <FiArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-brand-600" />}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                    {t("login.demoStaffDesc")}
+                  </p>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
 }
---- FILE: src\services\seed.ts ---
-import type { Account, Appeal, AppealEvent, AppealStatus, Category, CategoryId, Db, Department, Tariff } from "./types"
-import { addBusinessDays } from "../lib/format"
+===== END FILE =====
+===== FILE: src\pages\MapPage.tsx =====
+import { useState } from "react"
+import { Link } from "react-router-dom"
+import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet"
+import { divIcon } from "leaflet"
+import "leaflet/dist/leaflet.css"
+import { api, calculate } from "../services/api"
+import { useAsync, usePageTitle } from "../lib/hooks"
+import { useI18n } from "../i18n"
+import { ErrorBox, Loader, PageHeader, inputCls } from "../components/ui"
+import { money } from "../lib/format"
+import { MAP_CENTER, accountGeo } from "../lib/geo"
+import type { Account } from "../services/types"
 
-export const PERIOD = "\u041d\u043e\u044f\u0431\u0440\u044c 2026"
+const dotIcon = (color: string) =>
+  divIcon({ className: "", html: `<span class="block h-4 w-4 rounded-full border-2 border-white shadow ${color}"></span>`, iconSize: [16, 16], iconAnchor: [8, 8] })
 
-export const TARIFF: Tariff = {
-  name: "\u0425\u043e\u043b\u043e\u0434\u043d\u043e\u0435 \u0432\u043e\u0434\u043e\u0441\u043d\u0430\u0431\u0436\u0435\u043d\u0438\u0435",
-  value: 3.5,
-  unit: "\u0441./\u043c\u00b3",
-  period: "\u041d\u043e\u044f\u0431\u0440\u044c 2026",
-  approvedBy: "\u0423\u0441\u043b\u043e\u0432\u043d\u044b\u0439 \u043f\u0440\u0438\u043a\u0430\u0437 \u0413\u0423 \u00ab\u0412\u043e\u0434\u043e\u043a\u0430\u043d\u0430\u043b\u00bb \u0433. \u0414\u0443\u0448\u0430\u043d\u0431\u0435 \u2116 27-\u0443 \u043e\u0442 01.01.2026 (\u0443\u0447\u0435\u0431\u043d\u044b\u0435 \u0434\u0430\u043d\u043d\u044b\u0435)"
+const colorFor = (account: Account): string => {
+  const calc = calculate(account)
+  if (calc.pendingTotal > 0) return "bg-amber-500"
+  if (calc.due > 0) return "bg-rose-500"
+  return "bg-emerald-500"
 }
 
-export const DEPARTMENTS_SEED: Department[] = [
-  { id: "dep-abon", name: "\u0410\u0431\u043e\u043d\u0435\u043d\u0442\u0441\u043a\u0438\u0439 \u043e\u0442\u0434\u0435\u043b", shortName: "\u0410\u0431\u043e\u043d\u0435\u043d\u0442\u0441\u043a\u0438\u0439 \u043e\u0442\u0434\u0435\u043b", description: "\u041b\u0438\u0446\u0435\u0432\u044b\u0435 \u0441\u0447\u0435\u0442\u0430, \u043d\u0430\u0447\u0438\u0441\u043b\u0435\u043d\u0438\u044f, \u043f\u0435\u0440\u0435\u0440\u0430\u0441\u0447\u0451\u0442\u044b \u0438 \u0440\u0430\u0437\u044a\u044f\u0441\u043d\u0435\u043d\u0438\u044f \u043f\u043e \u043a\u0432\u0438\u0442\u0430\u043d\u0446\u0438\u044f\u043c.", phone: "\u0434\u043e\u0431. 201", hours: "\u041f\u043d\u2013\u041f\u0442 8:00\u201317:00" },
-  { id: "dep-pay", name: "\u041e\u0442\u0434\u0435\u043b \u0443\u0447\u0451\u0442\u0430 \u043f\u043b\u0430\u0442\u0435\u0436\u0435\u0439", shortName: "\u041e\u0442\u0434\u0435\u043b \u043f\u043b\u0430\u0442\u0435\u0436\u0435\u0439", description: "\u0421\u0432\u0435\u0440\u043a\u0430 \u043f\u043e\u0441\u0442\u0443\u043f\u043b\u0435\u043d\u0438\u0439 \u0441 \u0431\u0430\u043d\u043a\u0430\u043c\u0438 \u0438 \u043f\u043b\u0430\u0442\u0451\u0436\u043d\u044b\u043c\u0438 \u0430\u0433\u0435\u043d\u0442\u0430\u043c\u0438, \u0440\u043e\u0437\u044b\u0441\u043a \u0438 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u0435 \u043f\u043b\u0430\u0442\u0435\u0436\u0435\u0439.", phone: "\u0434\u043e\u0431. 205", hours: "\u041f\u043d\u2013\u041f\u0442 8:00\u201317:00" },
-  { id: "dep-tech", name: "\u0422\u0435\u0445\u043d\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u043e\u0442\u0434\u0435\u043b", shortName: "\u0422\u0435\u0445\u043d\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u043e\u0442\u0434\u0435\u043b", description: "\u042d\u043a\u0441\u043f\u043b\u0443\u0430\u0442\u0430\u0446\u0438\u044f \u0441\u0435\u0442\u0435\u0439: \u043d\u0430\u043f\u043e\u0440, \u043f\u043e\u0440\u044b\u0432\u044b, \u043a\u0430\u0447\u0435\u0441\u0442\u0432\u043e \u0432\u043e\u0434\u044b, \u0432\u044b\u0435\u0437\u0434\u044b \u0430\u0432\u0430\u0440\u0438\u0439\u043d\u044b\u0445 \u0431\u0440\u0438\u0433\u0430\u0434.", phone: "\u0434\u043e\u0431. 301", hours: "\u041a\u0440\u0443\u0433\u043b\u043e\u0441\u0443\u0442\u043e\u0447\u043d\u043e" },
-  { id: "dep-kipia", name: "\u0421\u043b\u0443\u0436\u0431\u0430 \u041a\u0418\u041f\u0438\u0410", shortName: "\u0421\u043b\u0443\u0436\u0431\u0430 \u041a\u0418\u041f\u0438\u0410", description: "\u041f\u043e\u0432\u0435\u0440\u043a\u0430 \u0438 \u0437\u0430\u043c\u0435\u043d\u0430 \u0441\u0447\u0451\u0442\u0447\u0438\u043a\u043e\u0432, \u043e\u043f\u043b\u043e\u043c\u0431\u0438\u0440\u043e\u0432\u043a\u0430, \u043a\u043e\u043d\u0442\u0440\u043e\u043b\u044c \u043f\u0440\u0438\u0431\u043e\u0440\u043e\u0432 \u0443\u0447\u0451\u0442\u0430.", phone: "\u0434\u043e\u0431. 310", hours: "\u041f\u043d\u2013\u041f\u0442 8:00\u201317:00" },
-  { id: "dep-emg", name: "\u0410\u0432\u0430\u0440\u0438\u0439\u043d\u043e-\u0434\u0438\u0441\u043f\u0435\u0442\u0447\u0435\u0440\u0441\u043a\u0430\u044f \u0441\u043b\u0443\u0436\u0431\u0430", shortName: "\u0410\u0432\u0430\u0440\u0438\u0439\u043d\u0430\u044f \u0441\u043b\u0443\u0436\u0431\u0430", description: "\u041a\u0440\u0443\u0433\u043b\u043e\u0441\u0443\u0442\u043e\u0447\u043d\u044b\u0435 \u0430\u0432\u0430\u0440\u0438\u0439\u043d\u044b\u0435 \u0432\u044b\u0435\u0437\u0434\u044b: \u043f\u0440\u043e\u0440\u044b\u0432\u044b, \u0437\u0430\u0442\u043e\u043f\u043b\u0435\u043d\u0438\u044f, \u0443\u0442\u0435\u0447\u043a\u0438.", phone: "\u0434\u043e\u0431. 112", hours: "\u041a\u0440\u0443\u0433\u043b\u043e\u0441\u0443\u0442\u043e\u0447\u043d\u043e" },
-  { id: "dep-legal", name: "\u042e\u0440\u0438\u0434\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u043e\u0442\u0434\u0435\u043b", shortName: "\u042e\u0440\u0438\u0434\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u043e\u0442\u0434\u0435\u043b", description: "\u0417\u0430\u0434\u043e\u043b\u0436\u0435\u043d\u043d\u043e\u0441\u0442\u0438, \u0433\u0440\u0430\u0444\u0438\u043a\u0438 \u0440\u0430\u0441\u0441\u0440\u043e\u0447\u043a\u0438, \u043f\u0440\u0435\u0442\u0435\u043d\u0437\u0438\u0438 \u0438 \u0441\u043f\u043e\u0440\u044b.", phone: "\u0434\u043e\u0431. 220", hours: "\u041f\u043d\u2013\u041f\u0442 9:00\u201318:00" }
-]
+export const MapPage = () => {
+  const { t } = useI18n()
+  usePageTitle(t("nav.map"))
+  const [filter, setFilter] = useState<"all" | "debt" | "pending">("all")
+  const { data, loading, error } = useAsync(() => api.accounts.list(), [])
+  const items = (data ?? []).filter((a) => {
+    const c = calculate(a)
+    if (filter === "debt") return c.due > 0
+    if (filter === "pending") return c.pendingTotal > 0
+    return true
+  })
+  return (
+    <div>
+      <PageHeader title={t("map.title")} subtitle={t("map.subtitle")} />
+      <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <select value={filter} onChange={(e) => setFilter(e.target.value as "all" | "debt" | "pending")} className={`${inputCls} w-auto`} aria-label={t("nav.map")}>
+          <option value="all">{t("map.filter.all")}</option>
+          <option value="debt">{t("map.filter.debt")}</option>
+          <option value="pending">{t("map.filter.pending")}</option>
+        </select>
+        <span className="inline-flex items-center gap-2 text-xs text-slate-500"><span className="h-3 w-3 rounded-full bg-emerald-500" />{t("map.legend.ok")}</span>
+        <span className="inline-flex items-center gap-2 text-xs text-slate-500"><span className="h-3 w-3 rounded-full bg-rose-500" />{t("map.legend.debt")}</span>
+        <span className="inline-flex items-center gap-2 text-xs text-slate-500"><span className="h-3 w-3 rounded-full bg-amber-500" />{t("map.legend.pending")}</span>
+      </div>
+      {loading && <Loader />}
+      {error && <ErrorBox message={error} />}
+      {data && (
+        <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-sm">
+          <MapContainer center={MAP_CENTER} zoom={13} className="h-[560px] w-full">
+            <TileLayer attribution="&copy; OpenStreetMap contributors" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+            {items.map((a) => {
+              const c = calculate(a)
+              const geo = accountGeo(a)
+              return (
+                <Marker key={a.id} position={[geo.lat, geo.lng]} icon={dotIcon(colorFor(a))}>
+                  <Popup>
+                    <div className="min-w-[190px] text-sm">
+                      <p className="font-extrabold">{a.number} · {a.resident}</p>
+                      <p className="mt-1 text-xs text-slate-500">{a.address}</p>
+                      <p className="mt-2 font-bold">{t("accounts.col.due")}: {money(Math.max(c.due, 0))}</p>
+                      {c.pendingTotal > 0 && <p className="mt-1 text-xs font-semibold text-amber-600">{t("map.filter.pending")}</p>}
+                      <Link to={`/accounts/${a.id}`} className="mt-2 inline-block text-sm font-bold text-brand-700 underline">{t("map.open")}</Link>
+                    </div>
+                  </Popup>
+                </Marker>
+              )
+            })}
+          </MapContainer>
+        </div>
+      )}
+    </div>
+  )
+}
+===== END FILE =====
+===== FILE: src\pages\MyAppealDetail.tsx =====
+import { Link, useParams } from "react-router-dom"
+import { FiArrowLeft, FiClock, FiPrinter } from "react-icons/fi"
+import { api } from "../services/api"
+import { useAsync, usePageTitle } from "../lib/hooks"
+import { channelText, dueText, useI18n } from "../i18n"
+import { Card, CategoryBadge, CopyBtn, ErrorBox, Loader, PaymentBadge, StatusBadge, StatusStepper } from "../components/ui"
+import { dateTimeRu, daysUntil, money, shortDate } from "../lib/format"
 
-export const CATEGORIES: Category[] = [
-  { id: "charges", name: "\u0420\u0430\u0437\u044a\u044f\u0441\u043d\u0435\u043d\u0438\u0435 \u043d\u0430\u0447\u0438\u0441\u043b\u0435\u043d\u0438\u0439", departmentId: "dep-abon", days: 5, description: "\u0412\u043e\u043f\u0440\u043e\u0441\u044b \u043f\u043e \u0441\u0443\u043c\u043c\u0435 \u0432 \u043a\u0432\u0438\u0442\u0430\u043d\u0446\u0438\u0438: \u043e\u0431\u044a\u0451\u043c, \u0442\u0430\u0440\u0438\u0444, \u043f\u0440\u0435\u0436\u043d\u0438\u0439 \u043e\u0441\u0442\u0430\u0442\u043e\u043a, \u0443\u0447\u0442\u0451\u043d\u043d\u044b\u0435 \u043f\u043b\u0430\u0442\u0435\u0436\u0438.", keywords: ["\u043d\u0430\u0447\u0438\u0441\u043b", "\u0441\u0443\u043c\u043c", "\u0442\u0430\u0440\u0438\u0444", "\u043a\u0432\u0438\u0442\u0430\u043d\u0446", "\u0434\u043e\u043b\u0433", "\u043e\u0441\u0442\u0430\u0442\u043e\u043a", "\u043e\u0431\u044a\u0451\u043c", "\u043e\u0431\u044c\u0435\u043c", "\u0440\u0430\u0441\u0441\u0447\u0451\u0442", "\u0440\u0430\u0441\u0447\u0435\u0442", "\u043f\u043e\u043a\u0430\u0437\u0430\u043d"] },
-  { id: "payment", name: "\u041f\u043b\u0430\u0442\u0451\u0436 \u043d\u0435 \u0443\u0447\u0442\u0451\u043d", departmentId: "dep-pay", days: 3, description: "\u0416\u0438\u0442\u0435\u043b\u044c \u043e\u043f\u043b\u0430\u0442\u0438\u043b, \u043d\u043e \u043f\u043b\u0430\u0442\u0451\u0436 \u043d\u0435 \u043e\u0442\u0440\u0430\u0436\u0451\u043d \u0432 \u0441\u0447\u0451\u0442\u0435. \u0421\u0432\u0435\u0440\u043a\u0430 \u0441 \u0431\u0430\u043d\u043a\u043e\u043c \u0438 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u0435.", keywords: ["\u043e\u043f\u043b\u0430\u0442", "\u043f\u043b\u0430\u0442\u0451\u0436", "\u043f\u043b\u0430\u0442\u0435\u0436", "\u0447\u0435\u043a", "\u043f\u0435\u0440\u0435\u0432\u043e\u0434", "\u043d\u0435 \u0443\u0447\u0442", "\u043d\u0435 \u0432\u0438\u0436\u0443", "\u043d\u0435 \u043e\u0442\u043e\u0431\u0440\u0430\u0436", "\u043d\u0435 \u043f\u043e\u044f\u0432\u0438\u043b"] },
-  { id: "emergency", name: "\u0410\u0432\u0430\u0440\u0438\u044f / \u043f\u0440\u043e\u0440\u044b\u0432", departmentId: "dep-emg", days: 1, description: "\u041f\u0440\u043e\u0440\u044b\u0432 \u0442\u0440\u0443\u0431\u044b, \u0437\u0430\u0442\u043e\u043f\u043b\u0435\u043d\u0438\u0435, \u0443\u0442\u0435\u0447\u043a\u0430, \u0430\u0432\u0430\u0440\u0438\u044f \u043d\u0430 \u0441\u0435\u0442\u0438. \u0421\u0440\u043e\u0447\u043d\u044b\u0439 \u0432\u044b\u0435\u0437\u0434 \u0431\u0440\u0438\u0433\u0430\u0434\u044b.", keywords: ["\u043f\u0440\u043e\u0440\u044b\u0432", "\u0430\u0432\u0430\u0440\u0438\u044f", "\u0437\u0430\u0442\u043e\u043f", "\u0442\u0435\u0447\u0451\u0442", "\u043f\u043e\u0440\u044b\u0432", "\u043b\u043e\u043f\u043d\u0443\u043b", "\u043b\u044c\u0451\u0442\u0441\u044f", "\u043b\u044c\u0435\u0442\u0441\u044f"] },
-  { id: "quality", name: "\u041a\u0430\u0447\u0435\u0441\u0442\u0432\u043e \u0443\u0441\u043b\u0443\u0433\u0438", departmentId: "dep-tech", days: 2, description: "\u0421\u043b\u0430\u0431\u044b\u0439 \u043d\u0430\u043f\u043e\u0440, \u043f\u0435\u0440\u0435\u0431\u043e\u0439, \u0446\u0432\u0435\u0442 \u0438\u043b\u0438 \u0437\u0430\u043f\u0430\u0445 \u0432\u043e\u0434\u044b. \u041f\u0440\u043e\u0432\u0435\u0440\u043a\u0430 \u0441\u0435\u0442\u0438 \u0438 \u0432\u044b\u0435\u0437\u0434 \u0431\u0440\u0438\u0433\u0430\u0434\u044b.", keywords: ["\u043d\u0430\u043f\u043e\u0440", "\u0434\u0430\u0432\u043b\u0435\u043d", "\u0437\u0430\u043f\u0430\u0445", "\u043c\u0443\u0442\u043d", "\u0440\u0436\u0430\u0432", "\u0446\u0432\u0435\u0442 \u0432\u043e\u0434\u044b", "\u043a\u0430\u0447\u0435\u0441\u0442\u0432", "\u043f\u0435\u0440\u0435\u0431\u043e"] },
-  { id: "meter", name: "\u041f\u043e\u0432\u0435\u0440\u043a\u0430 \u0441\u0447\u0451\u0442\u0447\u0438\u043a\u0430", departmentId: "dep-kipia", days: 5, description: "\u041f\u043e\u0432\u0435\u0440\u043a\u0430, \u0437\u0430\u043c\u0435\u043d\u0430, \u043e\u043f\u043b\u043e\u043c\u0431\u0438\u0440\u043e\u0432\u043a\u0430 \u0441\u0447\u0451\u0442\u0447\u0438\u043a\u0430, \u043d\u0435\u0438\u0441\u043f\u0440\u0430\u0432\u043d\u043e\u0441\u0442\u044c \u043f\u0440\u0438\u0431\u043e\u0440\u0430 \u0443\u0447\u0451\u0442\u0430.", keywords: ["\u043f\u043e\u0432\u0435\u0440\u043a", "\u0441\u0447\u0451\u0442\u0447\u0438\u043a", "\u0441\u0447\u0435\u0442\u0447\u0438\u043a", "\u043f\u043b\u043e\u043c\u0431", "\u043e\u043f\u043b\u043e\u043c\u0431", "\u043f\u0440\u0438\u0431\u043e\u0440", "\u0441\u043b\u043e\u043c\u0430\u043b", "\u043d\u0435 \u043a\u0440\u0443\u0442\u0438\u0442"] },
-  { id: "legal", name: "\u041e\u043f\u043b\u0430\u0442\u0430 \u0438 \u0434\u043e\u043b\u0433\u0438", departmentId: "dep-legal", days: 7, description: "\u0413\u0440\u0430\u0444\u0438\u043a \u0440\u0430\u0441\u0441\u0440\u043e\u0447\u043a\u0438, \u0441\u043f\u043e\u0440 \u043f\u043e \u0434\u043e\u043b\u0433\u0443, \u043f\u0440\u0435\u0442\u0435\u043d\u0437\u0438\u0438, \u043f\u043e\u0440\u044f\u0434\u043e\u043a \u043e\u043f\u043b\u0430\u0442\u044b.", keywords: ["\u0440\u0430\u0441\u0441\u0440\u043e\u0447\u043a", "\u0433\u0440\u0430\u0444\u0438\u043a \u043e\u043f\u043b\u0430\u0442\u044b", "\u0441\u043f\u043e\u0440", "\u043f\u0440\u0435\u0442\u0435\u043d\u0437\u0438", "\u0441\u0443\u0434", "\u043d\u0435 \u0441\u043e\u0433\u043b\u0430\u0441\u0435\u043d", "\u0437\u0430\u0434\u043e\u043b\u0436\u0435\u043d"] },
-  { id: "connection", name: "\u041f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0435", departmentId: "dep-abon", days: 7, description: "\u041f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0435 \u043d\u043e\u0432\u043e\u0433\u043e \u043e\u0431\u044a\u0435\u043a\u0442\u0430, \u0442\u0435\u0445\u0443\u0441\u043b\u043e\u0432\u0438\u044f, \u0432\u0440\u0435\u0437\u043a\u0430 \u0432 \u0441\u0435\u0442\u044c.", keywords: ["\u043f\u043e\u0434\u043a\u043b\u044e\u0447", "\u0442\u0435\u0445\u0443\u0441\u043b\u043e\u0432\u0438", "\u0432\u0440\u0435\u0437\u043a", "\u043d\u043e\u0432\u044b\u0439 \u0434\u043e\u043c", "\u043f\u043e\u0441\u0442\u0440\u043e\u0438\u043b"] },
-  { id: "other", name: "\u041f\u0440\u043e\u0447\u0438\u0435 \u0432\u043e\u043f\u0440\u043e\u0441\u044b", departmentId: "dep-abon", days: 7, description: "\u0421\u043f\u0440\u0430\u0432\u043a\u0438, \u043f\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u043f\u043e\u043a\u0430\u0437\u0430\u043d\u0438\u0439, \u0440\u0435\u0436\u0438\u043c \u0440\u0430\u0431\u043e\u0442\u044b \u0438 \u0432\u0441\u0451, \u0447\u0442\u043e \u043d\u0435 \u0432\u043e\u0448\u043b\u043e \u0432 \u0434\u0440\u0443\u0433\u0438\u0435 \u043a\u0430\u0442\u0435\u0433\u043e\u0440\u0438\u0438.", keywords: [] }
-]
-
-export const categoryById = (id: CategoryId) => CATEGORIES.find((c) => c.id === id) as Category
-
-export const detectCategory = (text: string): CategoryId => {
-  const lower = text.toLowerCase()
-  const priority: CategoryId[] = ["payment", "emergency", "meter", "quality", "legal", "connection", "charges"]
-  for (const id of priority) {
-    const category = CATEGORIES.find((c) => c.id === id)
-    if (category && category.keywords.some((k) => lower.includes(k))) return id
+export const MyAppealDetail = () => {
+  const { t } = useI18n()
+  const { number = "" } = useParams()
+  const { data, loading, error } = useAsync(() => api.resident.appeal(number), [number])
+  usePageTitle(t("ap.pageTitle", { number }))
+  if (loading) return <Loader />
+  if (error) return (
+    <div className="space-y-4">
+      <Link to="/my/appeals" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-brand-700"><FiArrowLeft className="h-4 w-4" />{t("my.appeals")}</Link>
+      <ErrorBox message={t("my.notFound")} />
+    </div>
+  )
+  if (!data) return null
+  const { appeal, account, calculation } = data
+  const payment = appeal.paymentId ? account.payments.find((p) => p.id === appeal.paymentId) : undefined
+  const open = appeal.status === "new" || appeal.status === "in_progress"
+  const left = daysUntil(appeal.dueDate)
+  return (
+    <div className="space-y-5">
+      <Link to="/my/appeals" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-brand-700"><FiArrowLeft className="h-4 w-4" />{t("my.appeals")}</Link>
+      <header className="flex flex-wrap items-center gap-3">
+        <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">{t("ap.title", { number: appeal.number })}</h1>
+        <StatusBadge status={appeal.status} />
+      </header>
+      <Card>
+        <dl className="space-y-2 text-sm">
+          <div className="flex flex-wrap justify-between gap-2"><dt className="text-slate-500">{t("my.createdAt")}</dt><dd className="font-semibold">{dateTimeRu(appeal.createdAt)} {"\u00b7"} {channelText(t, appeal.channel)}</dd></div>
+          <div className="flex flex-wrap justify-between gap-2"><dt className="text-slate-500">{t("appeals.col.category")}</dt><dd><CategoryBadge id={appeal.category} /></dd></div>
+          <div className="flex flex-wrap justify-between gap-2"><dt className="text-slate-500">{t("appeals.col.dept")}</dt><dd className="font-semibold">{t(`dept.${appeal.departmentId}`)}</dd></div>
+          <div className="flex flex-wrap justify-between gap-2"><dt className="text-slate-500">{t("appeals.col.due")}</dt><dd className={`font-semibold ${open && left < 0 ? "text-rose-600" : open && left === 0 ? "text-amber-600" : ""}`}>{shortDate(appeal.dueDate)}{open ? ` \u00b7 ${dueText(t, appeal.dueDate)}` : ` \u00b7 ${t("due.done")}`}</dd></div>
+        </dl>
+      </Card>
+      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><StatusStepper status={appeal.status} /></div>
+      <Card title={t("ap.textTitle")}>
+        <blockquote className="border-l-4 border-brand-300 pl-4 text-sm leading-relaxed text-slate-700">{appeal.text}</blockquote>
+          {appeal.attachments && appeal.attachments.length > 0 && (
+            <div className="mt-4">
+              <p className="mb-2 text-sm font-bold text-slate-700">{t("att.gallery")}</p>
+              <div className="flex flex-wrap gap-2">
+                {appeal.attachments.map((a) => (
+                  <a key={a.id} href={a.dataUrl} target="_blank" rel="noreferrer" className="block h-20 w-20 overflow-hidden rounded-xl border border-slate-200">
+                    <img src={a.dataUrl} alt={a.name} className="h-full w-full object-cover" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+      </Card>
+      {payment && (
+        <Card title={t("ap.paymentTitle")}>
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <span className="text-lg font-extrabold">{money(payment.amount)}</span>
+            <span className="text-slate-400">{shortDate(payment.date)}</span>
+            <PaymentBadge status={payment.status} />
+          </div>
+          {payment.status === "pending" && <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-700">{t("acc.pendingNote", { sum: money(payment.amount), rest: money(Math.max(calculation.dueAfterPending, 0)) })}</p>}
+        </Card>
+      )}
+      {appeal.resolution && (
+        <Card title={t("ap.resolutionTitle")} action={<div className="flex items-center gap-2"><CopyBtn text={appeal.resolution} /><Link to={`/print/appeal/${appeal.number}`} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"><FiPrinter className="h-4 w-4" />{t("print.answerBtn")}</Link></div>}>
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+            <p className="whitespace-pre-line text-sm leading-relaxed text-emerald-900">{appeal.resolution}</p>
+          </div>
+        </Card>
+      )}
+      {!appeal.resolution && (
+        <p className="flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700"><FiClock className="mt-0.5 h-4 w-4 shrink-0" />{t("my.answerPending", { date: shortDate(appeal.dueDate) })}</p>
+      )}
+      <Card title={t("ap.historyTitle")}>
+        <ol className="space-y-4">
+          {appeal.events.map((ev, i) => (
+            <li key={ev.id} className="flex gap-3">
+              <div className="flex flex-col items-center">
+                <span className={`mt-1 h-3 w-3 shrink-0 rounded-full ${i === appeal.events.length - 1 ? "bg-brand-600" : "bg-brand-200"}`} />
+                {i < appeal.events.length - 1 && <span className="w-px flex-1 bg-slate-200" />}
+              </div>
+              <div className="pb-1">
+                <p className="text-sm font-bold text-slate-800">{ev.title}</p>
+                <p className="text-xs text-slate-400">{dateTimeRu(ev.date)}</p>
+                <p className="mt-1 text-sm text-slate-600">{ev.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </Card>
+    </div>
+  )
+}
+===== END FILE =====
+===== FILE: src\pages\MyAppeals.tsx =====
+import { useState } from "react"
+import type { FormEvent } from "react"
+import { Link, useNavigate } from "react-router-dom"
+import { FiPlusCircle, FiSearch } from "react-icons/fi"
+import { api } from "../services/api"
+import { useAsync, usePageTitle } from "../lib/hooks"
+import { dueText, useI18n } from "../i18n"
+import { Btn, Card, CategoryBadge, Empty, ErrorBox, Loader, StatusBadge, inputCls } from "../components/ui"
+import { shortDate } from "../lib/format"
+export const MyAppeals = () => {
+  const { t } = useI18n()
+  usePageTitle(t("my.appeals"))
+  const navigate = useNavigate()
+  const [number, setNumber] = useState("")
+  const { data, loading, error } = useAsync(() => api.resident.overview(), [])
+  const appeals = data && !data.needsAccount ? data.appeals : []
+  const submit = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const clean = number.trim(); if (clean) navigate(`/my/appeals/${clean}`) }
+  return (
+    <div className="space-y-5">
+      <header className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">{t("my.appeals")}</h1><Btn onClick={() => navigate("/my/new")}><FiPlusCircle className="h-4 w-4" />{t("nav.new")}</Btn></header>
+      <Card title={t("my.searchStatus")}><form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row"><div className="relative flex-1"><FiSearch className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><input value={number} onChange={(e) => setNumber(e.target.value)} className={`${inputCls} pl-10`} placeholder={t("my.searchPlaceholder")} aria-label={t("my.searchStatus")} /></div><Btn type="submit"><FiSearch className="h-4 w-4" />{t("my.searchBtn")}</Btn></form></Card>
+      {loading && <Loader />}
+      {error && <ErrorBox message={error} />}
+      {data && data.needsAccount && <Card><Empty title={t("my.linkFirst")} /></Card>}
+      {data && !data.needsAccount && appeals.length === 0 && <Card><Empty title={t("acc.noAppeals")} /></Card>}
+      {data && !data.needsAccount && appeals.length > 0 && (
+        <ul className="space-y-3">{appeals.map((a) => { const open = a.status === "new" || a.status === "in_progress"; return (<li key={a.id}><Link to={`/my/appeals/${a.number}`} className="block rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-brand-300 hover:shadow"><div className="flex flex-wrap items-center gap-2"><span className="font-bold text-brand-700">№ {a.number}</span><CategoryBadge id={a.category} /><span className="ml-auto"><StatusBadge status={a.status} /></span></div><p className="mt-2 line-clamp-2 text-sm text-slate-600">{a.text}</p><p className="mt-2 text-xs text-slate-400">{shortDate(a.createdAt)} · {t("appeals.col.due")}: {shortDate(a.dueDate)}{open ? ` · ${dueText(t, a.dueDate)}` : ""}</p></Link></li>) })}</ul>
+      )}
+    </div>
+  )
+}
+===== END FILE =====
+===== FILE: src\pages\MyHome.tsx =====
+import { useState } from "react"
+import type { FormEvent } from "react"
+import { Link } from "react-router-dom"
+import { FiArrowRight, FiCreditCard, FiLink, FiPlusCircle, FiPrinter } from "react-icons/fi"
+import { api } from "../services/api"
+import { useAsync, usePageTitle } from "../lib/hooks"
+import { methodText, useI18n } from "../i18n"
+import { Btn, Card, CategoryBadge, CopyBtn, ErrorBox, Field, Loader, PaymentBadge, StatusBadge, inputCls } from "../components/ui"
+import { money, num, shortDate } from "../lib/format"
+export const MyHome = () => {
+  const { t } = useI18n()
+  usePageTitle(t("my.title"))
+  const [reloadKey, setReloadKey] = useState(0)
+  const [linkNum, setLinkNum] = useState("100003")
+  const [newAddr, setNewAddr] = useState("")
+  const [newPersons, setNewPersons] = useState("3")
+  const [newVol, setNewVol] = useState("8")
+  const [actionBusy, setActionBusy] = useState(false)
+  const [actionErr, setActionErr] = useState<string | null>(null)
+  const { data, loading, error } = useAsync(() => api.resident.overview(), [reloadKey])
+  if (loading) return <Loader />
+  if (error) return <ErrorBox message={error} />
+  if (!data) return null
+  const handleLink = async (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); setActionErr(null); setActionBusy(true); try { await api.resident.linkAccount(linkNum); setReloadKey((k) => k + 1) } catch (err) { setActionErr(err instanceof Error ? err.message : t("common.unknownError")) } finally { setActionBusy(false) } }
+  const handleOpenNew = async (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); setActionErr(null); setActionBusy(true); try { await api.resident.openNewAccount({ address: newAddr, persons: Number(newPersons) || 3, volume: Number(newVol) || 8 }); setReloadKey((k) => k + 1) } catch (err) { setActionErr(err instanceof Error ? err.message : t("common.unknownError")) } finally { setActionBusy(false) } }
+  if (data.needsAccount) {
+    return (
+      <div className="space-y-5">
+        <header><h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">{t("my.greeting", { name: data.session.name })}</h1><p className="mt-1 text-sm text-slate-500">{t("my.accountCreated")}</p></header>
+        {actionErr && <ErrorBox message={actionErr} />}
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <Card title={t("my.linkAccount")}><form onSubmit={handleLink} className="space-y-3"><Field label={t("my.accountNumber")}><input value={linkNum} onChange={(e) => setLinkNum(e.target.value)} className={inputCls} placeholder="100003" /></Field><div className="flex flex-wrap gap-2">{data.availableAccounts.slice(0, 4).map((acc) => (<button key={acc.id} type="button" onClick={() => setLinkNum(acc.number)} className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50">{acc.number}</button>))}</div><Btn type="submit" className="w-full" disabled={actionBusy}><FiLink className="h-4 w-4" />{t("my.linkBtn")}</Btn></form></Card>
+          <Card title={t("my.openNewAccount")}><form onSubmit={handleOpenNew} className="space-y-3"><Field label={t("my.address")}><input value={newAddr} onChange={(e) => setNewAddr(e.target.value)} className={inputCls} placeholder={t("my.addressPlaceholder")} /></Field><div className="grid grid-cols-2 gap-3"><Field label={t("my.persons")}><input value={newPersons} onChange={(e) => setNewPersons(e.target.value)} className={inputCls} type="number" min="1" /></Field><Field label={t("my.volume")}><input value={newVol} onChange={(e) => setNewVol(e.target.value)} className={inputCls} type="number" min="0" step="0.1" /></Field></div><Btn type="submit" className="w-full" disabled={actionBusy}><FiPlusCircle className="h-4 w-4" />{t("my.openBtn")}</Btn></form></Card>
+        </div>
+      </div>
+    )
   }
-  return "other"
+  const { account, calculation: c, appeals } = data
+  return (
+    <div className="space-y-5">
+      <header><h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">{t("my.greeting", { name: account.resident })}</h1><p className="mt-1 text-sm text-slate-500">{account.address} {"\u00b7"} {t("acc.meter", { meter: account.meter })}</p></header>
+      <section className="rounded-2xl bg-gradient-to-br from-brand-600 to-cyan-500 p-5 text-white shadow-lg">
+        <p className="text-sm font-semibold text-white/80">{t("acc.calcTitle", { period: t("period.nov2026") })}</p>
+        <p className="mt-2 text-3xl font-extrabold sm:text-4xl">{money(Math.max(c.due, 0))}</p>
+        <p className="mt-1 text-sm text-white/85">{c.due > 0 ? t("accounts.col.due") : c.due < 0 ? `${t("acc.row.overpay")}: ${money(-c.due)}` : t("my.dueZero")}</p>
+        {c.pendingTotal > 0 && <p className="mt-3 rounded-xl bg-white/15 px-3 py-2 text-xs leading-relaxed">{t("acc.pendingNote", { sum: money(c.pendingTotal), rest: money(Math.max(c.dueAfterPending, 0)) })}</p>}
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link to="/my/new" className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-bold text-brand-700 transition hover:bg-brand-50"><FiPlusCircle className="h-4 w-4" />{t("nav.new")}</Link>
+          <Link to={`/print/account/${account.id}`} className="inline-flex items-center gap-2 rounded-xl border border-white/40 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10"><FiPrinter className="h-4 w-4" />{t("print.calcBtn")}</Link>
+        </div>
+      </section>
+      <Card title={t("acc.calcTitle", { period: t("period.nov2026") })}>
+        <dl className="space-y-2.5 text-sm">
+          <div className="flex items-center justify-between gap-3"><dt className="text-slate-500">{t("acc.row.volume")}</dt><dd className="font-semibold">{num(c.volume)} {"\u043c\u00b3"}</dd></div>
+          <div className="flex items-center justify-between gap-3"><dt className="text-slate-500">{t("acc.row.tariff")}</dt><dd className="font-semibold">{money(c.tariff)} {t("common.perM3")}</dd></div>
+          <div className="flex items-center justify-between gap-3"><dt className="text-slate-500">{t("acc.row.accrual")}</dt><dd className="font-semibold">{money(c.accrual)}</dd></div>
+          <div className="flex items-center justify-between gap-3"><dt className="text-slate-500">{t("acc.row.balance")}</dt><dd className={`font-semibold ${c.previousBalance > 0 ? "text-rose-600" : c.previousBalance < 0 ? "text-emerald-600" : "text-slate-400"}`}>{money(c.previousBalance)}</dd></div>
+          <div className="flex items-center justify-between gap-3"><dt className="text-slate-500">{t("acc.row.paid")}</dt><dd className="font-semibold text-emerald-600">{"\u2212"} {money(c.confirmedTotal)}</dd></div>
+          <div className="flex items-center justify-between gap-3 border-t border-slate-200 pt-3"><dt className="font-bold">{c.due < 0 ? t("acc.row.overpay") : t("acc.row.total")}</dt><dd className={`text-lg font-extrabold ${c.due > 0 ? "text-brand-700" : "text-emerald-600"}`}>{money(Math.abs(c.due))}</dd></div>
+        </dl>
+      </Card>
+      <Card title={t("acc.explainTitle")} action={<CopyBtn text={c.explanation.join(" ")} />}><ol className="space-y-2.5 text-sm leading-relaxed text-slate-600">{c.explanation.map((line, i) => <li key={i} className="flex gap-3"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">{i + 1}</span>{line}</li>)}</ol></Card>
+      <section className="rounded-2xl border border-amber-200 bg-amber-50 p-4"><p className="flex items-start gap-2 text-sm text-amber-800"><FiCreditCard className="mt-0.5 h-4 w-4 shrink-0" />{t("my.payHint")}</p><Link to="/my/new?category=payment" className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-amber-800 underline-offset-2 hover:underline">{t("acc.reportPayment")}<FiArrowRight className="h-4 w-4" /></Link></section>
+      <Card title={t("acc.paymentsTitle")}>{account.payments.length === 0 ? <p className="py-4 text-center text-sm text-slate-400">{t("acc.noPayments")}</p> : <ul className="divide-y divide-slate-100">{account.payments.map((p) => (<li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3 text-sm"><span className="font-bold text-slate-900">{money(p.amount)}</span><span className="text-slate-400">{shortDate(p.date)}</span><span className="min-w-0 flex-1 truncate text-slate-500">{methodText(t, p.method)}</span><PaymentBadge status={p.status} /></li>))}</ul>}</Card>
+      <Card title={t("my.appeals")} action={<Link to="/my/appeals" className="text-sm font-semibold text-brand-700 hover:underline">{t("common.allAppeals")}</Link>}>{appeals.length === 0 ? <p className="py-4 text-center text-sm text-slate-400">{t("acc.noAppeals")}</p> : <ul className="divide-y divide-slate-100">{appeals.slice(0, 3).map((a) => (<li key={a.id}><Link to={`/my/appeals/${a.number}`} className="flex flex-wrap items-center gap-2 py-3 transition hover:bg-slate-50"><span className="font-bold text-brand-700">{"\u2116"} {a.number}</span><CategoryBadge id={a.category} /><span className="text-xs text-slate-400">{shortDate(a.createdAt)}</span><span className="ml-auto"><StatusBadge status={a.status} /></span></Link></li>))}</ul>}</Card>
+      <p className="text-center text-xs text-slate-400">{t("my.demoNote")}</p>
+    </div>
+  )
 }
+===== END FILE =====
+===== FILE: src\pages\MyNew.tsx =====
+import { useState } from "react"
+import type { FormEvent } from "react"
+import { useNavigate, useSearchParams } from "react-router-dom"
+import { FiInfo, FiSend } from "react-icons/fi"
+import { api } from "../services/api"
+import { usePageTitle } from "../lib/hooks"
+import { useI18n } from "../i18n"
+import { Btn, Card, ErrorBox, Field, Spinner, inputCls } from "../components/ui"
+import { addBusinessDays, shortDate } from "../lib/format"
+import { CATEGORIES, categoryById, detectCategory } from "../services/seed"
+import type { Attachment, CategoryId } from "../services/types"
+import { PhotoUpload } from "../components/PhotoUpload"
 
-const shift = (iso: string, hours: number) =>
-  new Date(new Date(iso).getTime() + hours * 3600000).toISOString()
-
-const seedAccounts = (): Account[] => [
-  { id: "acc-100001", number: "100001", resident: "\u0420\u0430\u0445\u0438\u043c\u043e\u0432\u0430 \u041c\u0430\u043b\u0438\u043a\u0430 \u0422\u0436\u0443\u0440\u0430\u0435\u0432\u043d\u0430", address: "\u0433. \u0414\u0443\u0448\u0430\u043d\u0431\u0435, \u0443\u043b. \u0410\u0439\u043d\u0438, \u0434. 27, \u043a\u0432. 45", persons: 3, meter: "\u0421\u0412-15 \u2116 045123", volume: 14, meterPrev: 1456, meterCurr: 1470, previousBalance: 0, payments: [
-    { id: "p-100001-1", date: "2026-12-05T12:00:00", amount: 49, method: "\u041f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u0431\u0430\u043d\u043a\u0430", status: "confirmed" }
-  ] },
-  { id: "acc-100002", number: "100002", resident: "\u041d\u0430\u0437\u0430\u0440\u043e\u0432 \u0414\u0430\u043b\u0435\u0440 \u0410\u043b\u0438\u0441\u043e\u0432\u0438\u0447", address: "\u0433. \u0414\u0443\u0448\u0430\u043d\u0431\u0435, \u043f\u0440\u043e\u0441\u043f. \u0420\u0443\u0434\u0430\u043a\u0438, \u0434. 84, \u043a\u0432. 12", persons: 2, meter: "\u0421\u0412-15 \u2116 031877", volume: 9, meterPrev: 830, meterCurr: 839, previousBalance: 12.5, payments: [] },
-  { id: "acc-100003", number: "100003", resident: "\u041a\u0430\u0440\u0438\u043c\u043e\u0432\u0430 \u041d\u0438\u0433\u0438\u043d\u0430 \u0411\u0430\u0445\u0442\u0438\u044f\u0440\u043e\u0432\u043d\u0430", address: "\u0433. \u0414\u0443\u0448\u0430\u043d\u0431\u0435, \u0443\u043b. \u041c\u0438\u0440\u0437\u043e \u0422\u0443\u0440\u0441\u0443\u043d\u0437\u0430\u0434\u0435, \u0434. 16, \u043a\u0432. 8", persons: 4, meter: "\u0421\u0412-20 \u2116 112044", volume: 18, meterPrev: 2100, meterCurr: 2118, previousBalance: 0, payments: [
-    { id: "p-100003-1", date: "2026-12-05T12:00:00", amount: 40, method: "\u041e\u0442\u0434\u0435\u043b\u0435\u043d\u0438\u0435 \u0431\u0430\u043d\u043a\u0430", status: "confirmed" },
-    { id: "p-100003-2", date: "2026-12-12T12:00:00", amount: 23, method: "\u041f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u0431\u0430\u043d\u043a\u0430", status: "pending", note: "\u0417\u0430\u044f\u0432\u043b\u0435\u043d \u0436\u0438\u0442\u0435\u043b\u0435\u043c, \u043e\u0436\u0438\u0434\u0430\u0435\u0442\u0441\u044f \u0441\u0432\u0435\u0440\u043a\u0430 \u0441 \u0431\u0430\u043d\u043a\u043e\u043c" }
-  ] },
-  { id: "acc-100004", number: "100004", resident: "\u0421\u0430\u0438\u0434\u043e\u0432 \u0424\u0438\u0440\u0434\u0430\u0432\u0441 \u041c\u0443\u0440\u043e\u0434\u043e\u0432\u0438\u0447", address: "\u0433. \u0414\u0443\u0448\u0430\u043d\u0431\u0435, \u0443\u043b. \u041b\u043e\u0445\u0443\u0442\u0438, \u0434. 5, \u043a\u0432. 3", persons: 1, meter: "\u0421\u0412-15 \u2116 098321", volume: 5, meterPrev: 112, meterCurr: 117, previousBalance: -8.4, payments: [] },
-  { id: "acc-100005", number: "100005", resident: "\u0422\u0436\u0443\u0440\u0430\u0435\u0432\u0430 \u0417\u0430\u0440\u0440\u0438\u043d\u0430 \u0410\u043b\u0438\u0441\u043e\u0432\u043d\u0430", address: "\u0433. \u0414\u0443\u0448\u0430\u043d\u0431\u0435, \u0443\u043b. \u041a\u0430\u0440\u0430\u0431\u043e\u0435\u0432, \u0434. 62, \u043a\u0432. 27", persons: 3, meter: "\u0421\u0412-15 \u2116 054090", volume: 12, meterPrev: 3050, meterCurr: 3062, previousBalance: 0, payments: [
-    { id: "p-100005-1", date: "2026-12-07T12:00:00", amount: 42, method: "\u041f\u043b\u0430\u0442\u0451\u0436\u043d\u044b\u0439 \u0442\u0435\u0440\u043c\u0438\u043d\u0430\u043b", status: "confirmed" }
-  ] },
-  { id: "acc-100006", number: "100006", resident: "\u041c\u0438\u0440\u0437\u043e\u0435\u0432 \u0411\u0435\u0445\u0440\u0443\u0437 \u0421\u0430\u043b\u0438\u043c\u043e\u0432\u0438\u0447", address: "\u0433. \u0414\u0443\u0448\u0430\u043d\u0431\u0435, \u0443\u043b. \u0410\u043b\u043e\u0432\u0435\u0434\u0434\u0438\u043d, \u0434. 110, \u043a\u0432. 1", persons: 5, meter: "\u0421\u0412-20 \u2116 201133", volume: 22, meterPrev: 980, meterCurr: 1002, previousBalance: 31, payments: [
-    { id: "p-100006-1", date: "2026-12-10T12:00:00", amount: 50, method: "\u041f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u0431\u0430\u043d\u043a\u0430", status: "confirmed" }
-  ] },
-  { id: "acc-100007", number: "100007", resident: "\u0410\u043b\u0438\u0440\u0438\u043f\u043e\u0432\u0430 \u0414\u0438\u043b\u043d\u043e\u0437\u0430 \u041a\u0430\u0440\u0438\u043c\u043e\u0432\u043d\u0430", address: "\u0433. \u0414\u0443\u0448\u0430\u043d\u0431\u0435, \u0443\u043b. \u0411\u043e\u0445\u0442\u0430\u0440, \u0434. 33, \u043a\u0432. 14", persons: 2, meter: "\u0421\u0412-15 \u2116 077612", volume: 8, meterPrev: 540, meterCurr: 548, previousBalance: 0, payments: [
-    { id: "p-100007-1", date: "2026-12-13T12:00:00", amount: 28, method: "\u041f\u043b\u0430\u0442\u0451\u0436\u043d\u044b\u0439 \u0442\u0435\u0440\u043c\u0438\u043d\u0430\u043b", status: "pending", note: "\u0417\u0430\u044f\u0432\u043b\u0435\u043d \u0436\u0438\u0442\u0435\u043b\u0435\u043c, \u043e\u0436\u0438\u0434\u0430\u0435\u0442\u0441\u044f \u0441\u0432\u0435\u0440\u043a\u0430 \u0441 \u0431\u0430\u043d\u043a\u043e\u043c" }
-  ] },
-  { id: "acc-100008", number: "100008", resident: "\u0420\u0430\u0437\u0430\u0431\u043e\u0432 \u0418\u0441\u043a\u0430\u043d\u0434\u0430\u0440 \u0424\u0430\u0438\u0437\u043e\u0432\u0438\u0447", address: "\u0433. \u0414\u0443\u0448\u0430\u043d\u0431\u0435, \u0443\u043b. \u0424\u0438\u0440\u0434\u0430\u0432\u0441\u0438, \u0434. 41, \u043a\u0432. 6", persons: 3, meter: "\u0421\u0412-15 \u2116 063245", volume: 11, meterPrev: 1200, meterCurr: 1211, previousBalance: 0, payments: [
-    { id: "p-100008-1", date: "2026-12-03T12:00:00", amount: 20, method: "\u041e\u0442\u0434\u0435\u043b\u0435\u043d\u0438\u0435 \u0431\u0430\u043d\u043a\u0430", status: "confirmed" },
-    { id: "p-100008-2", date: "2026-12-14T12:00:00", amount: 18.5, method: "\u041f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u0431\u0430\u043d\u043a\u0430", status: "confirmed" }
-  ] }
+const METHODS = [
+  { value: "Приложение банка", key: "pm.app" },
+  { value: "Отделение банка", key: "pm.bank" },
+  { value: "Платёжный терминал", key: "pm.terminal" },
+  { value: "Банковский перевод", key: "pm.transfer" }
 ]
 
-const makeAppeal = (n: number, accountId: string, category: CategoryId, createdAt: string, status: AppealStatus, channel: string, text: string, resolution?: string, paymentId?: string): Appeal => {
+export const MyNew = () => {
+  const { t } = useI18n()
+  usePageTitle(t("nav.new"))
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const preCategory = params.get("category")
+  const validPre = CATEGORIES.some((c) => c.id === preCategory) ? (preCategory as CategoryId) : null
+  const [category, setCategory] = useState<CategoryId>(validPre ?? "charges")
+  const [manualCategory, setManualCategory] = useState(validPre !== null)
+  const [text, setText] = useState("")
+  const [amount, setAmount] = useState("")
+  const [payDate, setPayDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [method, setMethod] = useState(METHODS[0].value)
+  const [saving, setSaving] = useState(false)
+  const [formError, setFormError] = useState<string | null>(null)
+  const [attachments, setAttachments] = useState<Attachment[]>([])
   const cat = categoryById(category)
-  const dept = DEPARTMENTS_SEED.find((d) => d.id === cat.departmentId) as Department
-  const number = `2026-${String(n).padStart(4, "0")}`
-  const events: AppealEvent[] = [
-    { id: `${number}-e1`, date: createdAt, title: "\u041e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u0435 \u0437\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u043e\u0432\u0430\u043d\u043e", text: `\u041a\u0430\u043d\u0430\u043b \u043e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u044f: ${channel.toLowerCase()}. \u041e\u0442\u0432\u0435\u0442\u0441\u0442\u0432\u0435\u043d\u043d\u043e\u0435 \u043f\u043e\u0434\u0440\u0430\u0437\u0434\u0435\u043b\u0435\u043d\u0438\u0435: ${dept.name}. \u0421\u0440\u043e\u043a \u043e\u0442\u0432\u0435\u0442\u0430 \u2014 ${cat.days} \u0440\u0430\u0431. \u0434\u043d.`, author: "\u041e\u043f\u0435\u0440\u0430\u0442\u043e\u0440 \u0430\u0431\u043e\u043d\u0435\u043d\u0442\u0441\u043a\u043e\u0439 \u0441\u043b\u0443\u0436\u0431\u044b" }
-  ]
-  if (status !== "new") events.push({ id: `${number}-e2`, date: shift(createdAt, 5), title: "\u041f\u0435\u0440\u0435\u0434\u0430\u043d\u043e \u0432 \u0440\u0430\u0431\u043e\u0442\u0443", text: `\u041e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u0435 \u043d\u0430\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u043e \u0432 \u043f\u043e\u0434\u0440\u0430\u0437\u0434\u0435\u043b\u0435\u043d\u0438\u0435 \u00ab${dept.name}\u00bb \u0434\u043b\u044f \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0438.`, author: "\u041e\u043f\u0435\u0440\u0430\u0442\u043e\u0440 \u0430\u0431\u043e\u043d\u0435\u043d\u0442\u0441\u043a\u043e\u0439 \u0441\u043b\u0443\u0436\u0431\u044b" })
-  if (status === "resolved" || status === "closed") events.push({ id: `${number}-e3`, date: shift(createdAt, 26), title: "\u041f\u043e\u0434\u0433\u043e\u0442\u043e\u0432\u043b\u0435\u043d \u0438\u0442\u043e\u0433\u043e\u0432\u044b\u0439 \u043e\u0442\u0432\u0435\u0442", text: "\u041f\u043e\u0434\u0440\u0430\u0437\u0434\u0435\u043b\u0435\u043d\u0438\u0435 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u043b\u043e \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0443, \u043e\u0442\u0432\u0435\u0442 \u0436\u0438\u0442\u0435\u043b\u044e \u0441\u0444\u043e\u0440\u043c\u0443\u043b\u0438\u0440\u043e\u0432\u0430\u043d \u043f\u0440\u043e\u0441\u0442\u044b\u043c\u0438 \u0441\u043b\u043e\u0432\u0430\u043c\u0438.", author: dept.name })
-  if (status === "closed") events.push({ id: `${number}-e4`, date: shift(createdAt, 30), title: "\u041e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u0435 \u0437\u0430\u043a\u0440\u044b\u0442\u043e", text: "\u041e\u0442\u0432\u0435\u0442 \u043d\u0430\u043f\u0440\u0430\u0432\u043b\u0435\u043d \u0436\u0438\u0442\u0435\u043b\u044e. \u041e\u0431\u0440\u0430\u0449\u0435\u043d\u0438\u0435 \u0437\u0430\u043a\u0440\u044b\u0442\u043e.", author: "\u041e\u043f\u0435\u0440\u0430\u0442\u043e\u0440 \u0430\u0431\u043e\u043d\u0435\u043d\u0442\u0441\u043a\u043e\u0439 \u0441\u043b\u0443\u0436\u0431\u044b" })
-  return {
-    id: number,
-    number,
-    createdAt,
-    accountId,
-    category,
-    departmentId: cat.departmentId,
-    status,
-    dueDate: addBusinessDays(new Date(createdAt), cat.days).toISOString(),
-    channel,
-    text,
-    paymentId,
-    resolution,
-    events
+  const deadline = addBusinessDays(new Date(), cat.days)
+  const onText = (value: string) => {
+    setText(value)
+    if (!manualCategory && value.trim().length >= 5) setCategory(detectCategory(value))
   }
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    setFormError(null)
+    if (text.trim().length < 10) { setFormError(t("new.err.text")); return }
+    const parsed = parseFloat(amount.replace(",", "."))
+    if (category === "payment" && (!amount || Number.isNaN(parsed) || parsed <= 0)) { setFormError(t("new.err.amount")); return }
+    setSaving(true)
+    try {
+      const created = await api.resident.create({
+        category,
+        text,
+        paymentAmount: category === "payment" ? parsed : undefined,
+        paymentDate: category === "payment" ? payDate : undefined,
+        paymentMethod: category === "payment" ? method : undefined,
+        attachments
+      })
+      navigate(`/my/appeals/${created.number}`)
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : t("new.err.create"))
+      setSaving(false)
+    }
+  }
+  return (
+    <div className="space-y-5">
+      <header>
+        <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">{t("nav.new")}</h1>
+        <p className="mt-1 text-sm text-slate-500">{t("my.newSubtitle")}</p>
+      </header>
+      <form onSubmit={submit} className="space-y-5">
+        <Card title={t("new.appealCard")}>
+          <div className="space-y-4">
+            <Field label={t("my.textLabel")}>
+              <textarea value={text} onChange={(e) => onText(e.target.value)} rows={5} className={inputCls} placeholder={t("new.textPlaceholder")} />
+            </Field>
+            <Field label={t("appeals.col.category")}>
+              <select value={category} onChange={(e) => { setCategory(e.target.value as CategoryId); setManualCategory(true) }} className={inputCls}>
+                {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{t(`cat.${c.id}`)}</option>)}
+              </select>
+            </Field>
+            <p className="flex items-start gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-800"><FiInfo className="mt-0.5 h-4 w-4 shrink-0" />{t("new.routeInfo", { dept: t(`dept.${cat.departmentId}`), days: cat.days, date: shortDate(deadline.toISOString()) })}</p>
+          </div>
+        </Card>
+        {category === "payment" && (
+          <Card title={t("new.paymentCard")}>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <Field label={t("new.amountLabel")}><input value={amount} onChange={(e) => setAmount(e.target.value)} className={inputCls} inputMode="decimal" placeholder="23,00" /></Field>
+              <Field label={t("new.dateLabel")}><input type="date" value={payDate} onChange={(e) => setPayDate(e.target.value)} className={inputCls} /></Field>
+              <Field label={t("new.methodLabel")}><select value={method} onChange={(e) => setMethod(e.target.value)} className={inputCls}>{METHODS.map((m) => <option key={m.value} value={m.value}>{t(m.key)}</option>)}</select></Field>
+            </div>
+            <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">{t("new.paymentNote")}</p>
+          </Card>
+        )}
+        <Card title={t("att.title")}>
+          <PhotoUpload value={attachments} onChange={setAttachments} />
+        </Card>
+        {formError && <ErrorBox message={formError} />}
+        <div className="flex flex-wrap items-center gap-3">
+          <Btn type="submit" disabled={saving}>{saving ? <Spinner className="h-4 w-4" /> : <FiSend className="h-4 w-4" />}{t("my.submit")}</Btn>
+          <Btn variant="secondary" onClick={() => navigate(-1)}>{t("common.cancel")}</Btn>
+        </div>
+      </form>
+    </div>
+  )
 }
+===== END FILE =====
+===== FILE: src\pages\NewAppeal.tsx =====
+import { useEffect, useState } from "react"
+import type { FormEvent } from "react"
+import { useNavigate, useSearchParams } from "react-router-dom"
+import { FiInfo, FiSearch, FiSend, FiX } from "react-icons/fi"
+import { api } from "../services/api"
+import { useAsync, usePageTitle } from "../lib/hooks"
+import { useI18n } from "../i18n"
+import { Btn, Card, ErrorBox, Field, Loader, PageHeader, Spinner, inputCls } from "../components/ui"
+import { addBusinessDays, shortDate } from "../lib/format"
+import { CATEGORIES, categoryById, detectCategory } from "../services/seed"
+import type { Account, Attachment, CategoryId } from "../services/types"
+import { PhotoUpload } from "../components/PhotoUpload"
 
-const seedAppeals = (): Appeal[] => [
-  makeAppeal(1, "acc-100002", "charges", "2026-12-01T09:20:00", "closed", "\u0422\u0435\u043b\u0435\u0444\u043e\u043d", "\u0412 \u043a\u0432\u0438\u0442\u0430\u043d\u0446\u0438\u0438 \u0437\u0430 \u043d\u043e\u044f\u0431\u0440\u044c \u0432\u0438\u0436\u0443 \u0434\u043e\u043b\u0433 12,50 \u0441. \u042f \u0432\u0441\u0435\u0433\u0434\u0430 \u043f\u043b\u0430\u0442\u0438\u043b \u0432\u043e\u0432\u0440\u0435\u043c\u044f, \u043e\u0442\u043a\u0443\u0434\u0430 \u043e\u043d \u0432\u0437\u044f\u043b\u0441\u044f? \u0418 \u043a\u0430\u043a \u043f\u043e\u043b\u0443\u0447\u0438\u043b\u0430\u0441\u044c \u0438\u0442\u043e\u0433\u043e\u0432\u0430\u044f \u0441\u0443\u043c\u043c\u0430?", "\u041c\u044b \u043f\u0440\u043e\u0432\u0435\u0440\u0438\u043b\u0438 \u0432\u0430\u0448 \u043b\u0438\u0446\u0435\u0432\u043e\u0439 \u0441\u0447\u0451\u0442. 12,50 \u0441. \u2014 \u044d\u0442\u043e \u043e\u0441\u0442\u0430\u0442\u043e\u043a \u0434\u043e\u043b\u0433\u0430 \u0437\u0430 \u043e\u043a\u0442\u044f\u0431\u0440\u044c: \u0432 \u0442\u043e\u043c \u043c\u0435\u0441\u044f\u0446\u0435 \u043e\u043f\u043b\u0430\u0442\u0430 \u043f\u043e\u0441\u0442\u0443\u043f\u0438\u043b\u0430 \u043d\u0435 \u043f\u043e\u043b\u043d\u043e\u0441\u0442\u044c\u044e. \u041d\u0430\u0447\u0438\u0441\u043b\u0435\u043d\u0438\u0435 \u0437\u0430 \u043d\u043e\u044f\u0431\u0440\u044c \u2014 31,50 \u0441. (9 \u043c\u00b3 \u00d7 3,50 \u0441.). \u0418\u0442\u043e\u0433\u043e \u043a \u043e\u043f\u043b\u0430\u0442\u0435 44,00 \u0441. \u041f\u043e\u0441\u043b\u0435 \u043f\u043e\u0433\u0430\u0448\u0435\u043d\u0438\u044f \u0434\u043e\u043b\u0433\u0430 \u0432 \u043a\u0432\u0438\u0442\u0430\u043d\u0446\u0438\u0438 \u043e\u0441\u0442\u0430\u043d\u0435\u0442\u0441\u044f \u0442\u043e\u043b\u044c\u043a\u043e \u0442\u0435\u043a\u0443\u0449\u0435\u0435 \u043d\u0430\u0447\u0438\u0441\u043b\u0435\u043d\u0438\u0435."),
-  makeAppeal(2, "acc-100003", "payment", "2026-12-12T14:05:00", "in_progress", "\u0422\u0435\u043b\u0435\u0444\u043e\u043d", "12 \u0434\u0435\u043a\u0430\u0431\u0440\u044f \u043e\u043f\u043b\u0430\u0442\u0438\u043b\u0430 \u0447\u0435\u0440\u0435\u0437 \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u0431\u0430\u043d\u043a\u0430 23,00 \u0441., \u0434\u0435\u043d\u044c\u0433\u0438 \u0441\u043f\u0438\u0441\u0430\u043b\u0438\u0441\u044c, \u0447\u0435\u043a \u0435\u0441\u0442\u044c. \u041d\u043e \u0432 \u043a\u0432\u0438\u0442\u0430\u043d\u0446\u0438\u0438 \u043f\u043b\u0430\u0442\u0451\u0436 \u043d\u0435 \u043e\u0442\u043e\u0431\u0440\u0430\u0436\u0430\u0435\u0442\u0441\u044f, \u0438 \u0441\u0443\u043c\u043c\u0430 \u043a \u043e\u043f\u043b\u0430\u0442\u0435 \u043d\u0435 \u0443\u043c\u0435\u043d\u044c\u0448\u0438\u043b\u0430\u0441\u044c. \u041f\u0440\u043e\u0448\u0443 \u043f\u0440\u043e\u0432\u0435\u0440\u0438\u0442\u044c.", undefined, "p-100003-2"),
-  makeAppeal(3, "acc-100005", "quality", "2026-12-15T18:40:00", "new", "\u0422\u0435\u043b\u0435\u0444\u043e\u043d", "\u041a\u0430\u0436\u0434\u044b\u0439 \u0432\u0435\u0447\u0435\u0440 \u043f\u043e\u0441\u043b\u0435 18:00 \u043d\u0430\u043f\u043e\u0440 \u0445\u043e\u043b\u043e\u0434\u043d\u043e\u0439 \u0432\u043e\u0434\u044b \u043e\u0447\u0435\u043d\u044c \u0441\u043b\u0430\u0431\u044b\u0439, \u043d\u0430 \u043d\u0430\u0448\u0435\u043c \u043f\u044f\u0442\u043e\u043c \u044d\u0442\u0430\u0436\u0435 \u0432\u043e\u0434\u0430 \u0435\u043b\u0435 \u0442\u0435\u0447\u0451\u0442. \u0423\u0442\u0440\u043e\u043c \u043d\u0430\u043f\u043e\u0440 \u043d\u043e\u0440\u043c\u0430\u043b\u044c\u043d\u044b\u0439. \u041f\u0440\u043e\u0448\u0443 \u0440\u0430\u0437\u043e\u0431\u0440\u0430\u0442\u044c\u0441\u044f."),
-  makeAppeal(4, "acc-100006", "charges", "2026-12-03T11:10:00", "resolved", "\u0421\u0430\u0439\u0442", "\u041f\u0440\u0438\u0448\u043b\u0430 \u043a\u0432\u0438\u0442\u0430\u043d\u0446\u0438\u044f \u043d\u0430 77,00 \u0441., \u0432 \u043f\u0440\u043e\u0448\u043b\u043e\u043c \u043c\u0435\u0441\u044f\u0446\u0435 \u0431\u044b\u043b\u043e \u0437\u0430\u043c\u0435\u0442\u043d\u043e \u043c\u0435\u043d\u044c\u0448\u0435. \u041f\u0440\u043e\u0448\u0443 \u043e\u0431\u044a\u044f\u0441\u043d\u0438\u0442\u044c, \u0438\u0437 \u0447\u0435\u0433\u043e \u0441\u043b\u043e\u0436\u0438\u043b\u0430\u0441\u044c \u0441\u0443\u043c\u043c\u0430.", "\u0421\u0443\u043c\u043c\u0430 \u0441\u043a\u043b\u0430\u0434\u044b\u0432\u0430\u0435\u0442\u0441\u044f \u0442\u0430\u043a: 22 \u043c\u00b3 \u00d7 3,50 \u0441. = 77,00 \u0441. \u0437\u0430 \u043d\u043e\u044f\u0431\u0440\u044c, \u043f\u043b\u044e\u0441 \u043f\u0440\u0435\u0436\u043d\u0438\u0439 \u0434\u043e\u043b\u0433 31,00 \u0441., \u043c\u0438\u043d\u0443\u0441 \u0443\u0447\u0442\u0451\u043d\u043d\u044b\u0439 \u043f\u043b\u0430\u0442\u0451\u0436 50,00 \u0441. \u0418\u0442\u043e\u0433\u043e \u043a \u043e\u043f\u043b\u0430\u0442\u0435 58,00 \u0441. \u041e\u0431\u044a\u0451\u043c \u0432\u044b\u0440\u043e\u0441 \u0438\u0437-\u0437\u0430 \u0431\u043e\u043b\u044c\u0448\u0435\u0433\u043e \u0440\u0430\u0441\u0445\u043e\u0434\u0430 \u0432\u043e\u0434\u044b \u0432 \u043d\u043e\u044f\u0431\u0440\u0435 \u2014 \u043f\u043e\u043a\u0430\u0437\u0430\u043d\u0438\u044f \u0441\u0447\u0451\u0442\u0447\u0438\u043a\u0430 \u043f\u0435\u0440\u0435\u0434\u0430\u043d\u044b \u043a\u043e\u0440\u0440\u0435\u043a\u0442\u043d\u043e."),
-  makeAppeal(5, "acc-100001", "meter", "2026-12-02T10:00:00", "closed", "\u041b\u0438\u0447\u043d\u044b\u0439 \u043f\u0440\u0438\u0451\u043c", "\u041f\u0440\u043e\u0448\u0443 \u043f\u0440\u043e\u0432\u0435\u0440\u0438\u0442\u044c \u043f\u043e\u043a\u0430\u0437\u0430\u043d\u0438\u044f \u0441\u0447\u0451\u0442\u0447\u0438\u043a\u0430 \u0437\u0430 \u043d\u043e\u044f\u0431\u0440\u044c. \u041e\u0431\u044a\u0451\u043c 14 \u043c\u00b3 \u043a\u0430\u0436\u0435\u0442\u0441\u044f \u0437\u0430\u0432\u044b\u0448\u0435\u043d\u043d\u044b\u043c, \u043e\u0431\u044b\u0447\u043d\u043e \u0443 \u043d\u0430\u0441 \u043e\u043a\u043e\u043b\u043e 10. \u0421\u0447\u0451\u0442\u0447\u0438\u043a \u0421\u0412-15 \u2116 045123.", "\u041c\u044b \u0441\u0432\u0435\u0440\u0438\u043b\u0438 \u043f\u043e\u043a\u0430\u0437\u0430\u043d\u0438\u044f \u0441\u0447\u0451\u0442\u0447\u0438\u043a\u0430: \u043f\u043e\u043a\u0430\u0437\u0430\u043d\u0438\u044f 1456 \u2192 1470 \u043c\u00b3, \u0440\u0430\u0437\u043d\u0438\u0446\u0430 14 \u043c\u00b3 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0430. \u041d\u0430\u0447\u0438\u0441\u043b\u0435\u043d\u0438\u0435 49,00 \u0441. (14 \u043c\u00b3 \u00d7 3,50 \u0441.) \u0440\u0430\u0441\u0441\u0447\u0438\u0442\u0430\u043d\u043e \u0432\u0435\u0440\u043d\u043e. \u0412\u0430\u0448 \u043f\u043b\u0430\u0442\u0451\u0436 \u043e\u0442 5 \u0434\u0435\u043a\u0430\u0431\u0440\u044f \u0443\u0447\u0442\u0451\u043d \u043f\u043e\u043b\u043d\u043e\u0441\u0442\u044c\u044e, \u0437\u0430\u0434\u043e\u043b\u0436\u0435\u043d\u043d\u043e\u0441\u0442\u0438 \u043d\u0435\u0442."),
-  makeAppeal(6, "acc-100007", "payment", "2026-12-13T16:30:00", "in_progress", "\u0422\u0435\u043b\u0435\u0444\u043e\u043d", "13 \u0434\u0435\u043a\u0430\u0431\u0440\u044f \u043f\u0435\u0440\u0435\u0432\u0435\u043b\u0430 28,00 \u0441. \u0447\u0435\u0440\u0435\u0437 \u0442\u0435\u0440\u043c\u0438\u043d\u0430\u043b, \u0447\u0435\u043a \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u043b\u0441\u044f. \u0412 \u043b\u0438\u0447\u043d\u043e\u043c \u0441\u0447\u0451\u0442\u0435 \u043f\u043b\u0430\u0442\u0451\u0436 \u043d\u0435 \u043f\u043e\u044f\u0432\u0438\u043b\u0441\u044f. \u041f\u0440\u043e\u0448\u0443 \u043d\u0430\u0439\u0442\u0438 \u043f\u043b\u0430\u0442\u0451\u0436.", undefined, "p-100007-1"),
-  makeAppeal(7, "acc-100008", "charges", "2026-12-04T09:45:00", "closed", "\u0421\u0430\u0439\u0442", "\u041e\u043f\u043b\u0430\u0442\u0438\u043b \u043d\u043e\u044f\u0431\u0440\u044c \u0434\u0432\u0443\u043c\u044f \u0447\u0430\u0441\u0442\u044f\u043c\u0438: 20,00 \u0441. \u0438 18,50 \u0441. \u0425\u043e\u0447\u0443 \u0443\u0431\u0435\u0434\u0438\u0442\u044c\u0441\u044f, \u0447\u0442\u043e \u043e\u0431\u0430 \u043f\u043b\u0430\u0442\u0435\u0436\u0430 \u0443\u0447\u0442\u0435\u043d\u044b \u0438 \u0437\u0430\u0434\u043e\u043b\u0436\u0435\u043d\u043d\u043e\u0441\u0442\u0438 \u043d\u0435\u0442.", "\u041e\u0431\u0430 \u043f\u043b\u0430\u0442\u0435\u0436\u0430 \u0443\u0447\u0442\u0435\u043d\u044b: 20,00 \u0441. \u043e\u0442 3 \u0434\u0435\u043a\u0430\u0431\u0440\u044f \u0438 18,50 \u0441. \u043e\u0442 14 \u0434\u0435\u043a\u0430\u0431\u0440\u044f. \u041d\u0430\u0447\u0438\u0441\u043b\u0435\u043d\u0438\u0435 \u0437\u0430 \u043d\u043e\u044f\u0431\u0440\u044c \u2014 38,50 \u0441. (11 \u043c\u00b3 \u00d7 3,50 \u0441.). \u0418\u0442\u043e\u0433\u043e \u043a \u043e\u043f\u043b\u0430\u0442\u0435 \u2014 0,00 \u0441., \u0437\u0430\u0434\u043e\u043b\u0436\u0435\u043d\u043d\u043e\u0441\u0442\u0438 \u043d\u0435\u0442."),
-  makeAppeal(8, "acc-100004", "charges", "2026-12-07T13:25:00", "resolved", "\u041b\u0438\u0447\u043d\u044b\u0439 \u043f\u0440\u0438\u0451\u043c", "\u041d\u0435 \u043f\u043e\u043d\u044f\u043b \u0441\u0442\u0440\u043e\u043a\u0443 \u00ab\u043f\u0440\u0435\u0436\u043d\u0438\u0439 \u043e\u0441\u0442\u0430\u0442\u043e\u043a \u22128,40 \u0441.\u00bb \u0432 \u043a\u0432\u0438\u0442\u0430\u043d\u0446\u0438\u0438. \u042d\u0442\u043e \u043e\u0448\u0438\u0431\u043a\u0430 \u0438\u043b\u0438 \u043c\u043d\u0435 \u0434\u043e\u043b\u0436\u043d\u044b?", "\u0421\u0442\u0440\u043e\u043a\u0430 \u00ab\u043f\u0440\u0435\u0436\u043d\u0438\u0439 \u043e\u0441\u0442\u0430\u0442\u043e\u043a \u22128,40 \u0441.\u00bb \u2014 \u044d\u0442\u043e \u0432\u0430\u0448\u0430 \u043f\u0435\u0440\u0435\u043f\u043b\u0430\u0442\u0430 \u0437\u0430 \u043f\u0440\u043e\u0448\u043b\u044b\u0439 \u043f\u0435\u0440\u0438\u043e\u0434. \u041e\u043d\u0430 \u0443\u043c\u0435\u043d\u044c\u0448\u0430\u0435\u0442 \u0441\u0443\u043c\u043c\u0443: 17,50 \u0441. \u0437\u0430 \u043d\u043e\u044f\u0431\u0440\u044c \u043c\u0438\u043d\u0443\u0441 8,40 \u0441. \u043f\u0435\u0440\u0435\u043f\u043b\u0430\u0442\u044b = 9,10 \u0441. \u043a \u043e\u043f\u043b\u0430\u0442\u0435."),
-  makeAppeal(9, "acc-100002", "emergency", "2026-12-08T08:05:00", "closed", "\u0422\u0435\u043b\u0435\u0444\u043e\u043d", "\u0423\u0442\u0440\u043e\u043c 8 \u0434\u0435\u043a\u0430\u0431\u0440\u044f \u0432\u043e \u0434\u0432\u043e\u0440\u0435 \u043f\u0440\u043e\u0440\u0432\u0430\u043b\u043e \u0442\u0440\u0443\u0431\u0443, \u0432\u043e\u0434\u0430 \u043b\u044c\u0451\u0442\u0441\u044f \u043d\u0430 \u0434\u043e\u0440\u043e\u0433\u0443. \u041f\u0440\u043e\u0448\u0443 \u0441\u0440\u043e\u0447\u043d\u043e \u043d\u0430\u043f\u0440\u0430\u0432\u0438\u0442\u044c \u0431\u0440\u0438\u0433\u0430\u0434\u0443.", "\u0410\u0432\u0430\u0440\u0438\u0439\u043d\u0430\u044f \u0431\u0440\u0438\u0433\u0430\u0434\u0430 \u0432\u044b\u0435\u0445\u0430\u043b\u0430 \u0432 \u0442\u0435\u0447\u0435\u043d\u0438\u0435 40 \u043c\u0438\u043d\u0443\u0442. \u041f\u0440\u043e\u0440\u044b\u0432 \u0443\u0441\u0442\u0440\u0430\u043d\u0451\u043d 8 \u0434\u0435\u043a\u0430\u0431\u0440\u044f \u0432 11:20, \u043f\u043e\u0434\u0430\u0447\u0430 \u0432\u043e\u0434\u044b \u0432\u043e\u0441\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u0430. \u041f\u0440\u0438\u043d\u043e\u0441\u0438\u043c \u0438\u0437\u0432\u0438\u043d\u0435\u043d\u0438\u044f \u0437\u0430 \u043d\u0435\u0443\u0434\u043e\u0431\u0441\u0442\u0432\u0430."),
-  makeAppeal(10, "acc-100006", "connection", "2026-12-09T15:50:00", "in_progress", "\u0421\u0430\u0439\u0442", "\u041f\u043e\u0441\u0442\u0440\u043e\u0438\u043b \u043f\u0440\u0438\u0441\u0442\u0440\u043e\u0439\u043a\u0443 \u043a \u0434\u043e\u043c\u0443, \u0445\u043e\u0447\u0443 \u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0438\u0442\u044c \u043e\u0442\u0434\u0435\u043b\u044c\u043d\u0443\u044e \u0442\u043e\u0447\u043a\u0443 \u0432\u043e\u0434\u043e\u0441\u043d\u0430\u0431\u0436\u0435\u043d\u0438\u044f. \u041a\u0430\u043a\u0438\u0435 \u0434\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u044b \u043d\u0443\u0436\u043d\u044b \u0438 \u043a\u0430\u043a \u043f\u043e\u043b\u0443\u0447\u0438\u0442\u044c \u0442\u0435\u0445\u0443\u0441\u043b\u043e\u0432\u0438\u044f?"),
-  makeAppeal(11, "acc-100005", "legal", "2026-12-08T10:30:00", "new", "\u041f\u0438\u0441\u044c\u043c\u0435\u043d\u043d\u043e", "\u041d\u0435 \u043c\u043e\u0433\u0443 \u043e\u043f\u043b\u0430\u0442\u0438\u0442\u044c \u0437\u0430\u0434\u043e\u043b\u0436\u0435\u043d\u043d\u043e\u0441\u0442\u044c \u043e\u0434\u043d\u043e\u0439 \u0441\u0443\u043c\u043c\u043e\u0439. \u041f\u0440\u043e\u0448\u0443 \u043f\u0440\u0435\u0434\u043e\u0441\u0442\u0430\u0432\u0438\u0442\u044c \u0433\u0440\u0430\u0444\u0438\u043a \u0440\u0430\u0441\u0441\u0440\u043e\u0447\u043a\u0438 \u043d\u0430 3 \u043c\u0435\u0441\u044f\u0446\u0430."),
-  makeAppeal(12, "acc-100008", "quality", "2026-12-14T19:15:00", "in_progress", "\u0422\u0435\u043b\u0435\u0444\u043e\u043d", "\u0412 \u0432\u043e\u0441\u043a\u0440\u0435\u0441\u0435\u043d\u044c\u0435 \u0432\u0435\u0447\u0435\u0440\u043e\u043c \u043d\u0430\u043f\u043e\u0440 \u0431\u044b\u043b \u0441\u043b\u0430\u0431\u0435\u0435 \u043e\u0431\u044b\u0447\u043d\u043e\u0433\u043e \u043f\u0440\u0438\u043c\u0435\u0440\u043d\u043e \u043d\u0430 \u0441\u043e\u0440\u043e\u043a \u043c\u0438\u043d\u0443\u0442. \u041f\u0440\u043e\u0448\u0443 \u043f\u0440\u043e\u0432\u0435\u0440\u0438\u0442\u044c, \u043d\u0435 \u0431\u044b\u043b\u043e \u043b\u0438 \u0430\u0432\u0430\u0440\u0438\u0438 \u043d\u0430 \u0441\u0435\u0442\u0438.")
+const CHANNELS = [
+  { value: "\u0422\u0435\u043b\u0435\u0444\u043e\u043d", key: "channel.phone" },
+  { value: "\u041b\u0438\u0447\u043d\u044b\u0439 \u043f\u0440\u0438\u0451\u043c", key: "channel.visit" },
+  { value: "\u0421\u0430\u0439\u0442", key: "channel.site" },
+  { value: "\u041f\u0438\u0441\u044c\u043c\u043e", key: "channel.letter" }
+]
+const METHODS = [
+  { value: "\u041f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u0431\u0430\u043d\u043a\u0430", key: "pm.app" },
+  { value: "\u041e\u0442\u0434\u0435\u043b\u0435\u043d\u0438\u0435 \u0431\u0430\u043d\u043a\u0430", key: "pm.bank" },
+  { value: "\u041f\u043b\u0430\u0442\u0451\u0436\u043d\u044b\u0439 \u0442\u0435\u0440\u043c\u0438\u043d\u0430\u043b", key: "pm.terminal" },
+  { value: "\u0411\u0430\u043d\u043a\u043e\u0432\u0441\u043a\u0438\u0439 \u043f\u0435\u0440\u0435\u0432\u043e\u0434", key: "pm.transfer" }
 ]
 
-export const buildSeed = (): Db => ({
-  accounts: seedAccounts(),
-  appeals: seedAppeals(),
-  seq: 13,
-  departments: [...DEPARTMENTS_SEED],
-  chats: []
-})
-export const DEPARTMENTS = DEPARTMENTS_SEED
---- FILE: src\services\store.ts ---
-import type { Db } from "./types"
-import { buildSeed } from "./seed"
-
-const STORAGE_KEY = "vodokanal-abonent-db-v2"
-
-export const saveDb = (db: Db) => {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(db))
-}
-
-export const loadDb = (): Db => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw) as Db
-      if (parsed && Array.isArray(parsed.accounts) && Array.isArray(parsed.appeals)) return parsed
-    }
-  } catch {
-    localStorage.removeItem(STORAGE_KEY)
+export const NewAppeal = () => {
+  const { t } = useI18n()
+  usePageTitle(t("nav.new"))
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const preId = params.get("account")
+  const preCategory = params.get("category")
+  const validPre = CATEGORIES.some((c) => c.id === preCategory) ? (preCategory as CategoryId) : null
+  const [account, setAccount] = useState<Account | null>(null)
+  const [accountQuery, setAccountQuery] = useState("")
+  const [category, setCategory] = useState<CategoryId>(validPre ?? "charges")
+  const [manualCategory, setManualCategory] = useState(validPre !== null)
+  const [text, setText] = useState("")
+  const [channel, setChannel] = useState(CHANNELS[0].value)
+  const [amount, setAmount] = useState("")
+  const [payDate, setPayDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [method, setMethod] = useState(METHODS[0].value)
+  const [saving, setSaving] = useState(false)
+  const [formError, setFormError] = useState<string | null>(null)
+  const [attachments, setAttachments] = useState<Attachment[]>([])
+  const found = useAsync(() => api.accounts.list(accountQuery), [accountQuery])
+  useEffect(() => {
+    if (preId) api.accounts.get(preId).then(setAccount).catch(() => undefined)
+  }, [preId])
+  const cat = categoryById(category)
+  const deadline = addBusinessDays(new Date(), cat.days)
+  const onText = (value: string) => {
+    setText(value)
+    if (!manualCategory && value.trim().length >= 5) setCategory(detectCategory(value))
   }
-  const fresh = buildSeed()
-  saveDb(fresh)
-  return fresh
-}
-
-export const resetDb = (): Db => {
-  const fresh = buildSeed()
-  saveDb(fresh)
-  return fresh
-}
---- FILE: src\services\types.ts ---
-export type PaymentStatus = "pending" | "confirmed" | "rejected"
-export type AppealStatus = "new" | "in_progress" | "resolved" | "closed"
-export type CategoryId = "charges" | "payment" | "quality" | "other" | "meter" | "emergency" | "legal" | "connection"
-export type Role = "superadmin" | "operator" | "resident"
-export interface Payment { id: string; date: string; amount: number; method: string; status: PaymentStatus; note?: string }
-export interface Account { id: string; number: string; resident: string; address: string; persons: number; meter: string; volume: number; meterPrev?: number; meterCurr?: number; previousBalance: number; payments: Payment[] }
-export interface Department { id: string; name: string; shortName: string; description: string; phone: string; hours: string }
-export interface Category { id: CategoryId; name: string; departmentId: string; days: number; description: string; keywords: string[] }
-export interface AppealEvent { id: string; date: string; title: string; text: string; author: string }
-export interface Attachment { id: string; name: string; mime: string; size: number; dataUrl: string }
-export interface Appeal { id: string; number: string; createdAt: string; accountId: string; category: CategoryId; departmentId: string; status: AppealStatus; dueDate: string; channel: string; text: string; paymentId?: string; resolution?: string; attachments?: Attachment[]; events: AppealEvent[] }
-export interface Calculation { account: Account; period: string; tariff: number; volume: number; accrual: number; previousBalance: number; confirmedTotal: number; pendingTotal: number; due: number; dueAfterPending: number; explanation: string[] }
-export interface NewAppealInput { accountId: string; category: CategoryId; text: string; channel: string; paymentAmount?: number; paymentDate?: string; paymentMethod?: string; attachments?: Attachment[] }
-export interface Tariff { name: string; value: number; unit: string; period: string; approvedBy: string }
-export interface Stats { accounts: number; appeals: number; open: number; overdue: number; pendingPayments: number; pendingAmount: number; dueTotal: number }
-export interface ChatMessage { id: string; appealId: string; author: "resident" | "staff"; authorName: string; text: string; date: string }
-export interface ResidentUser { id: string; name: string; login: string; password: string; accountId?: string; accountNumber?: string }
-export interface Session { role: Role; login?: string; departmentId?: string; accountId?: string; accountNumber?: string; name: string }
-export interface Db { accounts: Account[]; appeals: Appeal[]; seq: number; departments: Department[]; chats: ChatMessage[]; residents?: ResidentUser[] }
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    setFormError(null)
+    if (!account) { setFormError(t("new.err.account")); return }
+    if (text.trim().length < 10) { setFormError(t("new.err.text")); return }
+    const parsed = parseFloat(amount.replace(",", "."))
+    if (category === "payment" && (!amount || Number.isNaN(parsed) || parsed <= 0)) { setFormError(t("new.err.amount")); return }
+    setSaving(true)
+    try {
+      const created = await api.appeals.create({
+        accountId: account.id,
+        category,
+        text,
+        channel,
+        paymentAmount: category === "payment" ? parsed : undefined,
+        paymentDate: category === "payment" ? payDate : undefined,
+        paymentMethod: category === "payment" ? method : undefined,
+        attachments
+      })
+      navigate(`/appeals/${created.number}`)
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : t("new.err.create"))
+      setSaving(false)
+    }
+  }
+  return (
+    <div>
+      <PageHeader title={t("nav.new")} subtitle={t("new.subtitle")} />
+      <form onSubmit={submit} className="space-y-6">
+        <Card title={t("accounts.title")}>
+          {account && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3">
+              <div>
+                <p className="font-bold text-slate-900">{t("new.selectedLine", { number: account.number, resident: account.resident })}</p>
+                <p className="text-sm text-slate-500">{account.address}</p>
+              </div>
+              <Btn variant="secondary" className="px-3 py-1.5 text-xs" onClick={() => { setAccount(null); setAccountQuery("") }}><FiX className="h-3.5 w-3.5" />{t("new.change")}</Btn>
+            </div>
+          )}
+          {!account && (
+            <div>
+              <div className="relative">
+                <FiSearch className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input value={accountQuery} onChange={(e) => setAccountQuery(e.target.value)} className={`${inputCls} pl-10`} placeholder={t("new.searchPlaceholder")} aria-label={t("new.searchPlaceholder")} />
+              </div>
+              {accountQuery.trim().length > 0 && (
+                <div className="mt-3">
+                  {found.loading && <Loader text={t("common.searching")} />}
+                  {found.data && found.data.length === 0 && <p className="text-sm text-slate-400">{t

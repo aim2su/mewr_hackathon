@@ -43,30 +43,11 @@ const TG = {
   footer: "ДУШАНБЕ ВОДОКАНАЛ"
 }
 
-const EN = {
-  title: "Privacy policy of the personal cabinet for individuals",
-  intro: "This Privacy Policy sets out how DUSHANBEVODOKANAL collects and processes the data of individuals who use the Personal Cabinet for individuals (the Service). Using the Service means the user unconditionally agrees to this Policy and the processing terms stated herein. If the user does not agree with these terms, they must refrain from using the Service.",
-  h1: "1. Purposes of processing your data",
-  p1: "From time to time we may use your personal information for the following purposes:",
-  b1: ["to send important notices and messages;", "to contact the user, including sending notices, requests and information related to the use of services and service delivery, and to process user requests and applications;", "to send you administrative messages."],
-  p1b: "We may also use personal information for internal purposes such as auditing, data analysis and various studies to improve the services we provide and to offer you recommendations about our services.",
-  h2: "2. Types of data collected by DUSHANBEVODOKANAL",
-  p2: "Personal information means data that can be used to identify a specific person or to contact them. You may be asked to provide your personal information at any time you contact us.",
-  p2b: "Data we collect and process:",
-  b2: ["your account number;", "your Service access password;", "your email address."],
-  h3: "3. Use, distribution and transfer of your data",
-  p3: "The organization may collect, record, organize, store, modify, combine, group, anonymize, delete and transfer your data to service providers required by the mobile application user, and may change and use your data together with other information to ensure, manage and develop the application.",
-  h4: "4. Data retention",
-  p4: "Data is stored either for the period defined by the party providing the services required by the Service user, or for a period determined at the developer's discretion.",
-  h5: "5. Other obligations of the parties",
-  p5: "You are responsible for the completeness and accuracy of the data you provide. Providing part of the data during registration does not release you from the need to provide the remaining data later.",
-  footer: "DUSHANBE VODOKANAL"
-}
 
 export const Privacy = () => {
   const { lang } = useI18n()
-  const t = lang === "tg" ? TG : lang === "en" ? EN : RU
-  const backLabel = lang === "tg" ? "Баргаштан ба вуруд" : lang === "en" ? "Back to sign-in" : "Вернуться ко входу"
+  const t = lang === "tg" ? TG : RU
+  const backLabel = lang === "tg" ? "Баргаштан ба вуруд" : "Вернуться ко входу"
   useEffect(() => { window.scrollTo(0, 0) }, [])
   return (
     <div className="min-h-screen bg-slate-100 px-4 py-8">
